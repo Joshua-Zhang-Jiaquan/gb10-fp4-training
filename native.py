@@ -1,15 +1,22 @@
 """Packed E2M1 GEMMs on SM121; each batch entry is an independent expert."""
 
 import ctypes
+import os
 from contextlib import contextmanager
 from contextvars import ContextVar
 from pathlib import Path
+
 import torch
 
 _launch = ctypes.CDLL(str(Path(__file__).parent / "build/libnvfp4.so")).launch
 _launch.argtypes = [ctypes.c_void_p] * 7 + [ctypes.c_int] * 4 + [ctypes.c_void_p]
 _launch.restype = ctypes.c_int
 _trace = ContextVar("nvfp4_trace", default=None)
+_backend = os.environ.get("NVFP4_BACKEND", "warp")
+if _backend in ("cutlass", "hybrid"):
+    from cutlass_backend import launch_cutlass
+elif _backend != "warp":
+    raise ValueError("NVFP4_BACKEND must be warp, cutlass or hybrid")
 
 
 @contextmanager
@@ -62,9 +69,15 @@ def gemm(a, b):
                 torch.cuda.Event(enable_timing=True),
             )
             start.record(stream)
-        rc = _launch(
-            *(t.data_ptr() for t in (*tensors, out)), e, m, n, k, stream.cuda_stream
+        use_cutlass = _backend == "cutlass" or (
+            _backend == "hybrid" and (e > 1 or n >= 4096 or m >= 1024)
         )
+        if use_cutlass:
+            rc = launch_cutlass(a, b, out, stream)
+        else:
+            rc = _launch(
+                *(t.data_ptr() for t in (*tensors, out)), e, m, n, k, stream.cuda_stream
+            )
         if rc:
             raise RuntimeError(f"native launch failed with CUDA status {rc}")
         for t in tensors:
@@ -76,7 +89,9 @@ def gemm(a, b):
                     start,
                     end,
                     dict(
-                        kernel="grouped_nvfp4_wide" if n % 32 == 0 else "grouped_nvfp4",
+                        kernel="cutlass_sm121a"
+                        if use_cutlass
+                        else ("grouped_nvfp4_wide" if n % 32 == 0 else "grouped_nvfp4"),
                         experts=e,
                         m=m,
                         n=n,

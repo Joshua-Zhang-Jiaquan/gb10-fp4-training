@@ -15,6 +15,9 @@ Use Linux ARM64 with CUDA-accessible PyTorch. The tested stack uses Python 3.12,
 
 ```bash
 bash build.sh
+git clone --depth 1 --branch v4.3.5 https://github.com/NVIDIA/cutlass.git assets/cutlass
+CUTLASS_DIR="$PWD/assets/cutlass" bash build_cutlass.sh
+export NVFP4_BACKEND=hybrid
 python test_native.py
 python bench.py
 hf download ibm-granite/granite-3.1-3b-a800m-base --revision d4dd87aa3a6c201bc374851d7d7ff4cf39a0b82a --local-dir assets/model
@@ -25,6 +28,10 @@ python train.py --model assets/model --data assets/data/wikitext-103-raw-v1 --ou
 The runner sweeps 512, 1,024 and 2,048 tokens per forward/backward microbatch, fixes the optimizer batch at 2,048 tokens and uses the fastest feasible size. For a matched BF16 control pass `--bf16 --microbatch B` using the selected number of 512-token sequences. Both runs use the same sequence order and 4,096 held-out token targets. Three rounds of 128 updates process 786,432 training targets.
 
 Round checkpoints include packed masters and run metadata. Resume at a completed round with `--resume 1` or `--resume 2`. Use `--resume 3` to reconstruct the final model from the config and packed checkpoint and verify held-out loss in a fresh process. No original BF16 weight shards are read in the resume path. The implementation creates zero-delta adapters for training compatibility.
+
+For adapter-free inference, `python load_packed.py assets/model runs/nvfp4/round-3.pt "The capital of France is"` loads the strict packed state and returns the highest-scoring next token.
+
+The hybrid backend dispatches batched experts, wide outputs, and large row counts to CUTLASS. For smaller dense projections it uses the row-major warp kernel. `NVFP4_BACKEND=warp` uses only the standalone CUDA build. `NVFP4_BACKEND=cutlass` exercises CUTLASS for all products. The CUTLASS timings in `results/cutlass-gemm.jsonl` include reordering the input scales.
 
 ## Evidence
 

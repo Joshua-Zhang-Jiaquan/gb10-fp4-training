@@ -1,11 +1,11 @@
 """Granite adapters for packed weight masters and a matched BF16 control."""
 
 import math
+
 import torch
-import torch.nn.functional as F
 from torch import nn
-from weights import Master, BaseProduct, decode, encode_rows, unpack_codes
 from transformers import AutoConfig, AutoModelForCausalLM
+from weights import BaseProduct, Master, decode
 
 
 class Projection(nn.Module):

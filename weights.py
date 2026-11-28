@@ -1,10 +1,11 @@
 """Canonical packed masters with shared 16x16 weight scales for exact transpose."""
 
 import ctypes
-import torch
-from torch import nn
-from native import gemm, _launch
 from pathlib import Path
+
+import torch
+from native import gemm
+from torch import nn
 
 _pack = ctypes.CDLL(str(Path(__file__).parent / "build/libnvfp4.so")).pack
 _pack.argtypes = [ctypes.c_void_p] * 4 + [ctypes.c_int] * 2 + [ctypes.c_void_p]

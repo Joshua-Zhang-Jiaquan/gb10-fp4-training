@@ -4,14 +4,15 @@ import argparse
 import json
 import math
 import os
-from pathlib import Path
 import time
+from pathlib import Path
+
+import pyarrow.parquet as pq
 import torch
 import torch.nn.functional as F
-import pyarrow.parquet as pq
-from transformers import AutoTokenizer
 from granite import Projection, load_granite
 from native import trace_launches
+from transformers import AutoTokenizer
 
 
 def dataset(model_dir, data_dir):
