@@ -3,3 +3,4 @@
 {"role": "wgrad", "e": 2, "m": 512, "n": 1536, "k": 128, "relative_l2": 0.0016546412371098995}
 {"role": "tail", "e": 1, "m": 1, "n": 40, "k": 64, "relative_l2": 0.0013076396426185966}
 {"role": "empty", "e": 1, "m": 0, "n": 8, "k": 64, "relative_l2": 0}
+{"role": "dW_from_routed_activations", "relative_l2": 0.0016608110163360834}

@@ -19,10 +19,16 @@ git clone --depth 1 --branch v4.3.5 https://github.com/NVIDIA/cutlass.git assets
 CUTLASS_DIR="$PWD/assets/cutlass" bash build_cutlass.sh
 export NVFP4_BACKEND=hybrid
 python test_native.py
+python test_routing.py
 python bench.py
 hf download ibm-granite/granite-3.1-3b-a800m-base --revision d4dd87aa3a6c201bc374851d7d7ff4cf39a0b82a --local-dir assets/model
 hf download Salesforce/wikitext --repo-type dataset --revision b08601e04326c79dfdd32d625aee71d232d685c3 --include 'wikitext-103-raw-v1/*.parquet' --local-dir assets/data
-python train.py --model assets/model --data assets/data/wikitext-103-raw-v1 --out runs/nvfp4 --trace
+data=assets/data/wikitext-103-raw-v1
+python train.py --model assets/model --data "$data" --out runs/nvfp4 --microbatch 4 --trace --rounds 1
+python train.py --model assets/model --data "$data" --out runs/nvfp4 --microbatch 4 --resume 1
+python verify_checkpoint.py --model assets/model --data "$data" --checkpoint runs/nvfp4/round-3.pt
+python train.py --model assets/model --data "$data" --out runs/bf16 --bf16 --microbatch 4
+python summarize.py runs/nvfp4 runs/bf16
 ```
 
 The runner sweeps 512, 1,024 and 2,048 tokens per forward/backward microbatch, fixes the optimizer batch at 2,048 tokens and uses the fastest feasible size. For a matched BF16 control pass `--bf16 --microbatch B` using the selected number of 512-token sequences. Both runs use the same sequence order and 4,096 held-out token targets. Three rounds of 128 updates process 786,432 training targets.

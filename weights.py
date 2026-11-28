@@ -164,3 +164,23 @@ class BaseProduct(torch.autograd.Function):
     @staticmethod
     def backward(ctx, dy):
         return gemm(activation(dy), ctx.master.operands(True)), None
+
+
+def weight_gradient(x, dy):
+    """Independent NVFP4 dW = dy.T @ x; batch entries are distinct experts."""
+    if x.ndim != 3 or dy.ndim != 3 or x.shape[:2] != dy.shape[:2]:
+        raise ValueError(
+            "expected activations and output gradients with common expert/token axes"
+        )
+    if not x.is_cuda or dy.device != x.device or x.size(-1) % 8:
+        raise ValueError(
+            "expected CUDA tensors on one device and input width divisible by eight"
+        )
+    if x.size(1) == 0:
+        return x.new_zeros((x.size(0), dy.size(2), x.size(2)), dtype=torch.bfloat16)
+    pad = (-x.size(1)) % 64
+
+    def operand(tensor):
+        return activation(torch.nn.functional.pad(tensor.transpose(1, 2), (0, pad)))
+
+    return gemm(operand(dy), operand(x))

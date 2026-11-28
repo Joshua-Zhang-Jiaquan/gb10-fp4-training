@@ -2,6 +2,7 @@ import json
 
 import torch
 from native import gemm
+from weights import activation, decode, weight_gradient
 
 
 def random_packed(e, m, k):
@@ -39,6 +40,22 @@ def main():
             json.dumps(dict(role=role, e=e, m=m, n=n, k=k, relative_l2=rel)), flush=True
         )
         assert rel < 0.003
+
+    x = torch.randn(2, 103, 1536, device="cuda", dtype=torch.bfloat16)
+    dy = torch.randn(2, 103, 512, device="cuda", dtype=torch.bfloat16)
+    actual = weight_gradient(x, dy)
+
+    # Independent reference uses one contraction over the token axis for each
+    # expert and explicitly drops the 25 padded zero-token columns.
+    def decoded_operand(t):
+        packed = activation(torch.nn.functional.pad(t.transpose(1, 2), (0, 25)))
+        return decode(*packed)[:, :, :103]
+
+    ref = torch.einsum("eot,eit->eoi", decoded_operand(dy), decoded_operand(x))
+    err = ((actual.float() - ref).norm() / ref.norm()).item()
+    print(json.dumps(dict(role="dW_from_routed_activations", relative_l2=err)))
+    assert err < 0.003
+    assert weight_gradient(x[:, :0], dy[:, :0]).count_nonzero().item() == 0
 
 
 if __name__ == "__main__":
