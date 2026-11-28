@@ -20,6 +20,7 @@ python inkling_data.py --model "$MODEL" --data "$WIKITEXT" --out "$DATA"
 python test_inkling.py --model "$MODEL"
 python test_inkling_resume.py --model "$MODEL" --out reduced-resume.json
 python inkling_verify_import.py --shard "$MODEL/model-00001-of-00001.safetensors" --out import.json
+python inkling_verify_import.py --scale-precision --shard "$MODEL/model-00001-of-00001.safetensors" --out scale-inputs.json
 python inkling_expert_bench.py --model "$MODEL" --shard "$MODEL/model-00001-of-00001.safetensors" --out expert-bench.json
 python inkling_train.py prepare --model "$MODEL" --data "$DATA" --out "$RUN/prepare"
 ```
@@ -38,6 +39,8 @@ python inkling_eval.py --packed --bench --model "$RUN/round-1/packed" --data "$D
 python inkling_profile.py train --model "$BASE" --data "$DATA" --out "$RUN/profile"
 python inkling_profile.py inference --model "$BASE" --data "$DATA" --out "$RUN/profile"
 python inkling_infra.py --packed --model "$BASE" --out "$RUN/load-times"
+python inkling_timings.py training "$RUN/bench-bf16" "$RUN/bench-fp4" --out "$RUN/training-comparison.json"
+python inkling_timings.py inference "$RUN/prepare/official" "$RUN/merged-inference" --out "$RUN/inference-comparison.json"
 ```
 
 Each training round starts with fresh rank-16, alpha-32 adapters on attention and routed expert matrices. One update uses 2,048 predicted positions. `--stop-after` saves a resumable state and `--resume` continues the same round. After a round, compare the document-paired development losses for the initial packed base, live adapter and merged model. A subsequent round uses the preceding packed directory and the next `--round` number. For final evaluation, select `--split test`. Supply the round's `resume.pt` with `--adapters` and its pre-round base to evaluate the live adapter. The text prompts form a small forced-choice regression suite.

@@ -213,6 +213,14 @@ def update_signature(model, optimizer, loss):
 
 
 def train(args, tokenizer):
+    if args.cuda_budget_gib is not None:
+        total = torch.cuda.get_device_properties(0).total_memory
+        fraction = args.cuda_budget_gib * 2**30 / total
+        if not 0 < fraction <= 1:
+            raise ValueError(
+                "CUDA allocation budget exceeds the reported device capacity"
+            )
+        torch.cuda.set_per_process_memory_fraction(fraction, 0)
     torch.use_deterministic_algorithms(True)
     timing = args.out / "updates.jsonl"
     t = clock()
@@ -270,7 +278,14 @@ def train(args, tokenizer):
     start = restore(snapshot_path, model, opt, identity) if args.resume else 0
     if not args.resume and (snapshot_path.exists() or timing.exists()):
         raise FileExistsError(f"choose a new output directory or resume {args.out}")
-    log(timing, stage="load", load_s=load_s, first_step=start, **identity)
+    log(
+        timing,
+        stage="load",
+        load_s=load_s,
+        first_step=start,
+        cuda_budget_gib=args.cuda_budget_gib,
+        **identity,
+    )
     if args.action == "train" and start == 0:
         model.eval()
         write_quality(model, tokenizer, args.data, "dev", args.out / "before")
@@ -376,6 +391,12 @@ if __name__ == "__main__":
     parser.add_argument("--save-every", type=int, default=32)
     parser.add_argument("--seed", type=int, default=20261128)
     parser.add_argument("--microbatch", type=int, choices=(1, 2, 4), default=1)
+    parser.add_argument(
+        "--cuda-budget-gib",
+        type=float,
+        default=os.getenv("INKLING_CUDA_BUDGET_GIB"),
+        help="optional cap on PyTorch CUDA allocations for shared-memory hosts",
+    )
     parser.add_argument("--lr", type=float, default=1e-4)
     parser.add_argument(
         "--merge-scales", choices=("preserve", "refit"), default="refit"
