@@ -1,0 +1,2 @@
+        /*6510*/                   OMMA.SF.16864.F32.E2M1.E2M1.UE4M3.4X R4, R156, R160.reuse, R4, R8, R12.reuse, URZ ;         /* 0x70c808a09c04747f */
+        /*6570*/                   OMMA.SF.16864.F32.E2M1.E2M1.UE4M3.4X R16, R164, R160.reuse, R16, R9, R12.reuse, URZ ;       /* 0x70c809a0a410747f */

@@ -80,9 +80,12 @@ class Experts(nn.Module):
             0, slots, x[token]
         )
         gate, up = self.up(routed.view(self.count, capacity, -1)).chunk(2, -1)
-        output = self.down(self.act(gate) * up).flatten(0, 1)[slots]
-        out = x.new_zeros(x.shape)
-        return out.index_add(0, token, output * weights.flatten()[order, None])
+        # Each assignment owns one slot. Restore top-k order before reducing,
+        # so concurrent BF16 additions cannot change the next layer's routing.
+        assignment_slots = torch.empty_like(order)
+        assignment_slots[order] = slots
+        output = self.down(self.act(gate) * up).flatten(0, 1)[assignment_slots]
+        return (output.reshape(*indices.shape, -1) * weights[..., None]).sum(dim=1)
 
 
 class PackedEmbedding(nn.Module):
