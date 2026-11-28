@@ -43,6 +43,14 @@ Each row compares development loss with the preceding stage on the same 30 docum
 
 Importing and checking layers 0–19 took 147.96 seconds. All 20,384,317,440 expert values decoded to the same BF16 values as the release reference. The stage changes the execution of those matrices, including activation quantization. [Development results](full/release_nvfp4/dev.json)
 
+A separate process reconstructed all 24,461,180,928 released NVFP4 and MXFP8 expert values and installed them in the original BF16 computation graph. All 400,116 logits at positions 0 and 511 of the development sentinel matched the saved release logits, with maximum absolute difference zero. [Full-model import check](full/import-logits.json)
+
 The untrained checkpoint increased development loss by 0.063157 nats/token relative to the release, with a paired 95% interval of 0.055489 to 0.070855. The final group of weights had the largest marginal effect. The eight prompt scores fluctuated across stages. [Cumulative conversion change](full/initial-conversion-quality.json) · [Stage timings and marginal changes](full/preparation.jsonl)
 
 The 693 physical masters contain 13,035,192,576 code bytes and 1,629,426,228 scale bytes. The standalone directory occupies 14,691,687,951 bytes including file and tokenizer overhead. Its atomic save took 29.50 seconds. [Coverage](full/initial-coverage.json)
+
+## Packed checkpoint verification and optimization
+
+A fresh process loaded the initial checkpoint in 8.43 seconds and reproduced every development document loss, prompt score and sampled logit. This was a warm filesystem load. [Reload measurements](full/reload-initial/dev.json)
+
+The CPU operator trace showed repeated casts and copies when expanding packed controls. The original decoder made a device lookup table for each call. A fused CUDA kernel applies both scales and writes the target dtype in one pass. It reproduced all 38,797,824 checked control values and all 400,116 sampled logits. On the full checkpoint, with a 512-token input and 16 generated tokens, median decode rose from 1.18 to 3.12 tokens/s and median request latency fell from 18.87 to 10.31 seconds. Each implementation ran three times, alternating order. Use the fused decoder by default. [Paired trials and exactness checks](full/unpack-comparison.json)

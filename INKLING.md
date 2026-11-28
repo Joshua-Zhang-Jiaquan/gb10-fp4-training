@@ -41,6 +41,7 @@ python inkling_eval.py --packed --bench --model "$BASE" --data "$DATA" --out "$R
 python inkling_eval.py --packed --bench --model "$RUN/round-1/packed" --data "$DATA" --out "$RUN/merged-inference"
 python inkling_profile.py train --model "$BASE" --data "$DATA" --out "$RUN/profile"
 python inkling_profile.py inference --model "$BASE" --data "$DATA" --out "$RUN/profile"
+python inkling_unpack_bench.py --model "$BASE" --data "$DATA" --expected-logits "$RUN/prepare/all_text/dev-logits.npy" --out "$RUN/unpack-comparison.json"
 python inkling_decode_compare.py --model "$BASE" --data "$DATA" --out "$RUN/decode-optimization.json"
 python inkling_infra.py --packed --model "$BASE" --out "$RUN/load-times"
 python inkling_timings.py training "$RUN/bench-bf16" "$RUN/bench-fp4" --out "$RUN/training-comparison.json"
@@ -52,3 +53,5 @@ Each training round starts with fresh rank-16, alpha-32 adapters on attention an
 To compare scale policies with identical learned adapters, run `inkling_train.py remerge` with the original model, data, round number, microbatch and training options. Pass `--training-run` with the completed round directory, `--merge-scales preserve` and a fresh output directory. It checks the saved step and reproduces live logits and document losses before applying the alternate merge. The allocator budget for the N1X training trials is 84 GiB, set with `INKLING_CUDA_BUDGET_GIB=84`. This leaves space for the Windows display and driver allocations.
 
 The outputs distinguish reduced-width regression tests, release-layer microbenchmarks with seeded inputs, and end-to-end measurements. Inference uses greedy decoding with DSpark disabled. The timed prompts use the first one or two 512-token development inputs. The 2,048-token condition repeats each input four times. Inputs are already tokenized and on the device when the timer starts. Prefill throughput divides the number of input tokens by time to the first selected token. Decode throughput covers the remaining 127 tokens of a fixed 128-token request. The infrastructure probe measures two fresh processes and requests eviction of the checkpoint's file pages before the first load.
+
+The default control and embedding decoder expands the E2M1 payload, E4M3 block scale and FP32 outer scale in one CUDA kernel. It writes the original computation dtype. Set `INKLING_FUSED_UNPACK=0` for the PyTorch implementation used in the initial staged evaluations. The full-model unpack comparison times both implementations on one checkpoint with alternating trial order.

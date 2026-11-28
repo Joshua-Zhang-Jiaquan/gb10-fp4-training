@@ -15,6 +15,7 @@ from torch.profiler import ProfilerActivity, profile, supported_activities
 
 from inkling_eval import generation_trial
 from inkling_model import add_adapters, load_packed
+from inkling_weights import USE_FUSED_UNPACK
 from native import trace_launches
 
 
@@ -36,7 +37,7 @@ def category(name):
     return "other_device_work"
 
 
-def capture(action, model_dir, data, out):
+def capture(action, model_dir, data, out, cuda_events=False):
     out.mkdir(parents=True, exist_ok=True)
     net, _ = load_packed(model_dir)
     ids = torch.tensor(
@@ -65,18 +66,32 @@ def capture(action, model_dir, data, out):
     activities = [ProfilerActivity.CPU]
     if ProfilerActivity.CUDA in supported_activities():
         activities.append(ProfilerActivity.CUDA)
+    profiler = (
+        torch.autograd.profiler.profile(use_device="cuda", use_kineto=False)
+        if cuda_events
+        else profile(activities=activities, record_shapes=False, with_stack=False)
+    )
     with (
-        profile(activities=activities, record_shapes=False, with_stack=False) as prof,
+        profiler as prof,
         trace_launches() as native,
     ):
+        stream_begin, stream_end = (
+            torch.cuda.Event(enable_timing=True),
+            torch.cuda.Event(enable_timing=True),
+        )
         start = time.perf_counter()
+        stream_begin.record()
         workload()
+        stream_end.record()
         torch.cuda.synchronize()
         seconds = time.perf_counter() - start
     by_kernel = defaultdict(float)
-    for event in prof.events():
+    by_operator = defaultdict(float)
+    for event in prof.function_events if cuda_events else prof.events():
         if event.device_type == torch.autograd.DeviceType.CUDA:
             by_kernel[event.name] += event.self_device_time_total / 1000
+        elif cuda_events and event.is_legacy:
+            by_operator[event.name] += event.self_device_time_total / 1000
     by_category = defaultdict(float)
     for name, ms in by_kernel.items():
         by_category[category(name)] += ms
@@ -92,10 +107,21 @@ def capture(action, model_dir, data, out):
     raw.unlink()
     report = {
         "action": action,
+        "fused_value_unpack": USE_FUSED_UNPACK,
         "input_positions": 64,
         "wall_seconds_with_profiler": seconds,
+        "cuda_stream_span_ms": stream_begin.elapsed_time(stream_end),
+        "native_wrapper_intervals_ms": sum(
+            begin.elapsed_time(end) for begin, end, _ in native
+        ),
+        "wrapper_timing_basis": "CUDA stream intervals around native calls, including CUTLASS scale layout work and dispatch gaps",
         "timing_basis": "sum of device kernel durations, may overlap across streams",
         "cuda_activity_available": bool(by_kernel),
+        "operator_cuda_events_enabled": cuda_events,
+        "operator_self_device_ms": dict(
+            sorted(by_operator.items(), key=lambda item: -item[1])
+        ),
+        "operator_timing_basis": "PyTorch's legacy CUDA-event intervals with child operator intervals subtracted; includes stream dispatch gaps",
         "summed_device_ms": total_device_ms if by_kernel else None,
         "native_gemm_share_of_device_time": native_ms / total_device_ms
         if total_device_ms
@@ -125,5 +151,10 @@ if __name__ == "__main__":
     p.add_argument("action", choices=("train", "inference"))
     for key in ("model", "data", "out"):
         p.add_argument("--" + key, required=True, type=Path)
+    p.add_argument(
+        "--cuda-events",
+        action="store_true",
+        help="measure operator stream intervals independently of CUPTI kernel activity",
+    )
     args = p.parse_args()
-    capture(args.action, args.model, args.data, args.out)
+    capture(args.action, args.model, args.data, args.out, args.cuda_events)

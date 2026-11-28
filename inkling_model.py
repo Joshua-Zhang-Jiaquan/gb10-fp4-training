@@ -12,7 +12,7 @@ from torch.nn import functional as F
 from torch.nn.utils import parametrize
 from transformers import Inkling2LoopForCausalLM, Inkling2LoopTextConfig
 
-from inkling_weights import InklingProjection, RowMaster
+from inkling_weights import InklingProjection, RowMaster, unpack_value
 from weights import activation, decode
 
 
@@ -42,10 +42,9 @@ class PackedValue(nn.Module):
 
     def forward(self, _):
         return (
-            decode(self.codes, self.scales, self.global_scale)
+            unpack_value(self.codes, self.scales, self.global_scale, self.dtype)
             .flatten()[: self.numel]
             .reshape(self.shape)
-            .to(self.dtype)
         )
 
 
@@ -58,7 +57,9 @@ class PackedEmbedding(nn.Module):
     def forward(self, ids):
         q = self.master.codes[0, ids.flatten()][None]
         s = self.master.scales[0, ids.flatten()][None]
-        x = decode(q, s, self.master.global_scale).view(*ids.shape, -1).bfloat16()
+        x = unpack_value(q, s, self.master.global_scale, torch.bfloat16).view(
+            *ids.shape, -1
+        )
         return self.embed_norm(x)
 
 

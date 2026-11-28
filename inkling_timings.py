@@ -42,6 +42,7 @@ def training(folder):
     }
     return settings, {
         "compute": setup["compute"],
+        "fused_value_unpack": setup.get("fused_value_unpack", False),
         "predicted_positions_per_update": 2048,
         "measured_update_seconds": distribution(times),
         "predicted_tokens_per_second": 2048 * len(times) / sum(times),

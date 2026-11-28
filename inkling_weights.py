@@ -1,7 +1,9 @@
 """Row-scaled NVFP4 masters compatible with Inkling's released expert layout."""
 
 import ctypes
+import os
 from contextlib import nullcontext
+from functools import cache
 from pathlib import Path
 
 import torch
@@ -14,6 +16,55 @@ _pack_tokens = ctypes.CDLL(str(Path(__file__).parent / "build/libnvfp4.so")).pac
 _pack_tokens.argtypes = [ctypes.c_void_p] * 4 + [ctypes.c_int] * 2 + [ctypes.c_void_p]
 _indexed = ctypes.CDLL(str(Path(__file__).parent / "build/libnvfp4.so")).launch_indexed
 _indexed.argtypes = [ctypes.c_void_p] * 8 + [ctypes.c_int] * 4 + [ctypes.c_void_p]
+
+USE_FUSED_UNPACK = os.environ.get("INKLING_FUSED_UNPACK", "1") == "1"
+
+
+@cache
+def unpack_kernel():
+    fn = ctypes.CDLL(
+        str(Path(__file__).parent / "build/libinkling_unpack.so")
+    ).inkling_unpack
+    fn.argtypes = (
+        [ctypes.c_void_p] * 4 + [ctypes.c_size_t] * 2 + [ctypes.c_int, ctypes.c_void_p]
+    )
+    fn.restype = ctypes.c_int
+    return fn
+
+
+def unpack_value(q, s, g, dtype):
+    if not USE_FUSED_UNPACK or q.is_meta:
+        return decode(q, s, g).to(dtype)
+    if (
+        not q.is_cuda
+        or q.dtype != torch.uint8
+        or s.dtype != torch.uint8
+        or g.dtype != torch.float32
+        or dtype not in (torch.bfloat16, torch.float32)
+        or not all(t.is_contiguous() and t.device == q.device for t in (q, s, g))
+        or q.ndim != 3
+        or g.shape != (q.size(0),)
+        or q.size(-1) % 8
+        or s.shape != (*q.shape[:2], q.size(2) // 8)
+    ):
+        raise ValueError("invalid Inkling packed value operands")
+    out = q.new_empty((*q.shape[:2], q.size(2) * 2), dtype=dtype)
+    if not q.numel():
+        return out
+    with torch.cuda.device(q.device):
+        stream = torch.cuda.current_stream()
+        rc = unpack_kernel()(
+            *(t.data_ptr() for t in (q, s, g, out)),
+            q.numel(),
+            q.numel() // q.size(0),
+            int(dtype == torch.bfloat16),
+            stream.cuda_stream,
+        )
+        if rc:
+            raise RuntimeError(f"unpack kernel returned CUDA status {rc}")
+        for t in (q, s, g):
+            t.record_stream(stream)
+    return out
 
 
 def token_operands(x):

@@ -31,7 +31,7 @@ from inkling_model import (
     release_reader,
     save_packed,
 )
-from inkling_weights import InklingProjection
+from inkling_weights import USE_FUSED_UNPACK, InklingProjection
 from native import trace_launches
 
 
@@ -266,6 +266,7 @@ def train(args, tokenizer):
         "train_sha256": manifest["array_sha256"]["train"],
         "round_steps": args.steps,
         "merge_scales": args.merge_scales,
+        "fused_value_unpack": USE_FUSED_UNPACK,
     }
     snapshot_path = args.out / "resume.pt"
     first = (args.round - 1) * args.steps * per_update

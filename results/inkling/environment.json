@@ -27,7 +27,8 @@
   },
   "compiled_kernel_sha256": {
     "libcutlass_fp4.so": "6f6afacf171e8978289f67a4b53c714b2d6f01539b022ff063ba0098746ea8d3",
-    "libnvfp4.so": "d30bd6721c6443f5bfa2693c49859f90e32a070237f943c6a14b43ec36f8e898"
+    "libnvfp4.so": "d30bd6721c6443f5bfa2693c49859f90e32a070237f943c6a14b43ec36f8e898",
+    "libinkling_unpack.so": "8d0bc6f5562bacc4d901b05d8be8ae9127d47b37d8510956b3c978c74aa3488e"
   },
   "native_backend": "hybrid",
   "cpu_offload_policy": "model and compute on cuda; source shard is memory-mapped; checkpoints are transferred to host for serialization",
@@ -37,5 +38,11 @@
   "wsl_guest_memory_kib": 31239548,
   "run_cgroup_memory_high_bytes": 3221225472,
   "training_pytorch_cuda_allocation_budget_gib": 84,
-  "reference_allocator_warmup": "disabled; optional contiguous 49.19 GiB warmup failed under WDDM"
+  "reference_allocator_warmup": "disabled; optional contiguous 49.19 GiB warmup failed under WDDM",
+  "cupti_probe": {
+    "bundled": "12.8.90: CUPTI_ERROR_INVALID_DEVICE",
+    "isolated_12_9_79": "no device kernel records in warmed PyTorch matmul probe",
+    "isolated_13_4_92": "standalone CUDA kernel test: activity enable and flush succeeded, zero kernel timestamps, zero dropped records",
+    "operator_timing": "PyTorch legacy CUDA events and explicit CUDA stream events"
+  }
 }
