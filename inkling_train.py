@@ -1,0 +1,410 @@
+"""Stage conversion, train one resumable LoRA round, or benchmark matched updates."""
+
+import argparse
+import gc
+import hashlib
+import json
+import os
+import resource
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.nn import functional as F
+from transformers import AutoTokenizer
+
+from inkling_eval import (
+    benchmark_inference,
+    load_reference,
+    paired_change,
+    write_quality,
+)
+from inkling_model import (
+    add_adapters,
+    convert_experts,
+    convert_linears,
+    convert_rest,
+    coverage,
+    extract_text,
+    load_packed,
+    release_reader,
+    save_packed,
+)
+from inkling_weights import InklingProjection
+from native import trace_launches
+
+
+def clock():
+    torch.cuda.synchronize()
+    return time.perf_counter()
+
+
+def save_json(path, data):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=2) + "\n")
+    os.replace(tmp, path)
+
+
+def log(path, **row):
+    with path.open("a") as f:
+        print(json.dumps(row), file=f, flush=True)
+    print(json.dumps(row), flush=True)
+
+
+def prepare(args, tokenizer):
+    timing = args.out / "prepare.jsonl"
+    t = clock()
+    full = load_reference(args.model)
+    log(timing, stage="reference_load", seconds=clock() - t)
+    official = write_quality(
+        full,
+        tokenizer,
+        args.data,
+        "dev",
+        args.out / "official",
+        backend="HF release conversion, BF16 expert compute",
+    )
+    benchmark_inference(
+        full, args.data, args.out / "official", sample_sha=official["sample_sha256"]
+    )
+    text = extract_text(full)
+    del full
+    gc.collect()
+    ids = torch.as_tensor(np.load(args.data / "dev.npy")[0, :-1], device="cuda").long()[
+        None
+    ]
+    with torch.no_grad():
+        sample = text(ids, use_cache=False).logits[0, [0, -1]].cpu().float().numpy()
+    if hashlib.sha256(sample.tobytes()).hexdigest() != official["sample_sha256"]:
+        raise RuntimeError("text extraction differs from official reference")
+    previous = official
+    dtypes = {}
+    with release_reader(args.model) as reader:
+        for stage in (
+            "release_nvfp4",
+            "mx_to_nvfp4",
+            "attention",
+            "head",
+            "embedding",
+            "router",
+            "loop_controls",
+            "all_text",
+        ):
+            t = clock()
+            if stage == "release_nvfp4":
+                convert_experts(text, 0, 20, reader)
+            elif stage == "mx_to_nvfp4":
+                convert_experts(text, 20, 24)
+            elif stage in ("attention", "head"):
+                convert_linears(text, reader, family=stage)
+            else:
+                dtypes.update(convert_rest(text, family=stage))
+            if stage == "all_text":
+                if any(p.numel() for p in text.parameters()):
+                    raise RuntimeError(
+                        "positive-size parameters remain outside packed masters"
+                    )
+                measured = coverage(text)
+                # Includes all physical source vocabulary rows, excludes scale
+                # metadata, vision and the auxiliary predictor.
+                if measured["represented_values"] != 26_070_385_152:
+                    raise RuntimeError(
+                        f"packed inventory differs from release: {measured}"
+                    )
+            elapsed = clock() - t
+            result = write_quality(text, tokenizer, args.data, "dev", args.out / stage)
+            log(
+                timing,
+                stage=stage,
+                conversion_s=elapsed,
+                **paired_change(previous, result),
+            )
+            previous = result
+    t = clock()
+    save_packed(text, dtypes, tokenizer, args.out / "packed-initial")
+    log(
+        timing,
+        stage="initial_save",
+        seconds=clock() - t,
+        stored_bytes=sum(
+            f.stat().st_size
+            for f in (args.out / "packed-initial").iterdir()
+            if f.is_file()
+        ),
+    )
+
+
+def one_update(model, optimizer, rows, first, microbatch):
+    total = 2048 // (rows.shape[1] - 1)
+    if total % microbatch or first + total > len(rows):
+        raise ValueError("microbatch/data do not cover the requested update")
+    losses = []
+    optimizer.zero_grad(set_to_none=True)
+    for offset in range(first, first + total, microbatch):
+        values = torch.tensor(
+            rows[offset : offset + microbatch], dtype=torch.long, device="cuda"
+        )
+        logits = model(values[:, :-1].contiguous(), use_cache=False).logits
+        loss = F.cross_entropy(logits.flatten(0, 1).float(), values[:, 1:].reshape(-1))
+        (loss * (microbatch / total)).backward()
+        losses.append(loss.detach())
+    optimizer.step()
+    return torch.stack(losses).mean()
+
+
+def snapshot(path, model, optimizer, step, identity):
+    trainable = {
+        n: p.detach().cpu() for n, p in model.named_parameters() if p.requires_grad
+    }
+    tmp = path.with_suffix(".tmp")
+    torch.save(
+        {
+            "adapters": trainable,
+            "optimizer": optimizer.state_dict(),
+            "step": step,
+            "rng": torch.get_rng_state(),
+            "cuda_rng": torch.cuda.get_rng_state(),
+            "identity": identity,
+        },
+        tmp,
+    )
+    os.replace(tmp, path)
+
+
+def restore(path, model, optimizer, identity):
+    data = torch.load(path, map_location="cpu", weights_only=True)
+    if identity != data["identity"]:
+        raise ValueError("resume configuration or input hashes differ")
+    trainable = {n: p for n, p in model.named_parameters() if p.requires_grad}
+    if trainable.keys() != data["adapters"].keys():
+        raise ValueError("adapter names changed")
+    with torch.no_grad():
+        for name, dest in trainable.items():
+            dest.copy_(data["adapters"][name])
+    optimizer.load_state_dict(data["optimizer"])
+    torch.set_rng_state(data["rng"])
+    torch.cuda.set_rng_state(data["cuda_rng"])
+    return data["step"]
+
+
+def update_signature(model, optimizer, loss):
+    digest = hashlib.sha256()
+    for name, param in model.named_parameters():
+        if not param.requires_grad:
+            continue
+        digest.update(name.encode())
+        for value in (param, *optimizer.state[param].values()):
+            raw = (
+                value.detach().reshape(-1).view(torch.uint8).cpu().contiguous().numpy()
+            )
+            digest.update(memoryview(raw))
+    return {
+        "loss": loss.item(),
+        "parameter_and_optimizer_sha256": digest.hexdigest(),
+        "cuda_rng_sha256": hashlib.sha256(
+            torch.cuda.get_rng_state().numpy().tobytes()
+        ).hexdigest(),
+    }
+
+
+def train(args, tokenizer):
+    torch.use_deterministic_algorithms(True)
+    timing = args.out / "updates.jsonl"
+    t = clock()
+    model, dtypes = load_packed(args.model)
+    load_s = clock() - t
+    torch.manual_seed(args.seed + args.round)
+    add_adapters(model)
+    if args.checkpointing:
+        model.gradient_checkpointing_enable(
+            gradient_checkpointing_kwargs={"use_reentrant": False}
+        )
+    model.train()
+    opt = torch.optim.AdamW(
+        [p for p in model.parameters() if p.requires_grad], lr=args.lr, fused=True
+    )
+    if args.compute == "cached-bf16":
+        for mod in model.modules():
+            if isinstance(mod, InklingProjection):
+                mod.cache_bf16_control()
+    rows = np.load(args.data / "train.npy", mmap_mode="r")
+    manifest = json.loads((args.data / "manifest.json").read_text())
+    per_update = 2048 // manifest["sequence_length"]
+    identity = {
+        "base_path": str(args.model.resolve()),
+        "round": args.round,
+        "seed": args.seed,
+        "lr": args.lr,
+        "microbatch": args.microbatch,
+        "checkpointing": args.checkpointing,
+        "compute": args.compute,
+        "train_sha256": manifest["array_sha256"]["train"],
+        "round_steps": args.steps,
+        "merge_scales": args.merge_scales,
+    }
+    snapshot_path = args.out / "resume.pt"
+    first = (args.round - 1) * args.steps * per_update
+    if args.action == "verify":
+        step = restore(args.out / "parity-step1.pt", model, opt, identity)
+        loss = one_update(model, opt, rows, first + step * per_update, args.microbatch)
+        measured = update_signature(model, opt, loss)
+        expected = json.loads((args.out / "parity-step2.json").read_text())
+        save_json(
+            args.out / "resume-verification.json",
+            {
+                "matches": measured == expected,
+                "observed": measured,
+                "expected": expected,
+            },
+        )
+        if expected != measured:
+            raise RuntimeError(
+                "fresh-process next update differs from uninterrupted training"
+            )
+        return
+    start = restore(snapshot_path, model, opt, identity) if args.resume else 0
+    if not args.resume and (snapshot_path.exists() or timing.exists()):
+        raise FileExistsError(f"choose a new output directory or resume {args.out}")
+    log(timing, stage="load", load_s=load_s, first_step=start, **identity)
+    if args.action == "train" and start == 0:
+        model.eval()
+        write_quality(model, tokenizer, args.data, "dev", args.out / "before")
+        model.train()
+    torch.cuda.reset_peak_memory_stats()
+    for step in range(start, args.stop_after or args.steps):
+        t = clock()
+        if step == 1:
+            with trace_launches() as events:
+                loss = one_update(
+                    model, opt, rows, first + step * per_update, args.microbatch
+                )
+        else:
+            events = []
+            loss = one_update(
+                model, opt, rows, first + step * per_update, args.microbatch
+            )
+        elapsed = clock() - t
+        if not torch.isfinite(loss):
+            raise FloatingPointError(f"nonfinite training loss at update {step + 1}")
+        log(
+            timing,
+            stage="update",
+            step=step + 1,
+            loss=loss.item(),
+            seconds=elapsed,
+            predicted_tokens_s=2048 / elapsed,
+            peak_cuda_allocated_bytes=torch.cuda.max_memory_allocated(),
+            process_peak_host_rss_bytes=resource.getrusage(
+                resource.RUSAGE_SELF
+            ).ru_maxrss
+            * 1024,
+            traced=bool(events),
+        )
+        if events:
+            save_json(
+                args.out / "training-trace.json",
+                [dict(**info, ms=a.elapsed_time(b)) for a, b, info in events],
+            )
+        if args.action == "train" and args.round == 1 and step == 0:
+            snapshot(args.out / "parity-step1.pt", model, opt, 1, identity)
+        if args.action == "train" and args.round == 1 and step == 1:
+            save_json(
+                args.out / "parity-step2.json", update_signature(model, opt, loss)
+            )
+            grad = model.model.layers[6].mlp.experts.up.b.grad
+            save_json(
+                args.out / "loop-expert-gradients.json",
+                {
+                    "physical_layer": 6,
+                    "pass_count": 3,
+                    "expert_max_abs_grad": grad.abs().amax((1, 2)).tolist(),
+                },
+            )
+        if args.action == "train" and (
+            (step + 1) % args.save_every == 0
+            or step + 1 in (args.stop_after, args.steps)
+        ):
+            t = clock()
+            snapshot(snapshot_path, model, opt, step + 1, identity)
+            log(timing, stage="resume_save", step=step + 1, seconds=clock() - t)
+    if args.action == "bench" or (args.stop_after and args.stop_after < args.steps):
+        return
+    model.eval()
+    before = json.loads((args.out / "before/dev.json").read_text())
+    live = write_quality(model, tokenizer, args.data, "dev", args.out / "live")
+    generator = torch.Generator(device="cuda").manual_seed(
+        args.seed + 5000 + args.round
+    )
+    t = clock()
+    stats = {}
+    for name, mod in model.named_modules():
+        if isinstance(mod, InklingProjection) and mod.rank:
+            count, active = mod.master.merge(
+                mod.a, mod.b, mod.factor, generator, args.merge_scales
+            )
+            stats[name] = {"changed_codes": count.item(), "active_experts": active}
+            mod.reset()
+    log(timing, stage="merge", seconds=clock() - t)
+    save_json(args.out / "merge.json", stats)
+    merged = write_quality(model, tokenizer, args.data, "dev", args.out / "merged")
+    save_json(
+        args.out / "quality-changes.json",
+        {
+            "adapter_effect": paired_change(before, live),
+            "merge_cost": paired_change(live, merged),
+            "retained_effect": paired_change(before, merged),
+        },
+    )
+    t = clock()
+    save_packed(model, dtypes, tokenizer, args.out / "packed")
+    log(timing, stage="save", seconds=clock() - t)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("prepare", "train", "bench", "verify"))
+    for key in ("model", "data", "out"):
+        parser.add_argument("--" + key, type=Path, required=True)
+    parser.add_argument("--round", type=int, default=1)
+    parser.add_argument("--steps", type=int, default=128)
+    parser.add_argument("--stop-after", type=int)
+    parser.add_argument("--save-every", type=int, default=32)
+    parser.add_argument("--seed", type=int, default=20261128)
+    parser.add_argument("--microbatch", type=int, choices=(1, 2, 4), default=1)
+    parser.add_argument("--lr", type=float, default=1e-4)
+    parser.add_argument(
+        "--merge-scales", choices=("preserve", "refit"), default="refit"
+    )
+    parser.add_argument(
+        "--compute", choices=("native", "cached-bf16"), default="native"
+    )
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--checkpointing", action="store_true")
+    args = parser.parse_args()
+    os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+    if (
+        args.round < 1
+        or args.steps < 1
+        or args.save_every < 1
+        or (args.stop_after is not None and not 0 < args.stop_after <= args.steps)
+    ):
+        parser.error("invalid round or step count")
+    if args.action == "train" and args.compute != "native":
+        parser.error("use bench for the BF16 control")
+    args.out.mkdir(parents=True, exist_ok=True)
+    started = time.perf_counter()
+    started_io = Path("/proc/self/io").read_text()
+    tok = AutoTokenizer.from_pretrained(args.model, local_files_only=True)
+    (prepare if args.action == "prepare" else train)(args, tok)
+    log(
+        args.out / "invocations.jsonl",
+        action=args.action,
+        round=args.round,
+        resume=args.resume,
+        stop_after=args.stop_after,
+        end_to_end_seconds=time.perf_counter() - started,
+        process_io_start=started_io,
+        process_io_end=Path("/proc/self/io").read_text(),
+        host_peak_rss_bytes=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024,
+    )

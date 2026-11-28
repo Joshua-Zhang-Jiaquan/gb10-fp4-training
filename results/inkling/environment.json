@@ -1,0 +1,35 @@
+{
+  "platform": "Linux-6.18.33.1-microsoft-standard-WSL2-aarch64-with-glibc2.39",
+  "python": "3.12.3",
+  "packages": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.24.1",
+    "numpy": "2.5.5",
+    "pyarrow": "26.0.1",
+    "safetensors": "0.8.0",
+    "tokenizers": "0.23.3",
+    "accelerate": "1.16.0",
+    "huggingface_hub": "2.4.0"
+  },
+  "cuda_runtime_build": "12.8",
+  "gpu": "NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU)",
+  "capability": [
+    12,
+    1
+  ],
+  "cuda_memory_free_and_total_at_probe": [
+    110838558719,
+    118630346752
+  ],
+  "nvrtc_override": {
+    "version": "12.9.86",
+    "sha256": "3a599a1649813776e6852024ba6c3a2fc291a0eab61745864261aa449f8d2b7d"
+  },
+  "compiled_kernel_sha256": {
+    "libcutlass_fp4.so": "6f6afacf171e8978289f67a4b53c714b2d6f01539b022ff063ba0098746ea8d3",
+    "libnvfp4.so": "d30bd6721c6443f5bfa2693c49859f90e32a070237f943c6a14b43ec36f8e898"
+  },
+  "native_backend": "hybrid",
+  "cpu_offload_policy": "model and compute on cuda; source shard is memory-mapped; checkpoints are transferred to host for serialization",
+  "gpu_driver": "617.69, 98304 MiB"
+}

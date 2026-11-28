@@ -19,9 +19,14 @@ elif _backend != "warp":
     raise ValueError("NVFP4_BACKEND must be warp, cutlass or hybrid")
 
 
+def current_trace():
+    return _trace.get()
+
+
 @contextmanager
-def trace_launches():
-    records = []
+def trace_launches(records=None):
+    if records is None:
+        records = []
     token = _trace.set(records)
     try:
         yield records

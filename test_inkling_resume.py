@@ -1,0 +1,109 @@
+"""Exercise uninterrupted and fresh-process resumed updates on a reduced Inkling."""
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import numpy as np
+import torch
+from transformers import AutoTokenizer
+
+from inkling_model import (
+    add_adapters,
+    convert_experts,
+    convert_linears,
+    convert_rest,
+    load_packed,
+    save_packed,
+)
+from inkling_train import one_update, restore, snapshot
+from test_inkling import reduced_model
+
+
+def worker(path, resumed):
+    net, _ = load_packed(path / "packed")
+    torch.manual_seed(128)
+    add_adapters(net)
+    net.train()
+    opt = torch.optim.AdamW(
+        [p for p in net.parameters() if p.requires_grad], lr=1e-4, fused=True
+    )
+    data = np.load(path / "tokens.npy")
+    identity = {"fixture": "reduced Inkling", "seed": 128}
+    if resumed:
+        assert restore(path / "step1.pt", net, opt, identity) == 1
+    else:
+        one_update(net, opt, data, 0, 2)
+        snapshot(path / "step1.pt", net, opt, 1, identity)
+    loss = one_update(net, opt, data, 4, 2)
+    target = path / ("resumed.pt" if resumed else "uninterrupted.pt")
+    snapshot(target, net, opt, 2, identity)
+    print("next loss", loss.item(), flush=True)
+
+
+def compare(a, b):
+    if isinstance(a, torch.Tensor):
+        torch.testing.assert_close(a, b, rtol=0, atol=0)
+    elif isinstance(a, dict):
+        assert a.keys() == b.keys()
+        for key, val in a.items():
+            compare(val, b[key])
+    elif isinstance(a, (tuple, list)):
+        for x, y in zip(a, b, strict=True):
+            compare(x, y)
+    else:
+        assert a == b
+
+
+def main(model_dir, out):
+    with TemporaryDirectory() as folder:
+        root = Path(folder)
+        net = reduced_model(model_dir)
+        convert_experts(net, 0, 24)
+        convert_linears(net)
+        dtypes = convert_rest(net)
+        save_packed(
+            net, dtypes, AutoTokenizer.from_pretrained(model_dir), root / "packed"
+        )
+        del net
+        np.save(
+            root / "tokens.npy",
+            np.random.default_rng(2).integers(0, 256, (8, 513), dtype=np.int32),
+        )
+        torch.cuda.empty_cache()
+        for mode in ("first", "resume"):
+            subprocess.run(
+                [sys.executable, __file__, "--worker", mode, "--dir", str(root)],
+                check=True,
+            )
+        a, b = [
+            torch.load(root / f"{name}.pt", map_location="cpu", weights_only=True)
+            for name in ("uninterrupted", "resumed")
+        ]
+        compare(a, b)
+        report = {
+            "fixture": "24 physical layers, 3 passes, reduced width, 4 experts",
+            "fresh_process": True,
+            "update_positions": 2048,
+            "optimizer_step": a["step"],
+            "exact_adapter_tensors": len(a["adapters"]),
+            "optimizer_and_rng_bitwise_equal": True,
+        }
+        out.write_text(json.dumps(report, indent=2) + "\n")
+        print(json.dumps(report))
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--model", type=Path)
+    p.add_argument("--out", type=Path)
+    p.add_argument("--worker", choices=("first", "resume"))
+    p.add_argument("--dir", type=Path)
+    args = p.parse_args()
+    if args.worker:
+        worker(args.dir, args.worker == "resume")
+    else:
+        main(args.model, args.out)

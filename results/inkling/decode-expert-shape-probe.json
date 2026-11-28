@@ -1,0 +1,13 @@
+{
+  "fixture": "synthetic packed rows, 1 token, CUTLASS, 3 warmups and 10 trials; time in ms by active expert count",
+  "median_ms": {
+    "(2304, 2304)": {
+      "128": 2.6604480743408203,
+      "8": 0.15598399937152863
+    },
+    "(1152, 2304)": {
+      "128": 1.2775840163230896,
+      "8": 0.17894399911165237
+    }
+  }
+}

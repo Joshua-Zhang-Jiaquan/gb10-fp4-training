@@ -4,19 +4,23 @@ import ctypes
 from pathlib import Path
 
 import torch
-from native import gemm
+from native import current_trace, gemm, trace_launches
 from torch import nn
 
 _pack = ctypes.CDLL(str(Path(__file__).parent / "build/libnvfp4.so")).pack
 _pack.argtypes = [ctypes.c_void_p] * 4 + [ctypes.c_int] * 2 + [ctypes.c_void_p]
 
 
-def activation(x):
+def activation(x, global_scale=None):
     x = x.to(torch.bfloat16).contiguous()
     e, m, k = x.shape
     if not x.is_cuda or k % 16 or not m:
         raise ValueError("expected nonempty CUDA blocks of 16")
-    global_scale = x.detach().abs().amax((1, 2)).float().clamp_min(1e-20) / 2688
+    if global_scale is None:
+        global_scale = x.detach().abs().amax((1, 2)).float().clamp_min(1e-20) / 2688
+    elif (global_scale.shape != (e,) or global_scale.dtype != torch.float32
+          or global_scale.device != x.device or not global_scale.is_contiguous()):
+        raise ValueError("expected one contiguous FP32 scale per expert on the input device")
     q = torch.empty((e, m, k // 2), device=x.device, dtype=torch.uint8)
     s = torch.empty((e, m, k // 16), device=x.device, dtype=torch.uint8)
     with torch.cuda.device(x.device):
@@ -159,10 +163,15 @@ class BaseProduct(torch.autograd.Function):
     @staticmethod
     def forward(ctx, x, master):
         ctx.master = master
+        ctx.trace = current_trace()
         return gemm(activation(x), master.operands())
 
     @staticmethod
     def backward(ctx, dy):
+        # CUDA autograd workers do not inherit Python ContextVars from forward.
+        if ctx.trace is not None:
+            with trace_launches(ctx.trace):
+                return gemm(activation(dy), ctx.master.operands(True)), None
         return gemm(activation(dy), ctx.master.operands(True)), None
 
 

@@ -1,0 +1,350 @@
+"""Text-only Inkling conversion, including the official loop and attention code."""
+
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import torch
+from safetensors import safe_open
+from torch import nn
+from torch.nn import functional as F
+from torch.nn.utils import parametrize
+from transformers import Inkling2LoopForCausalLM, Inkling2LoopTextConfig
+
+from inkling_weights import InklingProjection, RowMaster
+from weights import activation, decode
+
+
+class PackedValue(nn.Module):
+    """Packed leaf for small parameters accessed directly in official model code."""
+
+    def __init__(self, tensor, dtype):
+        super().__init__()
+        self.shape = tuple(tensor.shape)
+        self.numel = tensor.numel()
+        self.dtype = dtype
+        cols = (self.numel + 15) // 16 * 16
+        if tensor.is_meta:
+            q = tensor.new_empty(1, 1, cols // 2, dtype=torch.uint8)
+            s = tensor.new_empty(1, 1, cols // 16, dtype=torch.uint8)
+            g = tensor.new_empty(1, dtype=torch.float32)
+        else:
+            x = F.pad(tensor.detach().reshape(-1), (0, cols - self.numel)).view(
+                1, 1, cols
+            )
+            q, s, g = activation(x)
+        for name, buf in zip(("codes", "scales", "global_scale"), (q, s, g)):
+            self.register_buffer(name, buf)
+
+    def right_inverse(self, x):
+        return x.new_empty(0)
+
+    def forward(self, _):
+        return (
+            decode(self.codes, self.scales, self.global_scale)
+            .flatten()[: self.numel]
+            .reshape(self.shape)
+            .to(self.dtype)
+        )
+
+
+class PackedEmbedding(nn.Module):
+    def __init__(self, old):
+        super().__init__()
+        self.master = RowMaster.from_float(old.weight)
+        self.embed_norm = old.embed_norm
+
+    def forward(self, ids):
+        q = self.master.codes[0, ids.flatten()][None]
+        s = self.master.scales[0, ids.flatten()][None]
+        x = decode(q, s, self.master.global_scale).view(*ids.shape, -1).bfloat16()
+        return self.embed_norm(x)
+
+
+class InklingExperts(nn.Module):
+    def __init__(self, old, up, down):
+        super().__init__()
+        self.up, self.down = up, down
+        self.act_fn = old.act_fn
+        self.count = old.num_experts
+        self.indexed_decode = True
+
+    def forward(self, x, indices, weights):
+        if (
+            self.indexed_decode
+            and not torch.is_grad_enabled()
+            and x.size(0) <= 4
+            and not self.up.reference
+            and self.up.bf16_control is None
+        ):
+            ids = indices.flatten().contiguous()
+            tokens = x[:, None].expand(-1, indices.size(1), -1).reshape(len(ids), -1)
+            gate, up = self.up.selected(tokens, ids).chunk(2, -1)
+            result = self.down.selected(self.act_fn(gate, up), ids).view(
+                *indices.shape, -1
+            )
+            return (result.float() * weights.float().unsqueeze(-1)).sum(1).to(x.dtype)
+        groups, order = indices.flatten().sort(stable=True)
+        counts = torch.bincount(groups, minlength=self.count)
+        capacity = int(counts.max())
+        start = counts.cumsum(0) - counts
+        slots = (
+            groups * capacity
+            + torch.arange(order.numel(), device=x.device)
+            - start[groups]
+        )
+        token = order // indices.size(1)
+        routed = x.new_zeros(self.count * capacity, x.size(-1)).index_copy(
+            0, slots, x[token]
+        )
+        gate, up = self.up(routed.view(self.count, capacity, -1)).chunk(2, -1)
+        result = self.down(self.act_fn(gate, up)).flatten(0, 1)
+        restore = torch.empty_like(order)
+        restore[order] = slots
+        assignment = result[restore].reshape(*indices.shape, -1)
+        return (assignment.float() * weights.float().unsqueeze(-1)).sum(1).to(x.dtype)
+
+
+def extract_text(full):
+    with torch.device("meta"):
+        text = Inkling2LoopForCausalLM(full.config.text_config)
+    text.model = full.model.language_model
+    text.lm_head = full.lm_head
+    text.logit_softcap = full.logit_softcap
+    return text.eval()
+
+
+def convert_experts(model, start, end, source=None):
+    for index in range(start, end):
+        layer = model.model.layers[index]
+        old = layer.mlp.experts
+        projections = []
+        for field, key in (("gate_up_proj", "w13_weight"), ("down_proj", "w2_weight")):
+            weight = getattr(old, field)
+            if index < 20 and source is not None:
+                master = RowMaster.from_release(
+                    source, f"model.llm.layers.{index}.mlp.experts.{key}"
+                )
+                # Direct comparisons against the separately converted HF release
+                # detect row ordering, scale convention and low/high nibble errors.
+                q, s, g = master.operands()
+                for expert in (0, 63, 127):
+                    for row in (0, weight.size(1) // 2, weight.size(1) - 1):
+                        value = decode(
+                            q[expert : expert + 1, row : row + 1],
+                            s[expert : expert + 1, row : row + 1],
+                            g[expert : expert + 1],
+                        )
+                        torch.testing.assert_close(
+                            value[0, 0].bfloat16(),
+                            weight[expert, row].bfloat16(),
+                            atol=0,
+                            rtol=0,
+                        )
+            else:
+                master = RowMaster.from_float(weight)
+            projections.append(InklingProjection(master, weight.size(1)))
+        layer.mlp.experts = InklingExperts(old, *projections)
+
+
+def convert_linears(model, source=None, family=None):
+    # These layers have BF16 interfaces and use normal Linear.forward. Message
+    # gates, short convolutions and routers use mixed-dtype functional calls.
+    for name, mod in list(model.named_modules()):
+        if not isinstance(mod, nn.Linear) or mod.bias is not None:
+            continue
+        if name != "lm_head" and ".self_attn." not in name:
+            continue
+        if family is not None and family != (
+            "head" if name == "lm_head" else "attention"
+        ):
+            continue
+        if mod.in_features % 64 or (mod.out_features % 64 and name != "lm_head"):
+            continue
+        parent, _, leaf = name.rpartition(".")
+        if name == "lm_head" and model.config.vocab_size > mod.out_features:
+            # HF drops the padded vocabulary tail. Preserve those physical rows
+            # in the checkpoint and slice the logits back to the public vocabulary.
+            if mod.weight.is_meta:
+                master = RowMaster(1, model.config.vocab_size, mod.in_features, "meta")
+            else:
+                if source is None:
+                    raise ValueError(
+                        "source shard required for padded unembedding rows"
+                    )
+                release_head = source.get_tensor("model.llm.unembed.weight").to(
+                    mod.weight.device
+                )
+                if not torch.equal(release_head[: mod.out_features], mod.weight):
+                    raise ValueError("unembedding differs from official loader")
+                master = RowMaster.from_float(release_head, pad_rows=True)
+        else:
+            master = RowMaster.from_float(mod.weight, pad_rows=True)
+        replacement = InklingProjection(master, mod.out_features)
+        setattr(model.get_submodule(parent), leaf, replacement)
+
+
+def convert_rest(model, dtypes=None, family=None):
+    if family in (None, "embedding") and not isinstance(
+        model.model.embed_tokens, PackedEmbedding
+    ):
+        model.model.embed_tokens = PackedEmbedding(model.model.embed_tokens)
+    # Save exact reference computation dtypes for recreation from a meta model.
+    leaf_dtypes = {}
+    for name, mod in list(model.named_modules()):
+        if isinstance(mod, RowMaster) or "parametrizations" in name.split("."):
+            continue
+        if "embed_tokens" in name:
+            group = "embedding"
+        elif ".mlp.gate" in name:
+            group = "router"
+        elif (
+            "message_" in name
+            or "attention_input" in name
+            or "mlp_input" in name
+            or "final_input" in name
+        ):
+            group = "loop_controls"
+        else:
+            group = "all_text"
+        if family is not None and family != group:
+            continue
+        values = list(mod.named_parameters(recurse=False)) + [
+            (key, value)
+            for key, value in mod.named_buffers(recurse=False)
+            if key not in mod._non_persistent_buffers_set
+        ]
+        for leaf, v in values:
+            if not v.is_floating_point():
+                continue
+            key = f"{name}.{leaf}"
+            dtype = v.dtype if dtypes is None else getattr(torch, dtypes[key])
+            parametrize.register_parametrization(
+                mod, leaf, PackedValue(v, dtype), unsafe=True
+            )
+            leaf_dtypes[key] = str(dtype).removeprefix("torch.")
+    return leaf_dtypes
+
+
+def add_adapters(model, rank=16, alpha=32, reference=False):
+    for name, mod in list(model.named_modules()):
+        if not isinstance(mod, InklingProjection):
+            continue
+        mod.reference = reference
+        if name == "lm_head":
+            continue
+        parent, _, leaf = name.rpartition(".")
+        adapted = InklingProjection(mod.master, mod.rows, rank, alpha, reference)
+        setattr(model.get_submodule(parent), leaf, adapted)
+
+
+def checkpoint_groups(model):
+    for i, layer in enumerate(model.model.layers):
+        yield f"layer-{i:02d}", layer
+    for name, mod in model.model.named_children():
+        if name != "layers":
+            yield "text-" + name, mod
+    yield "lm_head", model.lm_head
+    yield "logit_softcap", model.logit_softcap
+
+
+def master_state(module):
+    adapters = {
+        f"{name}.{leaf}".lstrip(".")
+        for name, mod in module.named_modules()
+        if isinstance(mod, InklingProjection) and mod.rank
+        for leaf in ("a", "b")
+    }
+    return {k: v for k, v in module.state_dict().items() if k not in adapters}
+
+
+def coverage(model):
+    learned, payload, scales, owners = 0, 0, 0, 0
+    pointers = set()
+    for mod in model.modules():
+        if not isinstance(mod, (RowMaster, PackedValue)):
+            continue
+        if mod.codes.data_ptr() in pointers:
+            raise RuntimeError("duplicate persistent FP4 master")
+        pointers.add(mod.codes.data_ptr())
+        owners += 1
+        learned += mod.numel if isinstance(mod, PackedValue) else mod.codes.numel() * 2
+        payload += mod.codes.numel()
+        scales += mod.scales.numel() + 4 * mod.global_scale.numel()
+    return {
+        "physical_masters": owners,
+        "represented_values": learned,
+        "code_bytes": payload,
+        "scale_bytes": scales,
+    }
+
+
+def save_packed(model, dtypes, tokenizer, dest):
+    dest = Path(dest)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.exists():
+        raise FileExistsError(dest)
+    with TemporaryDirectory(dir=dest.parent) as tmp:
+        stage = Path(tmp) / "checkpoint"
+        stage.mkdir()
+        model.config.save_pretrained(stage)
+        tokenizer.save_pretrained(stage)
+        owned = set()
+        groups = {}
+        for name, mod in checkpoint_groups(model):
+            local = master_state(mod)
+            groups[name] = sum(t.numel() * t.element_size() for t in local.values())
+            torch.save(
+                {k: v.detach().cpu() for k, v in local.items()}, stage / f"{name}.pt"
+            )
+            # Check group traversal includes global parameters and buffers exactly once.
+            prefix = next(n for n, x in model.named_modules() if x is mod)
+            owned.update(f"{prefix}.{k}" for k in local)
+        expected = set(master_state(model))
+        if owned != expected:
+            raise RuntimeError(f"checkpoint state mismatch: {sorted(expected ^ owned)}")
+        (stage / "packed.json").write_text(
+            json.dumps(
+                {
+                    "version": 1,
+                    "dtypes": dtypes,
+                    "groups": groups,
+                    "coverage": coverage(model),
+                },
+                indent=2,
+            )
+        )
+        os.replace(stage, dest)
+
+
+def load_packed(path):
+    path = Path(path)
+    manifest = json.loads((path / "packed.json").read_text())
+    if manifest["version"] != 1:
+        raise ValueError("unknown Inkling packed checkpoint version")
+    config = Inkling2LoopTextConfig.from_pretrained(path, local_files_only=True)
+    with torch.device("meta"):
+        model = Inkling2LoopForCausalLM(config).requires_grad_(False)
+        convert_experts(model, 0, config.num_hidden_layers)
+        convert_linears(model)
+        convert_rest(model, manifest["dtypes"])
+    for name, mod in checkpoint_groups(model):
+        state = torch.load(path / f"{name}.pt", weights_only=True, map_location="cuda")
+        mod.load_state_dict(state, strict=True, assign=True)
+    missing = [
+        n
+        for n, v in list(model.named_buffers()) + list(model.named_parameters())
+        if v.is_meta
+    ]
+    if missing:
+        raise RuntimeError(f"uninitialized runtime state: {missing}")
+    return model.eval(), manifest["dtypes"]
+
+
+def release_reader(model_dir):
+    index = json.loads((Path(model_dir) / "model.safetensors.index.json").read_text())
+    shards = set(index["weight_map"].values())
+    if len(shards) != 1:
+        raise ValueError("expected the pinned single-shard checkpoint")
+    return safe_open(str(Path(model_dir) / shards.pop()), framework="pt", device="cpu")

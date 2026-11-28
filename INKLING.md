@@ -1,0 +1,43 @@
+# Inkling 2 Mini on GB10 and N1X
+
+This experiment uses the text backbone of `thinkingmachines/Inkling-2-Mini` with its fixed three-pass loop. Layers 6 through 17 reuse one set of weights and adapters. The tokenizer, weights and auxiliary checkpoint come from revision `c9d028302cd0f035fdf8e7e91f089a4ce94d2195`. The tensor inventory covers 26,070,385,152 physical text values, including the padded output vocabulary. It accounts separately for vision, the auxiliary predictor and quantization scales.
+
+The reference loads the published NVFP4/MXFP8 weights through Transformers 5.24.1. Its eager expert implementation expands those weights for BF16 computation. The native path preserves the published NVFP4 expert codes and scales, permutes fused gate/up rows for the Transformers convention, and uses per-token NVFP4 activation scales. Each group of 16 activation values uses the lower-error of two candidate scales under mean absolute error. Input-gradient GEMMs use a requantized transpose of the packed master. The BF16 training control decodes the same canonical weights once, reuses a transposed view for backward and uses the same activation quantizer. Reports identify the backend and memory placement for each measurement.
+
+## Reproduce the experiment
+
+Use an ARM64 CUDA environment on the target machine. The original Granite environment used PyTorch 2.11.0+cu128. For Inkling, install Transformers 5.24.1 in an isolated environment or import path. On this system the MXFP8 reference decoder also needs NVRTC 12.9.86 to compile `torch.exp2` for compute capability 12.1. Point `LD_PRELOAD` at that runtime's `libnvrtc.so.12` and add its directory to `LD_LIBRARY_PATH` when using the cu128 wheel. Build the native kernels as described in the repository README.
+
+Set `MODEL` to the pinned local release, `WIKITEXT` to the pinned WikiText-103 raw parquet directory, and `DATA` and `RUN` to local output directories. Keep sufficient space for the initial packed checkpoint, per-round checkpoints and resumable adapter/optimizer state.
+
+```bash
+export NVFP4_BACKEND=hybrid HF_HUB_OFFLINE=1 HF_DEACTIVATE_ASYNC_LOAD=1
+export CUBLAS_WORKSPACE_CONFIG=:4096:8
+python inkling_inventory.py --model "$MODEL" --output source-inventory.json
+python inkling_data.py --model "$MODEL" --data "$WIKITEXT" --out "$DATA"
+python test_inkling.py --model "$MODEL"
+python test_inkling_resume.py --model "$MODEL" --out reduced-resume.json
+python inkling_verify_import.py --shard "$MODEL/model-00001-of-00001.safetensors" --out import.json
+python inkling_expert_bench.py --model "$MODEL" --shard "$MODEL/model-00001-of-00001.safetensors" --out expert-bench.json
+python inkling_train.py prepare --model "$MODEL" --data "$DATA" --out "$RUN/prepare"
+```
+
+Preparation evaluates the official release, benchmarks inference and measures the effects of enabling the native released experts, converting the final four expert layers, converting attention and the head, and packing the remaining text weights. `packed-initial` contains the standalone tokenizer, model configuration, per-layer packed state and manifest. Load it with `inkling_model.load_packed`.
+
+```bash
+BASE="$RUN/prepare/packed-initial"
+python inkling_train.py train --model "$BASE" --data "$DATA" --out "$RUN/round-1" --round 1
+python inkling_train.py verify --model "$BASE" --data "$DATA" --out "$RUN/round-1" --round 1
+python inkling_eval.py --packed --model "$RUN/round-1/packed" --data "$DATA" --out "$RUN/reload-1" --verify-against "$RUN/round-1/merged"
+python inkling_train.py bench --compute cached-bf16 --model "$BASE" --data "$DATA" --out "$RUN/bench-bf16" --steps 8
+python inkling_train.py bench --compute native --model "$BASE" --data "$DATA" --out "$RUN/bench-fp4" --steps 8
+python inkling_eval.py --packed --bench --model "$BASE" --data "$DATA" --out "$RUN/initial-inference"
+python inkling_eval.py --packed --bench --model "$RUN/round-1/packed" --data "$DATA" --out "$RUN/merged-inference"
+python inkling_profile.py train --model "$BASE" --data "$DATA" --out "$RUN/profile"
+python inkling_profile.py inference --model "$BASE" --data "$DATA" --out "$RUN/profile"
+python inkling_infra.py --packed --model "$BASE" --out "$RUN/load-times"
+```
+
+Each training round starts with fresh rank-16, alpha-32 adapters on attention and routed expert matrices. One update uses 2,048 predicted positions. `--stop-after` saves a resumable state and `--resume` continues the same round. After a round, compare the document-paired development losses for the initial packed base, live adapter and merged model. A subsequent round uses the preceding packed directory and the next `--round` number. For final evaluation, select `--split test`. Supply the round's `resume.pt` with `--adapters` and its pre-round base to evaluate the live adapter. The text prompts form a small forced-choice regression suite.
+
+The outputs distinguish reduced-width regression tests, release-layer microbenchmarks with seeded inputs, and end-to-end measurements. Inference uses greedy decoding with DSpark disabled. Prefill latency includes selection of the first token. Decode throughput covers the remaining 127 tokens of a fixed 128-token request. The infrastructure probe measures two fresh processes and requests eviction of the checkpoint's file pages before the first load.

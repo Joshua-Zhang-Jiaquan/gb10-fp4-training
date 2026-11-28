@@ -1,0 +1,35 @@
+{
+  "projection": {
+    "native_forward_rel_l2": 0.003453710349276662,
+    "native_input_grad_rel_l2": 0.003615519031882286,
+    "native_launches": 2,
+    "changed_codes": 5793,
+    "untouched_experts": 2
+  },
+  "reduced_width_loop": {
+    "shared_passes": 3,
+    "gradient_identity": {
+      "a": {
+        "rel_l2": 0.0023001946974545717,
+        "pass_grad_norm": [
+          2.959809251024126e-07,
+          6.31455986876972e-06,
+          3.068698424613103e-05
+        ]
+      },
+      "b": {
+        "rel_l2": 0.0022342195734381676,
+        "pass_grad_norm": [
+          3.253778118050832e-07,
+          8.147622793330811e-06,
+          3.107675729552284e-05
+        ]
+      }
+    },
+    "window_cache_rel_l2": 0.004776162561029196
+  },
+  "reduced_width_checkpoint": {
+    "packed_reload_max_abs": 0.0,
+    "routed_experts_with_gradient": 4
+  }
+}

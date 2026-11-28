@@ -1,0 +1,33 @@
+{
+  "fixture": "release layer 0 expert 0 down projection, seeded synthetic rank-16 updates",
+  "measurements": [
+    {
+      "synthetic_update_to_weight_norm": 0.001,
+      "policy": "refit",
+      "rel_l2_to_ideal_merge": 0.01451385673135519,
+      "changed_weight_fraction": 0.0376684871720679,
+      "changed_scale_fraction": 0.0
+    },
+    {
+      "synthetic_update_to_weight_norm": 0.001,
+      "policy": "preserve",
+      "rel_l2_to_ideal_merge": 0.014567438513040543,
+      "changed_weight_fraction": 0.037721987123842594,
+      "changed_scale_fraction": 0.0
+    },
+    {
+      "synthetic_update_to_weight_norm": 0.01,
+      "policy": "refit",
+      "rel_l2_to_ideal_merge": 0.045324310660362244,
+      "changed_weight_fraction": 0.06572129991319445,
+      "changed_scale_fraction": 1.8084490875480697e-05
+    },
+    {
+      "synthetic_update_to_weight_norm": 0.01,
+      "policy": "preserve",
+      "rel_l2_to_ideal_merge": 0.04556240886449814,
+      "changed_weight_fraction": 0.06603815526138117,
+      "changed_scale_fraction": 1.2056327250320464e-05
+    }
+  ]
+}
