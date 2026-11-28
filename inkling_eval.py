@@ -3,13 +3,44 @@
 import argparse
 import hashlib
 import json
+import re
 import time
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import torch
 import torch.nn.functional as F
+from safetensors import safe_open
 from transformers import AutoConfig, AutoTokenizer, Inkling2LoopForConditionalGeneration
+from transformers.core_model_loading import Inkling2LoopDequantizeExperts
+
+
+def preserve_release_scales(reader):
+    """Run the upstream decoder with the checkpoint's original FP32 scale inputs."""
+    upstream = Inkling2LoopDequantizeExperts.convert
+
+    def convert(op, input_dict, source_patterns, target_patterns, **kwargs):
+        if source_patterns[2] in input_dict:
+            name = kwargs["full_layer_name"]
+            match = re.search(
+                r"layers\.(\d+)\.mlp\.experts\.(gate_up_proj|down_proj)$", name
+            )
+            if not match:
+                raise ValueError(f"unexpected expert destination {name}")
+            layer, projection = match.groups()
+            field = "w13_weight" if projection == "gate_up_proj" else "w2_weight"
+            prefix = f"model.llm.layers.{layer}.mlp.experts.{field}"
+            input_dict = dict(input_dict)
+            for pattern, suffix in zip(
+                source_patterns[2:], ("_amax", "_outer_scale_denominator"), strict=True
+            ):
+                loaded = input_dict[pattern]
+                device = (loaded[0] if isinstance(loaded, list) else loaded).device
+                input_dict[pattern] = reader.get_tensor(prefix + suffix).to(device)
+        return upstream(op, input_dict, source_patterns, target_patterns, **kwargs)
+
+    return patch.object(Inkling2LoopDequantizeExperts, "convert", convert)
 
 
 def load_reference(path, experts_backend="eager"):
@@ -25,16 +56,21 @@ def load_reference(path, experts_backend="eager"):
     # The generic ModelOpt NVFP4 quantizer cannot interpret the mixed checkpoint.
     if hasattr(config, "quantization_config"):
         del config.quantization_config
-    model, info = Inkling2LoopForConditionalGeneration.from_pretrained(
-        path,
-        config=config,
-        local_files_only=True,
-        dtype=torch.bfloat16,
-        device_map={"": "cuda:0"},
-        output_loading_info=True,
-        attn_implementation="eager",
-        experts_implementation=experts_backend,
-    )
+    shard = Path(path) / "model-00001-of-00001.safetensors"
+    with (
+        safe_open(str(shard), framework="pt") as reader,
+        preserve_release_scales(reader),
+    ):
+        model, info = Inkling2LoopForConditionalGeneration.from_pretrained(
+            path,
+            config=config,
+            local_files_only=True,
+            dtype=torch.bfloat16,
+            device_map={"": "cuda:0"},
+            output_loading_info=True,
+            attn_implementation="eager",
+            experts_implementation=experts_backend,
+        )
     problems = {k: list(v) for k, v in info.items() if v}
     if problems:
         raise RuntimeError(f"incomplete reference load: {problems}")

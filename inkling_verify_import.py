@@ -8,6 +8,7 @@ import torch
 from safetensors import safe_open
 from transformers.core_model_loading import Inkling2LoopDequantizeExperts, Interleave
 
+from inkling_eval import preserve_release_scales
 from inkling_weights import DecodedProduct, RowMaster, TokenProduct
 from native import trace_launches
 from weights import decode
@@ -87,19 +88,61 @@ def audit(src, layer, expert, field):
     }
 
 
+def scale_precision(src):
+    prefix = "model.llm.layers.0.mlp.experts.w2_weight"
+    keys = [
+        prefix + suffix
+        for suffix in ("", "_scale", "_amax", "_outer_scale_denominator")
+    ]
+
+    class FirstExpert:
+        def get_tensor(self, key):
+            return src.get_slice(key)[:1]
+
+    reader = FirstExpert()
+    inputs = {k: reader.get_tensor(k).cuda() for k in keys}
+    cast = {k: [v.bfloat16()] for k, v in inputs.items()}
+    op = Inkling2LoopDequantizeExperts()
+    expected = op.convert(inputs, keys, ["out"])["out"]
+    rounded = op.convert(cast, keys, ["out"])["out"]
+    with preserve_release_scales(reader):
+        restored = op.convert(
+            cast,
+            keys,
+            ["out"],
+            full_layer_name="model.language_model.layers.0.mlp.experts.down_proj",
+        )["out"]
+    torch.testing.assert_close(expected, restored, atol=0, rtol=0)
+    return {
+        "scope": "released physical layer 0 expert 0 down projection",
+        "values": expected.numel(),
+        "different_after_Transformers_input_cast": (rounded != expected).sum().item(),
+        "different_with_source_FP32_scale": (restored != expected).sum().item(),
+    }
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--shard", type=Path, required=True)
     p.add_argument("--layers", nargs="+", type=int, default=[0, 20])
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument(
+        "--scale-precision",
+        action="store_true",
+        help="reproduce the FP32 scale input audit",
+    )
     args = p.parse_args()
     torch.manual_seed(520)
     with safe_open(str(args.shard), framework="pt", device="cpu") as src:
-        results = [
-            audit(src, l, e, f)
-            for l in args.layers
-            for e in (0, 63, 127)
-            for f in ("w13_weight", "w2_weight")
-        ]
+        results = (
+            scale_precision(src)
+            if args.scale_precision
+            else [
+                audit(src, l, e, f)
+                for l in args.layers
+                for e in (0, 63, 127)
+                for f in ("w13_weight", "w2_weight")
+            ]
+        )
     args.out.write_text(json.dumps(results, indent=2) + "\n")
-    print("verified", len(results), "release projections")
+    print("verified", args.out)

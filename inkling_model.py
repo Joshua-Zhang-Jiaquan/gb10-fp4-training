@@ -116,6 +116,7 @@ def extract_text(full):
 
 
 def convert_experts(model, start, end, source=None):
+    compared_values = 0
     for index in range(start, end):
         layer = model.model.layers[index]
         old = layer.mlp.experts
@@ -126,26 +127,24 @@ def convert_experts(model, start, end, source=None):
                 master = RowMaster.from_release(
                     source, f"model.llm.layers.{index}.mlp.experts.{key}"
                 )
-                # Direct comparisons against the separately converted HF release
-                # detect row ordering, scale convention and low/high nibble errors.
+                # Independently check the complete imported matrix against the HF
+                # decoder, keeping the temporary integer code indices bounded.
                 q, s, g = master.operands()
-                for expert in (0, 63, 127):
-                    for row in (0, weight.size(1) // 2, weight.size(1) - 1):
-                        value = decode(
-                            q[expert : expert + 1, row : row + 1],
-                            s[expert : expert + 1, row : row + 1],
-                            g[expert : expert + 1],
-                        )
-                        torch.testing.assert_close(
-                            value[0, 0].bfloat16(),
-                            weight[expert, row].bfloat16(),
-                            atol=0,
-                            rtol=0,
-                        )
+                mismatches = weight.new_zeros((), dtype=torch.long)
+                for expert in range(len(g)):
+                    span = slice(expert, expert + 1)
+                    value = decode(q[span], s[span], g[span]).to(weight.dtype)
+                    mismatches += (value != weight[span]).count_nonzero()
+                if mismatches.item():
+                    raise ValueError(
+                        f"{mismatches.item()} decoded weights differ in layer {index} {key}"
+                    )
+                compared_values += weight.numel()
             else:
                 master = RowMaster.from_float(weight)
             projections.append(InklingProjection(master, weight.size(1)))
         layer.mlp.experts = InklingExperts(old, *projections)
+    return compared_values
 
 
 def convert_linears(model, source=None, family=None):

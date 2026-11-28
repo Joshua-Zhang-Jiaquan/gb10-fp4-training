@@ -92,8 +92,11 @@ def prepare(args, tokenizer):
             "all_text",
         ):
             t = clock()
+            details = {}
             if stage == "release_nvfp4":
-                convert_experts(text, 0, 20, reader)
+                details["equal_to_release_values"] = convert_experts(
+                    text, 0, 20, reader
+                )
             elif stage == "mx_to_nvfp4":
                 convert_experts(text, 20, 24)
             elif stage in ("attention", "head"):
@@ -118,6 +121,7 @@ def prepare(args, tokenizer):
                 timing,
                 stage=stage,
                 conversion_s=elapsed,
+                **details,
                 **paired_change(previous, result),
             )
             previous = result

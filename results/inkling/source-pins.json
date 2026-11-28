@@ -23,10 +23,11 @@
   "dataset": "Salesforce/wikitext wikitext-103-raw-v1",
   "dataset_revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
   "seed": 20261128,
-  "reference_compute": "Transformers eager BF16 expert GEMMs from official NVFP4/MXFP8 weights; strict FP32 modules per upstream",
+  "reference_compute": "Transformers eager BF16 expert GEMMs, with the published FP32 expert scales supplied to the upstream converter; strict FP32 modules per upstream",
   "user_case": "text only, three passes, DSpark disabled",
   "verified_lfs_files": {
     "tiktoken/tokenizer.model": "f170372dd655728909228220d77cf6b8104a59f38a91262a7d2c4027906ec0d8",
-    "tokenizer.json": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6"
+    "tokenizer.json": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+    "model-00001-of-00001.safetensors": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1"
   }
 }

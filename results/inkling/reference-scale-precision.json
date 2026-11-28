@@ -1,0 +1,6 @@
+{
+  "scope": "released physical layer 0 expert 0 down projection",
+  "values": 2654208,
+  "different_after_Transformers_input_cast": 1066476,
+  "different_with_source_FP32_scale": 0
+}
