@@ -60,6 +60,9 @@ def load_reference(path, experts_backend="eager"):
     with (
         safe_open(str(shard), framework="pt") as reader,
         preserve_release_scales(reader),
+        # The WDDM allocator rejects the upstream single 49 GiB warmup.
+        # Actual parameters are loaded independently and stay on CUDA.
+        patch("transformers.modeling_utils.caching_allocator_warmup", lambda *_: None),
     ):
         model, info = Inkling2LoopForConditionalGeneration.from_pretrained(
             path,
