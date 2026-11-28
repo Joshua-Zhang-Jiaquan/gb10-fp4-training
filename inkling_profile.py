@@ -29,6 +29,10 @@ def category(name):
         return "quantization_or_scale_layout"
     if "memcpy" in n or "memset" in n:
         return "copies_and_initialization"
+    if "gemm" in n or "cublas" in n:
+        return "other_matrix_products"
+    if "conv" in n:
+        return "convolution"
     return "other_device_work"
 
 
@@ -76,6 +80,8 @@ def capture(action, model_dir, data, out):
     by_category = defaultdict(float)
     for name, ms in by_kernel.items():
         by_category[category(name)] += ms
+    total_device_ms = sum(by_category.values())
+    native_ms = by_category.get("native_fp4_gemm", 0.0)
     raw = out / f"{action}.chrome.json"
     prof.export_chrome_trace(str(raw))
     with (
@@ -90,6 +96,11 @@ def capture(action, model_dir, data, out):
         "wall_seconds_with_profiler": seconds,
         "timing_basis": "sum of device kernel durations, may overlap across streams",
         "cuda_activity_available": bool(by_kernel),
+        "summed_device_ms": total_device_ms if by_kernel else None,
+        "native_gemm_share_of_device_time": native_ms / total_device_ms
+        if total_device_ms
+        else None,
+        "all_other_device_ms": total_device_ms - native_ms if by_kernel else None,
         "device_ms": dict(by_category),
         "device_ms_by_kernel": dict(sorted(by_kernel.items(), key=lambda t: -t[1])),
         "native_launches": [

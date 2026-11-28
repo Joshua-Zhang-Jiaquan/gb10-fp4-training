@@ -31,5 +31,11 @@
   },
   "native_backend": "hybrid",
   "cpu_offload_policy": "model and compute on cuda; source shard is memory-mapped; checkpoints are transferred to host for serialization",
-  "gpu_driver": "617.69, 98304 MiB"
+  "gpu_driver": "617.69, 98304 MiB",
+  "source_checkpoint_storage": "Windows NTFS accessed through WSL drvfs",
+  "packed_checkpoint_storage": "WSL ext4 virtual disk on Windows D:",
+  "wsl_guest_memory_kib": 31239548,
+  "run_cgroup_memory_high_bytes": 3221225472,
+  "training_pytorch_cuda_allocation_budget_gib": 84,
+  "reference_allocator_warmup": "disabled; optional contiguous 49.19 GiB warmup failed under WDDM"
 }

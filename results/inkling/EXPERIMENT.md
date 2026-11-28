@@ -15,3 +15,34 @@ The quality reference uses the published mixed checkpoint at revision `c9d028302
 ## Full release baseline
 
 The verified 19,526,019,168-byte shard loaded on the N1X in 176.46 seconds with the optional single-allocation Transformers warmup disabled. That warmup attempted to reserve 49.19 GiB at once and failed on WDDM. For subsequent measurements the GPU was reserved for the WSL experiment. The official mixed weights scored 1.896557 nats per predicted token on 15,360 development targets from 30 documents. Five of eight two-choice prompts were correct. [Document losses, prompt margins and sampled logit hash](full/official/dev.json)
+
+The table gives medians of three synchronized trials for 128 generated tokens per sequence. Decode throughput counts tokens across the batch. [Individual trials and peak allocations](full/official/inference.json)
+
+| Batch | Prompt tokens | First token, s | Prefill, tokens/s | Decode, tokens/s | Request, s |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 512 | 11.80 | 43.40 | 1.14 | 123.30 |
+| 1 | 2,048 | 20.91 | 97.94 | 1.12 | 134.34 |
+| 2 | 512 | 14.23 | 71.98 | 1.21 | 223.69 |
+| 2 | 2,048 | 30.79 | 133.01 | 1.20 | 242.44 |
+
+## Conversion stages
+
+Each row compares development loss with the preceding stage on the same 30 documents. Positive changes indicate higher loss. Intervals use 5,000 paired document bootstrap draws.
+
+| Stage | Nats/target | Change | 95% interval | Prompts correct |
+| --- | ---: | ---: | --- | ---: |
+| Published mixed reference | 1.896557 | — | — | 5/8 |
+| Released NVFP4 experts, native compute | 1.899884 | +0.003327 | [−0.000097, +0.006811] | 6/8 |
+| Final four expert layers from MXFP8 | 1.905331 | +0.005447 | [+0.003992, +0.006927] | 7/8 |
+| Attention projections | 1.912007 | +0.006677 | [+0.002520, +0.011138] | 7/8 |
+| Output vocabulary projection | 1.919180 | +0.007173 | [+0.005207, +0.009080] | 7/8 |
+| Token embeddings and embedding normalization | 1.921242 | +0.002062 | [−0.002003, +0.005765] | 5/8 |
+| Expert routing parameters | 1.921484 | +0.000242 | [−0.004712, +0.005124] | 6/8 |
+| Recurrent loop controls | 1.926353 | +0.004869 | [−0.000547, +0.010121] | 4/8 |
+| Remaining learned text values | 1.959714 | +0.033361 | [+0.026269, +0.040706] | 7/8 |
+
+Importing and checking layers 0–19 took 147.96 seconds. All 20,384,317,440 expert values decoded to the same BF16 values as the release reference. The stage changes the execution of those matrices, including activation quantization. [Development results](full/release_nvfp4/dev.json)
+
+The untrained checkpoint increased development loss by 0.063157 nats/token relative to the release, with a paired 95% interval of 0.055489 to 0.070855. The final group of weights had the largest marginal effect. The eight prompt scores fluctuated across stages. [Cumulative conversion change](full/initial-conversion-quality.json) · [Stage timings and marginal changes](full/preparation.jsonl)
+
+The 693 physical masters contain 13,035,192,576 code bytes and 1,629,426,228 scale bytes. The standalone directory occupies 14,691,687,951 bytes including file and tokenizer overhead. Its atomic save took 29.50 seconds. [Coverage](full/initial-coverage.json)

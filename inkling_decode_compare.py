@@ -1,0 +1,98 @@
+"""Measure the indexed decode optimization on identical packed weights and inputs."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from statistics import median
+
+import numpy as np
+import torch
+
+from inkling_eval import generation_trial
+from inkling_model import InklingExperts, load_packed
+
+
+def select(model, enabled):
+    for layer in model.modules():
+        if isinstance(layer, InklingExperts):
+            layer.indexed_decode = enabled
+
+
+@torch.inference_mode()
+def cached_logits(model, prompt, continuation):
+    result = model(input_ids=prompt, use_cache=True, logits_to_keep=1)
+    samples = [result.logits[:, -1].float().cpu()]
+    for token in continuation.unbind(1):
+        result = model(
+            input_ids=token[:, None],
+            cache=result.cache,
+            use_cache=True,
+            logits_to_keep=1,
+        )
+        samples.append(result.logits[:, -1].float().cpu())
+    return torch.stack(samples)
+
+
+def compare(args):
+    model, _ = load_packed(args.model)
+    rows = np.load(args.data / "dev.npy")
+    prompt = torch.tensor(rows[: args.batch, :-1], device="cuda", dtype=torch.long)
+    continuation = torch.tensor(
+        rows[args.batch : 2 * args.batch, :8], device="cuda", dtype=torch.long
+    )
+    outputs, trials = {}, []
+    for enabled in (False, True):
+        select(model, enabled)
+        outputs[enabled] = cached_logits(model, prompt, continuation)
+        generation_trial(model, prompt, 2)
+    a, b = outputs[False], outputs[True]
+    checks = {
+        "max_abs": (b - a).abs().max().item(),
+        "relative_l2": ((b - a).norm() / a.norm()).item(),
+        "all_top1_equal": torch.equal(a.argmax(-1), b.argmax(-1)),
+        "identical_logits": torch.equal(a, b),
+        "positions_per_sequence": a.size(0),
+        "logits_compared": a.numel(),
+    }
+    for repeat in range(args.repeats):
+        for enabled in (False, True) if repeat % 2 == 0 else (True, False):
+            select(model, enabled)
+            row = generation_trial(model, prompt, 128)
+            trials.append(dict(row, indexed=enabled, repeat=repeat + 1))
+            print(json.dumps(trials[-1]), flush=True)
+    speed = {
+        enabled: median(
+            row["decode_tokens_s"] for row in trials if row["indexed"] == enabled
+        )
+        for enabled in (False, True)
+    }
+    report = {
+        "batch": args.batch,
+        "checkpoint_manifest_sha256": hashlib.sha256(
+            (args.model / "packed.json").read_bytes()
+        ).hexdigest(),
+        "prompt_ids_sha256": hashlib.sha256(prompt.cpu().numpy().tobytes()).hexdigest(),
+        "correctness": checks,
+        "trials": trials,
+        "median_decode_tokens_s": {"padded": speed[False], "indexed": speed[True]},
+        "median_decode_speedup": speed[True] / speed[False],
+    }
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(report, indent=2) + "\n")
+    if not checks["all_top1_equal"] or checks["relative_l2"] > 0.01:
+        raise RuntimeError(
+            "indexed decode changed the cached output beyond the comparison tolerance"
+        )
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    for key in ("model", "data", "out"):
+        p.add_argument("--" + key, type=Path, required=True)
+    p.add_argument("--batch", type=int, choices=(1, 2), default=1)
+    p.add_argument("--repeats", type=int, default=3)
+    args = p.parse_args()
+    if args.repeats < 2:
+        p.error("at least two timed trials per implementation are required")
+    compare(args)

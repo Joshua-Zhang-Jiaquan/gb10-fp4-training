@@ -12,6 +12,8 @@ Use an ARM64 CUDA environment on the target machine. The original Granite enviro
 
 Set `MODEL` to the pinned local release, `WIKITEXT` to the pinned WikiText-103 raw parquet directory, and `DATA` and `RUN` to local output directories. Keep sufficient space for the initial packed checkpoint, per-round checkpoints and resumable adapter/optimizer state.
 
+Training uses the WikiText-103 training split. The development and final test sets come from separate articles in its validation split. Sorting eligible article hashes and alternating assignments gives 30 documents in each set. Each supplies 512 next-token targets. Training excludes duplicate articles and never predicts across document boundaries. [Split and token-array hashes](results/inkling/data-manifest.json)
+
 ```bash
 export NVFP4_BACKEND=hybrid HF_HUB_OFFLINE=1 HF_DEACTIVATE_ASYNC_LOAD=1
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
@@ -23,6 +25,7 @@ python inkling_verify_import.py --shard "$MODEL/model-00001-of-00001.safetensors
 python inkling_verify_import.py --scale-precision --shard "$MODEL/model-00001-of-00001.safetensors" --out scale-inputs.json
 python inkling_expert_bench.py --model "$MODEL" --shard "$MODEL/model-00001-of-00001.safetensors" --out expert-bench.json
 python inkling_train.py prepare --model "$MODEL" --data "$DATA" --out "$RUN/prepare"
+python inkling_verify_import.py --shard "$MODEL/model-00001-of-00001.safetensors" --full-logits "$RUN/prepare/official/dev-logits.npy" --data "$DATA" --out full-import.json
 ```
 
 Preparation evaluates the official release, benchmarks inference and measures the effects of enabling the native released experts, converting the final four expert layers, converting attention and the head, and packing the remaining text weights. `packed-initial` contains the standalone tokenizer, model configuration, per-layer packed state and manifest. Load it with `inkling_model.load_packed`.
@@ -38,6 +41,7 @@ python inkling_eval.py --packed --bench --model "$BASE" --data "$DATA" --out "$R
 python inkling_eval.py --packed --bench --model "$RUN/round-1/packed" --data "$DATA" --out "$RUN/merged-inference"
 python inkling_profile.py train --model "$BASE" --data "$DATA" --out "$RUN/profile"
 python inkling_profile.py inference --model "$BASE" --data "$DATA" --out "$RUN/profile"
+python inkling_decode_compare.py --model "$BASE" --data "$DATA" --out "$RUN/decode-optimization.json"
 python inkling_infra.py --packed --model "$BASE" --out "$RUN/load-times"
 python inkling_timings.py training "$RUN/bench-bf16" "$RUN/bench-fp4" --out "$RUN/training-comparison.json"
 python inkling_timings.py inference "$RUN/prepare/official" "$RUN/merged-inference" --out "$RUN/inference-comparison.json"
@@ -45,4 +49,6 @@ python inkling_timings.py inference "$RUN/prepare/official" "$RUN/merged-inferen
 
 Each training round starts with fresh rank-16, alpha-32 adapters on attention and routed expert matrices. One update uses 2,048 predicted positions. `--stop-after` saves a resumable state and `--resume` continues the same round. After a round, compare the document-paired development losses for the initial packed base, live adapter and merged model. A subsequent round uses the preceding packed directory and the next `--round` number. For final evaluation, select `--split test`. Supply the round's `resume.pt` with `--adapters` and its pre-round base to evaluate the live adapter. The text prompts form a small forced-choice regression suite.
 
-The outputs distinguish reduced-width regression tests, release-layer microbenchmarks with seeded inputs, and end-to-end measurements. Inference uses greedy decoding with DSpark disabled. Prefill latency includes selection of the first token. Decode throughput covers the remaining 127 tokens of a fixed 128-token request. The infrastructure probe measures two fresh processes and requests eviction of the checkpoint's file pages before the first load.
+To compare scale policies with identical learned adapters, run `inkling_train.py remerge` with the original model, data, round number, microbatch and training options. Pass `--training-run` with the completed round directory, `--merge-scales preserve` and a fresh output directory. It checks the saved step and reproduces live logits and document losses before applying the alternate merge. The allocator budget for the N1X training trials is 84 GiB, set with `INKLING_CUDA_BUDGET_GIB=84`. This leaves space for the Windows display and driver allocations.
+
+The outputs distinguish reduced-width regression tests, release-layer microbenchmarks with seeded inputs, and end-to-end measurements. Inference uses greedy decoding with DSpark disabled. The timed prompts use the first one or two 512-token development inputs. The 2,048-token condition repeats each input four times. Inputs are already tokenized and on the device when the timer starts. Prefill throughput divides the number of input tokens by time to the first selected token. Decode throughput covers the remaining 127 tokens of a fixed 128-token request. The infrastructure probe measures two fresh processes and requests eviction of the checkpoint's file pages before the first load.

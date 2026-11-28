@@ -1,14 +1,16 @@
 """Check independent decoded release tensors and native projection gradients."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
+import numpy as np
 import torch
 from safetensors import safe_open
 from transformers.core_model_loading import Inkling2LoopDequantizeExperts, Interleave
 
-from inkling_eval import preserve_release_scales
+from inkling_eval import load_reference, preserve_release_scales
 from inkling_weights import DecodedProduct, RowMaster, TokenProduct
 from native import trace_launches
 from weights import decode
@@ -121,10 +123,77 @@ def scale_precision(src):
     }
 
 
+@torch.inference_mode()
+def verify_full_logits(shard, data, expected_logits):
+    """Rebuild every released expert into the original BF16 graph and compare logits."""
+    net = load_reference(shard.parent)
+    values = 0
+    with safe_open(str(shard), framework="pt") as src:
+        for layer, block in enumerate(net.model.language_model.layers):
+            for dest, field in (
+                ("gate_up_proj", "w13_weight"),
+                ("down_proj", "w2_weight"),
+            ):
+                weight = getattr(block.mlp.experts, dest)
+                prefix = f"model.llm.layers.{layer}.mlp.experts.{field}"
+                if layer < 20:
+                    master = RowMaster.from_release(src, prefix)
+                    q, s, g = master.operands()
+                else:
+                    raw, scales = (
+                        src.get_slice(prefix),
+                        src.get_slice(prefix + "_scale"),
+                    )
+                for expert in range(len(weight)):
+                    span = slice(expert, expert + 1)
+                    if layer < 20:
+                        decoded = decode(q[span], s[span], g[span])
+                    else:
+                        blocks = raw[span].cuda().float().unflatten(-1, (-1, 32))
+                        decoded = (
+                            blocks
+                            * torch.exp2(scales[span].cuda().float() - 127).unsqueeze(
+                                -1
+                            )
+                        ).flatten(-2)
+                        if field == "w13_weight":
+                            decoded = torch.cat(
+                                [decoded[:, i::2] for i in (0, 1)], dim=1
+                            )
+                    weight[span].copy_(decoded)
+                values += weight.numel()
+    tokens = torch.as_tensor(np.load(data / "dev.npy")[0, :-1], device="cuda").long()[
+        None
+    ]
+    logits = (
+        net(input_ids=tokens, use_cache=False).logits[0, [0, -1]].cpu().float().numpy()
+    )
+    expected = np.load(expected_logits)
+    if not np.array_equal(logits, expected):
+        raise AssertionError(
+            f"imported model changed logits, max abs {np.max(np.abs(logits - expected))}"
+        )
+    return {
+        "reconstructed_expert_values": values,
+        "positions": [0, tokens.size(1) - 1],
+        "compared_logits": logits.size,
+        "sample_sha256": hashlib.sha256(logits.tobytes()).hexdigest(),
+        "max_abs_logit_difference": 0.0,
+    }
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--shard", type=Path, required=True)
     p.add_argument("--layers", nargs="+", type=int, default=[0, 20])
+    p.add_argument(
+        "--full-logits",
+        type=Path,
+        help="compare rebuilt expert weights in the official graph against a saved development logit sample",
+    )
+    p.add_argument(
+        "--data", type=Path, help="tokenized corpus directory for the full-logit check"
+    )
     p.add_argument("--out", type=Path, required=True)
     p.add_argument(
         "--scale-precision",
@@ -132,6 +201,13 @@ if __name__ == "__main__":
         help="reproduce the FP32 scale input audit",
     )
     args = p.parse_args()
+    if args.full_logits:
+        if not args.data or args.scale_precision:
+            p.error("--full-logits requires --data and is a separate check")
+        result = verify_full_logits(args.shard, args.data, args.full_logits)
+        args.out.write_text(json.dumps(result, indent=2) + "\n")
+        print("verified", args.out)
+        raise SystemExit(0)
     torch.manual_seed(520)
     with safe_open(str(args.shard), framework="pt", device="cpu") as src:
         results = (

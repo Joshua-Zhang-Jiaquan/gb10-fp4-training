@@ -1,0 +1,10 @@
+{"stage": "reference_load", "seconds": 176.46026073299998}
+{"stage": "release_nvfp4", "conversion_s": 147.95597375999978, "equal_to_release_values": 20384317440, "nats_after_minus_before": 0.0033268372217814127, "paired_doc_95ci": [-9.708772102991739e-05, 0.006810701092084247]}
+{"stage": "mx_to_nvfp4", "conversion_s": 0.7250019090001842, "nats_after_minus_before": 0.005446640650431315, "paired_doc_95ci": [0.003991812268892924, 0.006927195390065509]}
+{"stage": "attention", "conversion_s": 0.11911718700002893, "nats_after_minus_before": 0.006676610310872396, "paired_doc_95ci": [0.0025197423497835794, 0.011137928068637839]}
+{"stage": "head", "conversion_s": 14.251671403999808, "nats_after_minus_before": 0.0071726640065511065, "paired_doc_95ci": [0.005207340220610301, 0.009079740643501281]}
+{"stage": "embedding", "conversion_s": 0.06828351800004384, "nats_after_minus_before": 0.0020623644193013507, "paired_doc_95ci": [-0.0020034204920132957, 0.005765220423539476]}
+{"stage": "router", "conversion_s": 0.0173507769995922, "nats_after_minus_before": 0.00024164120356241862, "paired_doc_95ci": [-0.0047121474146842954, 0.005123563011487322]}
+{"stage": "loop_controls", "conversion_s": 0.04623816499952227, "nats_after_minus_before": 0.004869206746419271, "paired_doc_95ci": [-0.0005467621485392253, 0.010121103028456367]}
+{"stage": "all_text", "conversion_s": 0.06686781099961081, "nats_after_minus_before": 0.033360572655995686, "paired_doc_95ci": [0.026268673539161683, 0.04070570041735966]}
+{"stage": "initial_save", "seconds": 29.49782055200012, "stored_bytes": 14691687951}

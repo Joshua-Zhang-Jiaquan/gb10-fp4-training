@@ -233,9 +233,21 @@ def train(args, tokenizer):
             gradient_checkpointing_kwargs={"use_reentrant": False}
         )
     model.train()
-    opt = torch.optim.AdamW(
-        [p for p in model.parameters() if p.requires_grad], lr=args.lr, fused=True
-    )
+    trainable = [p for p in model.parameters() if p.requires_grad]
+    adapters = [
+        mod
+        for mod in model.modules()
+        if isinstance(mod, InklingProjection) and mod.rank
+    ]
+    adapter_inventory = {
+        "rank": 16,
+        "alpha": 32,
+        "adapted_projection_modules": len(adapters),
+        "adapted_physical_matrices": sum(mod.a.size(0) for mod in adapters),
+        "trainable_parameters": sum(p.numel() for p in trainable),
+        "adapter_bytes": sum(p.numel() * p.element_size() for p in trainable),
+    }
+    opt = torch.optim.AdamW(trainable, lr=args.lr, fused=True)
     if args.compute == "cached-bf16":
         for mod in model.modules():
             if isinstance(mod, InklingProjection):
@@ -275,7 +287,17 @@ def train(args, tokenizer):
                 "fresh-process next update differs from uninterrupted training"
             )
         return
-    start = restore(snapshot_path, model, opt, identity) if args.resume else 0
+    source_run = args.training_run if args.action == "remerge" else args.out
+    if args.action == "remerge":
+        source_steps = (source_run / "updates.jsonl").read_text().splitlines()
+        config = next(r for r in map(json.loads, source_steps) if r["stage"] == "load")
+        # Changing the scale policy only affects the merge, after the last update.
+        source_identity = dict(identity, merge_scales=config["merge_scales"])
+        start = restore(source_run / "resume.pt", model, opt, source_identity)
+        if start != args.steps:
+            raise ValueError("remerge requires a completed training round")
+    else:
+        start = restore(snapshot_path, model, opt, identity) if args.resume else 0
     if not args.resume and (snapshot_path.exists() or timing.exists()):
         raise FileExistsError(f"choose a new output directory or resume {args.out}")
     log(
@@ -284,6 +306,8 @@ def train(args, tokenizer):
         load_s=load_s,
         first_step=start,
         cuda_budget_gib=args.cuda_budget_gib,
+        cuda_free_and_total_after_setup_bytes=torch.cuda.mem_get_info(),
+        adapters=adapter_inventory,
         **identity,
     )
     if args.action == "train" and start == 0:
@@ -314,6 +338,7 @@ def train(args, tokenizer):
             seconds=elapsed,
             predicted_tokens_s=2048 / elapsed,
             peak_cuda_allocated_bytes=torch.cuda.max_memory_allocated(),
+            peak_cuda_reserved_bytes=torch.cuda.max_memory_reserved(),
             process_peak_host_rss_bytes=resource.getrusage(
                 resource.RUSAGE_SELF
             ).ru_maxrss
@@ -349,9 +374,22 @@ def train(args, tokenizer):
             log(timing, stage="resume_save", step=step + 1, seconds=clock() - t)
     if args.action == "bench" or (args.stop_after and args.stop_after < args.steps):
         return
+    opt.zero_grad(set_to_none=True)
+    del opt
     model.eval()
-    before = json.loads((args.out / "before/dev.json").read_text())
+    before = json.loads((source_run / "before/dev.json").read_text())
     live = write_quality(model, tokenizer, args.data, "dev", args.out / "live")
+    if args.action == "remerge":
+        prior = json.loads((source_run / "live/dev.json").read_text())
+        for key in ("sample_sha256", "documents", "prompts"):
+            if live[key] != prior[key]:
+                raise ValueError(f"the pre-merge {key} differs from the training run")
+        log(
+            timing,
+            stage="remerge_input",
+            source=str(source_run),
+            original_merge_scales=config["merge_scales"],
+        )
     generator = torch.Generator(device="cuda").manual_seed(
         args.seed + 5000 + args.round
     )
@@ -382,7 +420,9 @@ def train(args, tokenizer):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("prepare", "train", "bench", "verify"))
+    parser.add_argument(
+        "action", choices=("prepare", "train", "bench", "verify", "remerge")
+    )
     for key in ("model", "data", "out"):
         parser.add_argument("--" + key, type=Path, required=True)
     parser.add_argument("--round", type=int, default=1)
@@ -405,6 +445,11 @@ if __name__ == "__main__":
         "--compute", choices=("native", "cached-bf16"), default="native"
     )
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument(
+        "--training-run",
+        type=Path,
+        help="completed round to replay under a different merge scale policy",
+    )
     parser.add_argument("--checkpointing", action="store_true")
     args = parser.parse_args()
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
@@ -415,8 +460,18 @@ if __name__ == "__main__":
         or (args.stop_after is not None and not 0 < args.stop_after <= args.steps)
     ):
         parser.error("invalid round or step count")
-    if args.action == "train" and args.compute != "native":
+    if args.action in ("train", "remerge") and args.compute != "native":
         parser.error("use bench for the BF16 control")
+    if args.action == "remerge":
+        if (
+            not args.training_run
+            or args.training_run.resolve() == args.out.resolve()
+            or args.resume
+            or args.stop_after
+        ):
+            parser.error("remerge needs --training-run and a separate --out directory")
+    elif args.training_run:
+        parser.error("--training-run is only used by remerge")
     args.out.mkdir(parents=True, exist_ok=True)
     started = time.perf_counter()
     started_io = Path("/proc/self/io").read_text()
