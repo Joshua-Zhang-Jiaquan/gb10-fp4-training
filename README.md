@@ -2,6 +2,32 @@
 
 This repository implements an NVFP4 matrix product and a reproducible iterative LoRA experiment for IBM Granite 3.1 3B-A800M Base. Hardware validation targets the 6,144-core RTX Spark N1X under ARM64 WSL2. DGX Spark GB10 is a compatibility target.
 
+## Results on RTX Spark N1X
+
+Both runs used Granite 3.1 3B-A800M Base, 786,432 WikiText-103 training targets and 4,096 fixed held-out targets. Native NVFP4 reached **1.65× the steady-state training throughput** of the matched BF16 control. BF16 finished with lower held-out loss by **0.2404 nats/token**.
+
+| Measurement | NVFP4 master | BF16 control |
+|---|---:|---:|
+| Initial validation perplexity | 14.8810 | 8.2686 |
+| Final validation perplexity | 5.9934 | 4.7126 |
+| Final validation loss | 1.790655 | 1.550239 |
+| Median steady-state training tokens/s | 953.3 | 576.0 |
+| Peak PyTorch-allocated GPU memory across rounds | 23.30 GiB | 25.67 GiB |
+
+| Round | FP4 loss before → after merge | BF16 merge loss increase | Adapted FP4 codes changed | FP4 top-8 routing overlap |
+|---|---:|---:|---:|---:|
+| 1 | 1.76645 → 1.82873 | +0.00235 | 8.92% | 91.33% |
+| 2 | 1.77069 → 1.79918 | +0.00035 | 8.90% | 91.82% |
+| 3 | 1.76488 → 1.79065 | +0.00112 | 8.88% | 91.99% |
+
+Steady-state throughput includes forward, backward and optimizer work. It takes the median across steps 6–128 of each round. Checkpointing, merging and evaluation are timed outside those steps. The validation figure covers the specified sample; this experiment used one seed. Expert activation scales depend on the routed batch. The peak memory statistic measures PyTorch allocation on the GPU and excludes host and driver allocations.
+
+The separate prepacked 2048³ CUTLASS benchmark measured **259.3 TFLOP/s** for GEMM alone. The Python CUTLASS wrapper measured **159.4 TFLOP/s** at the same shape including scale reordering and dispatch. One actual training backward step issued 193 native base-projection GEMMs, measured with CUDA stream events. The kernel's disassembly contains the block-scaled E2M1 OMMA instruction. LoRA adapter math and small router operations use higher precision.
+
+The strict final reload used only config, tokenizer, and the 1,662,726,641-byte checkpoint. It reproduced the stored loss exactly, retained the tied embedding/head, and loaded zero adapter parameters. The checkpoint contains 3,298,788,864 packed weight values. A fresh process also resumed training at the first round boundary.
+
+[Full paired measurements](results/comparison.json) · [Checkpoint audit](results/checkpoint-verification.json) · [Training-step trace](results/training-step-trace.json) · [Environment and source revisions](results/environment.md)
+
 ## Operations and precision
 
 * `gemm(a, b)` consumes two batches of row-major packed E2M1 matrices and computes `a @ b.transpose(-1,-2)`. Each operand supplies uint8 nibble pairs, raw E4M3 scale bytes per 16 contraction elements, and one FP32 scale per matrix. The native CUDA kernel issues the SM121a block-scaled MMA instruction, accumulates in FP32, and writes BF16. It accepts arbitrary row counts, N divisible by 8 and K divisible by 64.

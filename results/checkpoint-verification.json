@@ -1,0 +1,19 @@
+{
+  "round": 3,
+  "stored_loss": 1.7906548827886581,
+  "reloaded_loss": 1.7906548827886581,
+  "abs_error": 0.0,
+  "checkpoint_sha256": "d61fa8eb373880601d15498b587bfd5eff25d36214d06a29aa8c555a1f5dc344",
+  "checkpoint_bytes": 1662726641,
+  "logical_weight_count": 3298788864,
+  "payload_bytes": {
+    "global_scales": 11144,
+    "packed_weights": 1649394432,
+    "block_scales": 13006944
+  },
+  "tied_embedding_head": true,
+  "adapter_parameters": 0,
+  "pretrained_shards_available": false,
+  "train_tokens_sha256": "d83e4c053d3c955b6b0bff10efa237ab6722cc2d01c0f00026a4af7f60f64428",
+  "validation_tokens_sha256": "8524e2503f645563e1e3b0d56185bf8f0e519836048c33c00e4e7f8c2dae63d7"
+}

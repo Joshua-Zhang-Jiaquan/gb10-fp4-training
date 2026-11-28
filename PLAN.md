@@ -12,3 +12,7 @@ Use IBM Granite 3.1 3B-A800M Base at revision d4dd87aa3a6c201bc374851d7d7ff4cf39
 * CUTLASS scale reordering and dispatch measured 38.26 TFLOP/s versus 25.84 for the warp kernel on the 40×103×1024×1536 expert case. The warp kernel stayed faster for the small 512×1536×1536 dense case. The release uses hybrid dispatch and the selected 2,048-token microbatch.
 * The original three-round run failed the strict reload gate. Repeating its final checkpoint on the identical 4,096 tokens yielded losses 1.81050347, 1.80756511 and 1.81017926. Original and reconstructed rotary frequencies were identical. Changing only expert aggregation to a fixed top-k order returned 1.8094740063 three times. Its independent per-expert reference test gave output relative L2 0.0000564 and zero input/router gradient difference for the test fixture.
 * Preserve the original checkpoints. Train the fixed-order variant and its matched BF16 control in separate directories. End the FP4 process after round one and resume in a fresh process. Compare final adapter-free reload against the loss saved by the live trainer with the original 1e-5 tolerance.
+
+## Completed checks
+
+Both fixed-order arms finished 384 optimizer updates. The round-one restart reproduced the saved FP4 loss exactly and trained the remaining 256 updates. Final strict adapter-free reload reproduced 1.7906548827886581 exactly. The matched BF16 loss was 1.5502391457557678. The published comparison reports the loss cost of each merge alongside the 1.655× steady-state speedup.
