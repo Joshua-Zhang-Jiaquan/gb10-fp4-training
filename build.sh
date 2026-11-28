@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+mkdir -p build
+"${CUDA_HOME:-/usr/local/cuda}/bin/nvcc" -gencode arch=compute_121a,code=sm_121a -O3 --shared -Xcompiler=-fPIC native.cu -o build/libnvfp4.so
