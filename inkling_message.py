@@ -8,6 +8,7 @@ import triton.language as tl
 from transformers.models.inkling2_loop.modeling_inkling2_loop import (
     Inkling2LoopMessageGate,
 )
+from triton.language.extra.cuda import libdevice
 
 
 @triton.jit
@@ -94,6 +95,104 @@ class GateMix(torch.autograd.Function):
         return (*grads, None)[: len(ctx.needs_input_grad)]
 
 
+@triton.jit
+def _strided_mix(
+    F,
+    G,
+    H,
+    M,
+    Dy,
+    Y,
+    Df,
+    Dg,
+    Dh,
+    Dm,
+    Tokens: tl.constexpr,
+    Width: tl.constexpr,
+    HS: tl.constexpr,
+    MS: tl.constexpr,
+    DS: tl.constexpr,
+    Backward: tl.constexpr,
+    Block: tl.constexpr,
+):
+    row = tl.program_id(0)
+    col = tl.program_id(1) * Block + tl.arange(0, Block)
+    valid = col < Width
+    flat = row.to(tl.int64) * Width + col
+    batch, token = row // Tokens, row % Tokens
+    forget = libdevice.tanh(tl.load(F + flat, valid, 0))
+    gain = libdevice.tanh(tl.load(G + flat, valid, 0))
+    hidden = tl.load(H + batch * HS[0] + token * HS[1] + col * HS[2], valid, 0)
+    message = tl.load(M + batch * MS[0] + token * MS[1] + col * MS[2], valid, 0)
+    if Backward:
+        dy = tl.load(Dy + batch * DS[0] + token * DS[1] + col * DS[2], valid, 0)
+        tl.store(Df + flat, -(dy * hidden) * tl.fma(-forget, forget, 1.0), valid)
+        tl.store(Dg + flat, (dy * message) * tl.fma(-gain, gain, 1.0), valid)
+        tl.store(Dh + flat, dy * (1.0 - forget), valid)
+        tl.store(Dm + flat, dy * gain, valid)
+    else:
+        tl.store(Y + flat, (1.0 - forget) * hidden + gain * message, valid)
+
+
+class StridedGateMix(torch.autograd.Function):
+    """Recompute tanh from the frozen branch outputs while reading original state strides."""
+
+    @staticmethod
+    def forward(ctx, forget, gain, hidden, message):
+        forget, gain = forget.contiguous(), gain.contiguous()
+        batch, tokens, width = hidden.shape
+        out = torch.empty_like(forget)
+        grid = (batch * tokens, triton.cdiv(width, 512))
+        with torch.cuda.device(hidden.device):
+            _strided_mix[grid](
+                forget,
+                gain,
+                hidden,
+                message,
+                None,
+                out,
+                None,
+                None,
+                None,
+                None,
+                tokens,
+                width,
+                hidden.stride(),
+                message.stride(),
+                (0, 0, 0),
+                False,
+                512,
+                enable_fp_fusion=False,
+            )
+        ctx.save_for_backward(forget, gain, hidden, message)
+        return out
+
+    @staticmethod
+    def backward(ctx, dy):
+        forget, gain, hidden, message = ctx.saved_tensors
+        batch, tokens, width = dy.shape
+        grads = tuple(torch.empty_like(forget) for _ in range(4))
+        with torch.cuda.device(dy.device):
+            _strided_mix[(batch * tokens, triton.cdiv(width, 512))](
+                forget,
+                gain,
+                hidden,
+                message,
+                dy,
+                None,
+                *grads,
+                tokens,
+                width,
+                hidden.stride(),
+                message.stride(),
+                dy.stride(),
+                True,
+                512,
+                enable_fp_fusion=False,
+            )
+        return grads
+
+
 def gate_norm(norm, x, edges):
     if not edges or x.stride(-1) != 1:
         return norm(x)
@@ -130,6 +229,12 @@ def wrapped(module, mode):
         )
         low = module.down_proj(states.to(module.down_proj.weight.dtype)).float()
         forget, gain = module.forget_gate_proj(low), module.message_gate_proj(low)
+        if (
+            mode == "strided"
+            and hidden.ndim == 3
+            and forget.dtype == gain.dtype == torch.float32
+        ):
+            return StridedGateMix.apply(forget, gain, hidden, message)
         if (
             mode in ("edges", "derivative")
             and forget.dtype == gain.dtype == torch.float32

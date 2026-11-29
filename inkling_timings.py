@@ -48,6 +48,7 @@ def training(folder):
         "prefetch_next_shard": setup.get("prefetch_next_shard", False),
         "grouped_kernel": setup.get("grouped_kernel", "cooperative"),
         "grouped_products": setup.get("grouped_products", False),
+        "gather_input": setup.get("gather_input", False),
         "pack_routed_input": setup.get("pack_routed_input", False),
         "fused_combine": setup.get("fused_combine", False),
         "segmented_adapter": setup.get("segmented_adapter", False),

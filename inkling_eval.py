@@ -306,6 +306,9 @@ def inference_implementation(model, backend):
                 settings["grouped_kernel"] = schedule
             suffix = "" if schedule == "cooperative" else "-" + schedule
             files += ["inkling_grouped.py", f"build/libinkling_grouped{suffix}.so"]
+        if any(m.grouped_products and m.gather_input for m in experts):
+            settings["gather_input"] = True
+            files.append("inkling_combine.py")
         if any(m.grouped_products and m.pack_routed_input for m in experts):
             settings["pack_routed_input"] = True
         if any(getattr(m, "fused_combine", False) == "ordered-dx" for m in experts):
@@ -325,11 +328,21 @@ def inference_implementation(model, backend):
         if any(
             m.grouped_products
             and m.tiled_adapter
-            in ("pointer", "pointer-grad", "pointer-meta", "pointer-layout")
+            in (
+                "pointer",
+                "pointer-grad",
+                "pointer-meta",
+                "pointer-layout",
+                "stream-grad",
+                "ordered-grad",
+            )
             for m in experts
         ):
             files.append("inkling_pointer.py")
-        if any(m.grouped_products and m.tiled_adapter == "device" for m in experts):
+        if any(
+            m.grouped_products and m.tiled_adapter in ("device", "stream-grad")
+            for m in experts
+        ):
             files.append("inkling_device_adapter.py")
         if any(
             m.grouped_products and (m.segmented_adapter or m.tiled_adapter == "device")

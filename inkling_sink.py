@@ -1,6 +1,9 @@
 """Pack learned sink logits and their gradients around ATen's FP32 softmax."""
 
+import ctypes
 from copy import copy
+from functools import cache
+from pathlib import Path
 
 import torch
 import triton
@@ -101,6 +104,102 @@ def _ordered_sink_dx(Dy, P, Ds, Db, Dk, K: tl.constexpr, Scale: tl.constexpr):
         tl.store(Db + row * K + i, dlogit, i < K)
         tl.store(Ds + row * K + i, dlogit.to(tl.float32) * Scale, i < K)
         tl.store(Dk + row + (i - K), dlogit, i == K)
+
+
+class _Strides(ctypes.Structure):
+    _fields_ = [(k, ctypes.c_int64) for k in ("batch", "head", "query", "key")]
+
+
+@cache
+def row_kernel():
+    fn = ctypes.CDLL(
+        str(Path(__file__).parent / "build/libinkling_sink_rows.so")
+    ).inkling_sink_rows
+    fn.argtypes = (
+        [ctypes.c_void_p] * 10
+        + [ctypes.c_int] * 3
+        + [ctypes.c_float]
+        + [_Strides] * 4
+        + [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+    )
+    fn.restype = ctypes.c_int
+    return fn
+
+
+def run_rows(scores, bias, mask, sinks, dy, pre, stats, out, db, dk, scale):
+    n, h, q, k = pre.shape
+    if (
+        k != 512
+        or pre.dtype != torch.bfloat16
+        or not pre.is_cuda
+        or not pre.is_contiguous()
+    ):
+        raise ValueError("expected contiguous 512-key CUDA BF16 rows")
+    tensors = (scores, bias, mask, sinks, dy, pre, stats, out, db, dk)
+    if any(t.device != pre.device for t in tensors if t is not None):
+        raise ValueError("attention rows must be on the same device")
+    with torch.cuda.device(pre.device):
+        stream = torch.cuda.current_stream()
+        rc = row_kernel()(
+            *(t.data_ptr() if t is not None else None for t in tensors),
+            n * h * q,
+            h,
+            q,
+            scale,
+            *(
+                _Strides(*t.stride()) if t is not None else _Strides()
+                for t in (bias, mask, sinks, dy)
+            ),
+            mask is not None and mask.dtype == torch.bfloat16,
+            dy is not None,
+            stream.cuda_stream,
+        )
+        if rc:
+            raise RuntimeError(f"compact attention softmax returned CUDA status {rc}")
+        for t in tensors:
+            if t is not None:
+                t.record_stream(stream)
+
+
+class CompactSinkSoftmax(torch.autograd.Function):
+    """Save pre-mask BF16 scores and three FP32 row statistics for the exact derivative."""
+
+    @staticmethod
+    def forward(ctx, scores, bias, mask, sinks, scale):
+        if (
+            scores.ndim != 4
+            or scores.size(-1) != 512
+            or scores.dtype != torch.bfloat16
+            or bias.shape != scores.shape
+            or bias.dtype != scores.dtype
+            or sinks.shape != (*scores.shape[:-1], 1)
+            or sinks.dtype != scores.dtype
+            or (
+                mask is not None
+                and (
+                    mask.dtype not in (torch.bfloat16, torch.float32)
+                    or mask.requires_grad
+                )
+            )
+        ):
+            raise ValueError("unsupported compact sink operands")
+        scores = scores.contiguous()
+        mask = mask.expand_as(scores) if mask is not None else None
+        pre = torch.empty_like(scores)
+        stats = scores.new_empty((*scores.shape[:-1], 3), dtype=torch.float32)
+        out = torch.empty_like(scores)
+        run_rows(scores, bias, mask, sinks, None, pre, stats, out, None, None, scale)
+        ctx.save_for_backward(pre, stats, mask)
+        ctx.scale = scale
+        return out
+
+    @staticmethod
+    def backward(ctx, dy):
+        pre, stats, mask = ctx.saved_tensors
+        ds, db = torch.empty_like(pre), torch.empty_like(pre)
+        dk = pre.new_empty((*pre.shape[:-1], 1))
+        run_rows(None, None, mask, None, dy, pre, stats, ds, db, dk, ctx.scale)
+        return ds, db, None, dk, None
 
 
 class SinkSoftmax(torch.autograd.Function):
@@ -299,14 +398,24 @@ def sink_attention(
     else:
         k = inkling.repeat_kv(key, module.num_key_value_groups)
         scores = torch.matmul(query, k.transpose(2, 3))
-    prob = SinkSoftmax.apply(
-        scores,
-        position_bias,
-        attention_mask,
-        sinks,
-        scaling,
-        getattr(module, "_sink_ordered", False),
-    )
+    if (
+        getattr(module, "_sink_compact", False)
+        and module.training
+        and torch.is_grad_enabled()
+        and scores.size(-1) == 512
+    ):
+        prob = CompactSinkSoftmax.apply(
+            scores, position_bias, attention_mask, sinks, scaling
+        )
+    else:
+        prob = SinkSoftmax.apply(
+            scores,
+            position_bias,
+            attention_mask,
+            sinks,
+            scaling,
+            getattr(module, "_sink_ordered", False),
+        )
     prob = torch.nn.functional.dropout(prob, p=dropout, training=module.training)
     if shared_kv:
         context = PerHeadGradient.apply(prob, value, False)
@@ -326,8 +435,9 @@ def set_sink_attention(model, enabled):
             (inkling.Inkling2LoopSlidingAttention, inkling.Inkling2LoopFullAttention),
         ):
             module._sink_efficient = enabled == "efficient"
-            module._sink_ordered = enabled in ("ordered", "ordered-kv")
-            module._sink_shared_kv = enabled == "ordered-kv"
+            module._sink_ordered = enabled in ("ordered", "ordered-kv", "compact-kv")
+            module._sink_shared_kv = enabled in ("ordered-kv", "compact-kv")
+            module._sink_compact = enabled == "compact-kv"
             if enabled and not hasattr(module, "_sink_config"):
                 module._sink_config = module.config
                 module.config = copy(module.config)

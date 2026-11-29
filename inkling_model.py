@@ -2,6 +2,8 @@
 
 import json
 import os
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -26,6 +28,8 @@ TILE_EPILOGUES = frozenset(
         "pointer-grad",
         "pointer-meta",
         "pointer-layout",
+        "stream-grad",
+        "ordered-grad",
         "device",
     )
 )
@@ -91,6 +95,7 @@ class InklingExperts(nn.Module):
                 "INKLING_FUSED_COMBINE must be 0, 1, ordered or ordered-dx"
             )
         self.fused_combine = {"0": False, "1": True}.get(combine_mode, combine_mode)
+        self.gather_input = os.getenv("INKLING_GATHER_INPUT", "0") == "1"
         self.pack_routed_input = os.getenv("INKLING_PACK_ROUTED_INPUT", "0") == "1"
         self.grouped_products = os.environ.get("INKLING_GROUPED_EXPERTS", "0") == "1"
         activation_mode = os.environ.get("INKLING_FUSED_SWIGLU", "0")
@@ -357,15 +362,28 @@ def save_packed(model, dtypes, tokenizer, dest):
         tokenizer.save_pretrained(stage)
         owned = set()
         groups = {}
-        for name, mod in checkpoint_groups(model):
-            local = master_state(mod)
-            groups[name] = sum(t.numel() * t.element_size() for t in local.values())
-            torch.save(
-                {k: v.detach().cpu() for k, v in local.items()}, stage / f"{name}.pt"
-            )
-            # Check group traversal includes global parameters and buffers exactly once.
-            prefix = next(n for n, x in model.named_modules() if x is mod)
-            owned.update(f"{prefix}.{k}" for k in local)
+        pipeline = os.getenv("INKLING_PIPELINED_SAVE", "0") == "1"
+        writer = ThreadPoolExecutor(max_workers=1) if pipeline else nullcontext()
+        with writer as pool:
+            pending = None
+            for name, mod in checkpoint_groups(model):
+                local = master_state(mod)
+                groups[name] = sum(t.numel() * t.element_size() for t in local.values())
+                # Copy this group while the worker writes its predecessor. Wait before
+                # submitting again so at most two groups occupy host memory.
+                state = {k: v.detach().cpu() for k, v in local.items()}
+                shard = stage / f"{name}.pt"
+                if pool is None:
+                    torch.save(state, shard)
+                else:
+                    if pending is not None:
+                        pending.result()
+                    pending = pool.submit(torch.save, state, shard)
+                del state
+                prefix = next(n for n, x in model.named_modules() if x is mod)
+                owned.update(f"{prefix}.{k}" for k in local)
+            if pending is not None:
+                pending.result()
         expected = set(master_state(model))
         if owned != expected:
             raise RuntimeError(f"checkpoint state mismatch: {sorted(expected ^ owned)}")
@@ -441,9 +459,9 @@ def load_packed(path):
 
         set_fused_rms(model, model.fused_rms)
     sink_mode = os.getenv("INKLING_FUSED_SINK", "0")
-    if sink_mode not in ("0", "1", "ordered", "ordered-kv", "efficient"):
+    if sink_mode not in ("0", "1", "ordered", "ordered-kv", "compact-kv", "efficient"):
         raise ValueError(
-            "INKLING_FUSED_SINK must be 0, 1, ordered, ordered-kv or efficient"
+            "INKLING_FUSED_SINK must be 0, 1, ordered, ordered-kv, compact-kv or efficient"
         )
     model.fused_sink = {"0": False, "1": True}.get(sink_mode, sink_mode)
     if model.fused_sink:
@@ -461,8 +479,10 @@ def load_packed(path):
 
         set_joined_residual(model, model.joined_residual)
     message_mode = os.getenv("INKLING_MESSAGE_MIX", "0")
-    if message_mode not in ("0", "1", "derivative", "edges"):
-        raise ValueError("expected INKLING_MESSAGE_MIX=0, 1, derivative or edges")
+    if message_mode not in ("0", "1", "derivative", "edges", "strided"):
+        raise ValueError(
+            "expected INKLING_MESSAGE_MIX=0, 1, derivative, edges or strided"
+        )
     model.message_mix = {"0": False, "1": True}.get(message_mode, message_mode)
     if model.message_mix:
         from inkling_message import set_message_mix

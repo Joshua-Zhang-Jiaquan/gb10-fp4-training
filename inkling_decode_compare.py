@@ -15,19 +15,34 @@ from inkling_model import InklingExperts, load_packed
 
 
 def select(model, enabled, feature="indexed", recipe=None):
-    if feature == "expert-recipe":
+    if feature in ("expert-recipe", "wgrad-recipe"):
         from inkling_message import set_message_mix
 
         os.environ["INKLING_GROUPED_KERNEL"] = (
             recipe["grouped_kernel"] if enabled else "cooperative"
         )
         set_message_mix(model, recipe["message_mix"] if enabled else False)
+        if feature == "wgrad-recipe":
+            from inkling_sink import set_sink_attention
+
+            set_sink_attention(model, recipe["fused_sink"] if enabled else "ordered-kv")
         for layer in model.modules():
             if isinstance(layer, InklingExperts):
                 layer.tiled_adapter = (
-                    recipe["tiled_adapter"] if enabled else "pointer-grad"
+                    recipe["tiled_adapter"]
+                    if enabled
+                    else (
+                        "pointer-layout"
+                        if feature == "wgrad-recipe"
+                        else "pointer-grad"
+                    )
                 )
-                layer.fused_combine = recipe["fused_combine"] if enabled else "ordered"
+                layer.fused_combine = (
+                    recipe["fused_combine"]
+                    if enabled
+                    else ("ordered-dx" if feature == "wgrad-recipe" else "ordered")
+                )
+                layer.gather_input = enabled and recipe.get("gather_input", False)
                 layer.pack_routed_input = enabled and recipe["pack_routed_input"]
         return
     if feature == "residual-recipe":
@@ -147,7 +162,7 @@ def compare(args):
         if args.feature == "residual-recipe"
         else None
     )
-    if args.feature == "expert-recipe":
+    if args.feature in ("expert-recipe", "wgrad-recipe"):
         experts = [m for m in model.modules() if isinstance(m, InklingExperts)]
         if not experts or any(not m.grouped_products for m in experts):
             raise ValueError("expert recipe comparison requires grouped products")
@@ -157,7 +172,14 @@ def compare(args):
             "message_mix": model.message_mix,
             "grouped_kernel": grouped_kernel_name(),
         }
-        for name in ("tiled_adapter", "fused_combine", "pack_routed_input"):
+        if args.feature == "wgrad-recipe":
+            recipe["fused_sink"] = model.fused_sink
+        for name in (
+            "tiled_adapter",
+            "fused_combine",
+            "pack_routed_input",
+            "gather_input",
+        ):
             values = {getattr(m, name) for m in experts}
             if len(values) != 1:
                 raise ValueError("expected uniform expert backend settings")
@@ -194,6 +216,7 @@ def compare(args):
         "residual-reuse",
         "residual-recipe",
         "expert-recipe",
+        "wgrad-recipe",
         "message-mix",
     )
     mismatch = (
@@ -267,6 +290,7 @@ if __name__ == "__main__":
             "residual-reuse",
             "residual-recipe",
             "expert-recipe",
+            "wgrad-recipe",
             "message-mix",
             "routing",
             "routing-rms",

@@ -192,7 +192,19 @@ def tile_gradient(partial, bounds):
 class TiledProjection(torch.autograd.Function):
     @staticmethod
     def forward(
-        ctx, base, x, a, b, owners, slots, tile, source, factor, mode=None, bounds=None
+        ctx,
+        base,
+        x,
+        a,
+        b,
+        owners,
+        slots,
+        tile,
+        source,
+        factor,
+        mode=None,
+        bounds=None,
+        ends=None,
     ):
         if (
             base.dtype != torch.bfloat16
@@ -203,7 +215,15 @@ class TiledProjection(torch.autograd.Function):
                 "tiled projection requires BF16 input and a unit inner base stride"
             )
         pointer = (
-            mode in ("pointer", "pointer-grad", "pointer-meta", "pointer-layout")
+            mode
+            in (
+                "pointer",
+                "pointer-grad",
+                "pointer-meta",
+                "pointer-layout",
+                "stream-grad",
+                "ordered-grad",
+            )
             and a.size(1) == 16
             and x.is_contiguous()
             and a.is_contiguous()
@@ -212,7 +232,15 @@ class TiledProjection(torch.autograd.Function):
             and b.size(1) % 8 == 0
             and all(t.data_ptr() % 16 == 0 for t in (x, a, b))
         )
-        ctx.fused_pointers = mode in ("pointer-meta", "pointer-layout")
+        ctx.stream_grad = (
+            mode if pointer and mode in ("stream-grad", "ordered-grad") else None
+        )
+        ctx.fused_pointers = mode in (
+            "pointer-meta",
+            "pointer-layout",
+            "stream-grad",
+            "ordered-grad",
+        )
         if pointer:
             from inkling_pointer import contract_rows
 
@@ -226,6 +254,8 @@ class TiledProjection(torch.autograd.Function):
             "pointer-grad",
             "pointer-meta",
             "pointer-layout",
+            "stream-grad",
+            "ordered-grad",
         )
         ctx.direct = (
             mode
@@ -236,6 +266,8 @@ class TiledProjection(torch.autograd.Function):
                 "pointer-grad",
                 "pointer-meta",
                 "pointer-layout",
+                "stream-grad",
+                "ordered-grad",
             )
             and a.size(1) == 16
         )
@@ -245,6 +277,8 @@ class TiledProjection(torch.autograd.Function):
             "pointer-grad",
             "pointer-meta",
             "pointer-layout",
+            "stream-grad",
+            "ordered-grad",
         )
         ctx.tile_sum = mode in (
             "tile-sum",
@@ -253,6 +287,8 @@ class TiledProjection(torch.autograd.Function):
             "pointer-grad",
             "pointer-meta",
             "pointer-layout",
+            "stream-grad",
+            "ordered-grad",
         )
         if ctx.direct:
             out = expand_active(
@@ -273,7 +309,7 @@ class TiledProjection(torch.autograd.Function):
                     512,
                     enable_fp_fusion=False,
                 )
-        ctx.save_for_backward(x, a, b, owners, slots, source, middle, bounds)
+        ctx.save_for_backward(x, a, b, owners, slots, source, middle, bounds, ends)
         ctx.factor = factor
         return out
 
@@ -281,7 +317,7 @@ class TiledProjection(torch.autograd.Function):
     def backward(ctx, dy):
         from inkling_grouped import tiled_weight_grad
 
-        x, a, b, owners, slots, source, middle, bounds = ctx.saved_tensors
+        x, a, b, owners, slots, source, middle, bounds, ends = ctx.saved_tensors
         tile = middle.size(1)
         if ctx.tile_sum and bounds is None:
             ids = torch.arange(b.size(0) + 1, device=owners.device, dtype=owners.dtype)
@@ -290,27 +326,40 @@ class TiledProjection(torch.autograd.Function):
             from inkling_pointer import contract_rows, weight_gradient
 
             scaled = (dy * ctx.factor).contiguous()
-            db = weight_gradient(
-                scaled,
-                middle,
-                owners,
-                source,
-                bounds,
-                False,
-                fused_pointers=ctx.fused_pointers,
-            )
+
+            def grad(wide, narrow, transposed):
+                if ctx.stream_grad == "ordered-grad":
+                    from inkling_pointer import ordered_gradient
+
+                    return ordered_gradient(wide, narrow, ends, bounds, transposed)
+                if ctx.stream_grad:
+                    from inkling_device_adapter import weight_gradient as streamed
+
+                    return streamed(
+                        wide,
+                        narrow,
+                        ends,
+                        transposed,
+                        bounds=bounds,
+                        block=128,
+                        step=64,
+                        swap=wide.size(1) >= 2304,
+                    )
+                return weight_gradient(
+                    wide,
+                    narrow,
+                    owners,
+                    source,
+                    bounds,
+                    transposed,
+                    fused_pointers=ctx.fused_pointers,
+                )
+
+            db = grad(scaled, middle, False)
             d_mid = contract_rows(
                 scaled, b.mT, owners, source, tile, fused_pointers=ctx.fused_pointers
             )
-            da = weight_gradient(
-                x,
-                d_mid,
-                owners,
-                source,
-                bounds,
-                True,
-                fused_pointers=ctx.fused_pointers,
-            )
+            da = grad(x, d_mid, True)
         else:
             d_out = pad_active_rows(dy, source, tile, ctx.factor)
             db = tiled_weight_grad(d_out, middle, owners, b.size(0), bounds)
@@ -328,6 +377,6 @@ class TiledProjection(torch.autograd.Function):
                 .flatten(0, 1)
                 .index_select(0, slots)
             )
-        return (dy, dx, da, db, None, None, None, None, None, None, None)[
+        return (dy, dx, da, db, None, None, None, None, None, None, None, None)[
             : len(ctx.needs_input_grad)
         ]

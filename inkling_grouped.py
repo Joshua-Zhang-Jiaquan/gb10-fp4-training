@@ -381,14 +381,27 @@ def routed(experts, x, indices, weights):
     # searchsorted has fixed output size, so the host never reads an expert count.
     ids = torch.arange(experts.count, device=x.device, dtype=groups.dtype)
     ends = torch.searchsorted(groups, ids, right=True, out_int32=True)
-    routed_x = x.index_select(0, order // indices.size(1))
+    restore, packed = None, None
+    if (
+        experts.gather_input
+        and indices.size(1) == 8
+        and x.dtype in (torch.bfloat16, torch.float32)
+    ):
+        from inkling_combine import GatherInput
+
+        restore = inverse_permutation(order)
+        routed_x = GatherInput.apply(x, order, restore)
+    else:
+        routed_x = x.index_select(0, order // indices.size(1))
     layout = None
     fp32_grad = False if experts.tiled_adapter == "bf16" else experts.tiled_adapter
     if experts.tiled_adapter and (experts.up.rank or experts.down.rank):
-        if fp32_grad == "pointer-layout":
+        if fp32_grad in ("pointer-layout", "stream-grad", "ordered-grad"):
             from inkling_pointer import pointer_layout
 
             layout = pointer_layout(ends, groups.numel())
+            if fp32_grad in ("stream-grad", "ordered-grad"):
+                layout = (*layout, ends)
         else:
             trim = fp32_grad in (
                 "epilogue-trim",
@@ -404,9 +417,9 @@ def routed(experts, x, indices, weights):
                 from inkling_tile_epilogue import tile_sources
 
                 layout = (*layout, tile_sources(*layout))
-    restore, packed = None, None
     if experts.pack_routed_input and indices.size(1) == 8:
-        restore = inverse_permutation(order)
+        if restore is None:
+            restore = inverse_permutation(order)
         packed = token_operands(x.unsqueeze(0), restore=restore)
     pair = projection(
         experts.up, routed_x, ends, experts.segmented_adapter, layout, fp32_grad, packed

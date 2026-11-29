@@ -2,6 +2,7 @@
 
 import ctypes
 from functools import cache
+from pathlib import Path
 
 import torch
 import triton
@@ -318,3 +319,57 @@ def weight_gradient(
         for value in (wide, narrow, edges, wp, nptr, pp, partial):
             value.record_stream(stream)
         return tile_gradient(partial, bounds)
+
+
+@cache
+def ordered_gradient_kernel():
+    fn = ctypes.CDLL(
+        str(Path(__file__).parent / "build/libinkling_wgrad.so")
+    ).inkling_wgrad
+    fn.argtypes = [ctypes.c_void_p] * 5 + [ctypes.c_int] * 4 + [ctypes.c_void_p]
+    fn.restype = ctypes.c_int
+    return fn
+
+
+def ordered_gradient(wide, narrow, ends, bounds, transposed, *, tuning=4):
+    experts = ends.numel()
+    if (
+        not wide.is_cuda
+        or wide.ndim != 2
+        or narrow.ndim != 3
+        or narrow.shape[1:] != (128, 16)
+        or wide.dtype != torch.bfloat16
+        or narrow.dtype != torch.bfloat16
+        or ends.shape != (experts,)
+        or bounds.shape != (experts + 1,)
+        or ends.dtype != torch.int32
+        or bounds.dtype != torch.int32
+        or any(
+            t.device != wide.device or not t.is_contiguous()
+            for t in (wide, narrow, ends, bounds)
+        )
+    ):
+        raise ValueError(
+            "expected compact BF16 token rows, padded rank-16 tiles and contiguous int32 expert boundaries"
+        )
+    width = wide.size(1)
+    shape = (16, width) if transposed else (width, 16)
+    out = wide.new_empty((experts, *shape))
+    with torch.cuda.device(wide.device):
+        stream = torch.cuda.current_stream()
+        buffers = (wide, narrow, ends, bounds, out)
+        rc = ordered_gradient_kernel()(
+            *(t.data_ptr() for t in buffers),
+            experts,
+            width,
+            transposed,
+            tuning,
+            stream.cuda_stream,
+        )
+        if rc:
+            raise RuntimeError(
+                f"ordered expert weight gradient returned CUDA status {rc}"
+            )
+        for t in buffers:
+            t.record_stream(stream)
+    return out

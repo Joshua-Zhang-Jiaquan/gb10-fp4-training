@@ -84,6 +84,34 @@ class RouteTests(unittest.TestCase):
                     ):
                         torch.testing.assert_close(a, b, rtol=0, atol=0)
 
+    def test_gather_input(self):
+        from inkling_combine import GatherInput
+
+        self.addCleanup(
+            torch.use_deterministic_algorithms,
+            torch.are_deterministic_algorithms_enabled(),
+        )
+        torch.use_deterministic_algorithms(True)
+        torch.manual_seed(245)
+        for dtype in (torch.bfloat16, torch.float32):
+            for tokens, width in ((1, 64), (16, 127), (273, 2304)):
+                order = torch.randperm(tokens * 8, device="cuda")
+                restore = order.argsort()
+                x = torch.randn(tokens, width + 1, device="cuda", dtype=dtype)[
+                    :, :width
+                ].requires_grad_()
+                actual = GatherInput.apply(x, order, restore)
+                expected = x.index_select(0, order // 8).bfloat16()
+                dy = torch.randn_like(actual)
+                with self.subTest(dtype=dtype, tokens=tokens):
+                    torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+                    torch.testing.assert_close(
+                        torch.autograd.grad(actual, x, dy)[0],
+                        torch.autograd.grad(expected, x, dy)[0],
+                        rtol=0,
+                        atol=0,
+                    )
+
     def test_tiled_projection(self):
         torch.manual_seed(863)
 
@@ -131,6 +159,31 @@ class RouteTests(unittest.TestCase):
                 strict=True,
             ):
                 torch.testing.assert_close(i, j, rtol=0, atol=0)
+
+    def test_ordered_weight_gradient(self):
+        from inkling_pointer import ordered_gradient, pointer_layout, weight_gradient
+
+        torch.manual_seed(367)
+        counts = torch.tensor([0, 1, 127, 128, 129, 512, 0], device="cuda")
+        ends = counts.cumsum(0, dtype=torch.int32)
+        rows = int(ends[-1])
+        owners, _, tile, source, bounds = pointer_layout(ends, rows)
+        for width in (72, 1152, 2304):
+            wide = torch.randn(rows, width, device="cuda", dtype=torch.bfloat16)
+            narrow = torch.randn(
+                owners.numel(), tile, 16, device="cuda", dtype=torch.bfloat16
+            )
+            narrow.masked_fill_(source.view(-1, tile, 1) < 0, 0)
+            wide[0, 0] = float("nan")
+            for tr in (False, True):
+                expected = weight_gradient(
+                    wide, narrow, owners, source, bounds, tr, fused_pointers=True
+                )
+                got = ordered_gradient(wide, narrow, ends, bounds, tr)
+                torch.testing.assert_close(
+                    got, expected, rtol=0, atol=0, equal_nan=True
+                )
+                self.assertTrue(torch.isfinite(got[2:]).all())
 
     def test_pointer_layout(self):
         from inkling_pointer import pointer_layout

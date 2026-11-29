@@ -1,5 +1,7 @@
 # Kernel and infrastructure audit on RTX Spark N1X
 
+The [expert gradient and attention follow-up](EXPERT-GRADIENTS.md) measures ordered adapter gradients, strided gates, compact sliding attention and overlapped checkpoint writes. The combined training replay reached 200.82–201.41 predicted tokens/s.
+
 The [expert routing, vocabulary loss and I/O follow-up](EXPERT-TRAFFIC.md) measures the current training bottlenecks, two native grouped schedules, warmed and cold-hinted checkpoint loading, and exact replay.
 
 The [residual mixer and infrastructure follow-up](RESIDUAL-MIXER.md) compares full-update throughput, attention-gradient arithmetic, memory pressure, trained-checkpoint inference, and cold and warm mapped reloads.

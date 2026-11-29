@@ -1,8 +1,10 @@
 """Regression test for benchmark reuse across identical logits and changed implementations."""
 
 import json
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest import TestCase, main
 from unittest.mock import patch
 
@@ -10,10 +12,47 @@ import numpy as np
 import torch
 
 from inkling_eval import benchmark_inference
+from inkling_model import save_packed
 from inkling_timings import replay_checks
 
 
 class BenchmarkResume(TestCase):
+    def test_pipelined_save_propagates_writer_failure(self):
+        model = torch.nn.Module()
+        model.first = torch.nn.Linear(8, 8)
+        model.second = torch.nn.Linear(8, 8)
+        metadata = SimpleNamespace(save_pretrained=lambda _: None)
+        model.config = metadata
+        original = torch.save
+
+        def inject(state, path):
+            if path.name == "second.pt":
+                raise OSError("injected shard failure")
+            return original(state, path)
+
+        with (
+            TemporaryDirectory() as tmp,
+            patch.dict(os.environ, {"INKLING_PIPELINED_SAVE": "1"}),
+            patch(
+                "inkling_model.checkpoint_groups",
+                return_value=(("first", model.first), ("second", model.second)),
+            ),
+        ):
+            root = Path(tmp)
+            dest = root / "packed"
+            with (
+                patch("torch.save", side_effect=inject),
+                self.assertRaisesRegex(OSError, "injected"),
+            ):
+                save_packed(model, {}, metadata, dest)
+            self.assertEqual(list(root.iterdir()), [])
+            save_packed(model, {}, metadata, dest)
+            with self.assertRaises(FileExistsError):
+                save_packed(model, {}, metadata, dest)
+            for name, child in model.named_children():
+                state = torch.load(dest / f"{name}.pt", weights_only=True)
+                torch.testing.assert_close(state, child.state_dict(), rtol=0, atol=0)
+
     def test_replay_compares_losses_and_document_identity(self):
         with TemporaryDirectory() as tmp:
             folders = [Path(tmp) / name for name in ("before", "after")]

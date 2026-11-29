@@ -464,6 +464,8 @@ def train(args, tokenizer):
 
         if grouped_kernel_name() != "cooperative":
             identity["grouped_kernel"] = grouped_kernel_name()
+        if experts.gather_input:
+            identity["gather_input"] = True
         if experts.pack_routed_input:
             identity["pack_routed_input"] = True
         if experts.fused_combine:
@@ -639,7 +641,12 @@ def train(args, tokenizer):
     )
     t = clock()
     save_packed(model, dtypes, tokenizer, args.out / "packed")
-    log(timing, stage="save", seconds=clock() - t)
+    log(
+        timing,
+        stage="save",
+        seconds=clock() - t,
+        pipelined=os.getenv("INKLING_PIPELINED_SAVE", "0") == "1",
+    )
 
 
 if __name__ == "__main__":

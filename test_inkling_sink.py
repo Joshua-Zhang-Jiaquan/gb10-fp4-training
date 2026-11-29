@@ -5,7 +5,7 @@ from transformers.models.inkling2_loop.modeling_inkling2_loop import (
     Inkling2LoopSlidingAttention,
 )
 
-from inkling_sink import SinkSoftmax, sink_attention
+from inkling_sink import CompactSinkSoftmax, SinkSoftmax, sink_attention
 
 
 class SinkTests(unittest.TestCase):
@@ -61,8 +61,12 @@ class SinkTests(unittest.TestCase):
                 ref = torch.cat((v, sink), -1).float().softmax(-1)[..., :-1].bfloat16()
                 dy = rand(n, q, h, k).transpose(1, 2).detach()
                 expected = (ref, *torch.autograd.grad(ref, (scores, bias, sink), dy))
-                for ordered in (False, True):
-                    got = SinkSoftmax.apply(scores, bias, m, sink, scale, ordered)
+                for ordered in (False, True, "compact") if k == 512 else (False, True):
+                    got = (
+                        CompactSinkSoftmax.apply(scores, bias, m, sink, scale)
+                        if ordered == "compact"
+                        else SinkSoftmax.apply(scores, bias, m, sink, scale, ordered)
+                    )
                     for a, b in zip(
                         (got, *torch.autograd.grad(got, (scores, bias, sink), dy)),
                         expected,

@@ -18,6 +18,9 @@ def _grad(
     Transposed: tl.constexpr,
     Block: tl.constexpr,
     Step: tl.constexpr,
+    Bounds=None,
+    Padded: tl.constexpr = False,
+    Swap: tl.constexpr = False,
 ):
     expert = tl.program_id(0)
     begin = tl.load(Ends + expert - 1, expert > 0, other=0)
@@ -25,9 +28,19 @@ def _grad(
     col = tl.program_id(1) * Block + tl.arange(0, Block)
     rank = tl.arange(0, 16)
     row = tl.arange(0, Step)
-    total = tl.full((Block, 16), 0, tl.float32)
+    if Padded:
+        narrow_begin = tl.load(Bounds + expert) * 128
+    else:
+        narrow_begin = begin
+    if Swap:
+        total = tl.full((16, Block), 0, tl.float32)
+    else:
+        total = tl.full((Block, 16), 0, tl.float32)
     for tile in range(tl.cdiv(stop - begin, 128)):
-        partial = tl.full((Block, 16), 0, tl.float32)
+        if Swap:
+            partial = tl.full((16, Block), 0, tl.float32)
+        else:
+            partial = tl.full((Block, 16), 0, tl.float32)
         for step in tl.static_range(128 // Step):
             pos = begin + tile * 128 + step * Step + row
             wide = tl.load(
@@ -36,10 +49,19 @@ def _grad(
                 0,
             )
             narrow = tl.load(
-                Narrow + pos[:, None] * 16 + rank[None, :], pos[:, None] < stop, 0
+                Narrow
+                + (narrow_begin + tile * 128 + step * Step + row)[:, None] * 16
+                + rank[None, :],
+                pos[:, None] < stop,
+                0,
             )
-            partial = tl.dot(wide, narrow, partial)
+            if Swap:
+                partial = tl.dot(tl.trans(narrow), tl.trans(wide), partial)
+            else:
+                partial = tl.dot(wide, narrow, partial)
         total += partial
+    if Swap:
+        total = tl.trans(total)
     if Transposed:
         offset = rank[None, :] * Width + col[:, None]
     else:
@@ -47,13 +69,25 @@ def _grad(
     tl.store(Out + expert * Width * 16 + offset, total, col[:, None] < Width)
 
 
-def weight_gradient(wide, narrow, ends, transposed):
+def weight_gradient(
+    wide, narrow, ends, transposed, *, bounds=None, block=64, step=32, swap=False
+):
     width = wide.size(1)
     shape = (16, width) if transposed else (width, 16)
     out = wide.new_empty((ends.numel(), *shape))
     with torch.cuda.device(wide.device):
-        _grad[(ends.numel(), triton.cdiv(width, 64))](
-            wide, narrow, ends, out, width, transposed, 64, 32
+        _grad[(ends.numel(), triton.cdiv(width, block))](
+            wide,
+            narrow,
+            ends,
+            out,
+            width,
+            transposed,
+            block,
+            step,
+            bounds,
+            bounds is not None,
+            swap,
         )
     return out
 

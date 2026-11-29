@@ -27,6 +27,82 @@ def _add_rn(a, b):
 
 
 @triton.jit
+def _gather_input(
+    X,
+    Order,
+    Out,
+    H: tl.constexpr,
+    RowStride: tl.constexpr,
+    ColStride: tl.constexpr,
+    Block: tl.constexpr,
+):
+    row = tl.program_id(0).to(tl.int64)
+    col = tl.program_id(1) * Block + tl.arange(0, Block)
+    token = tl.load(Order + row) // 8
+    val = tl.load(X + token * RowStride + col * ColStride, col < H, 0)
+    tl.store(Out + row * H + col, val, col < H)
+
+
+@triton.jit
+def _gather_input_dx(
+    Dy, Sorted, Dx, H: tl.constexpr, Block: tl.constexpr, Bf16: tl.constexpr
+):
+    token = tl.program_id(0).to(tl.int64)
+    col = tl.program_id(1) * Block + tl.arange(0, Block)
+    total = tl.full((Block,), 0.0, tl.float32)
+    for route in tl.static_range(8):
+        idx = tl.load(Sorted + token * 8 + route)
+        dy = tl.load(Dy + idx * H + col, col < H, 0).to(tl.float32)
+        total = _add_rn(total, dy)
+        if Bf16:
+            total = total.to(tl.bfloat16).to(tl.float32)
+    tl.store(Dx + token * H + col, total, col < H)
+
+
+class GatherInput(torch.autograd.Function):
+    """Gather active BF16 projection inputs and reduce eight gradients in sorted assignment order."""
+
+    @staticmethod
+    def forward(ctx, x, order, restore):
+        rows = x.size(0)
+        if (
+            not x.is_cuda
+            or x.dtype not in (torch.float32, torch.bfloat16)
+            or order.shape != (rows * 8,)
+            or restore.shape != order.shape
+            or any(
+                t.device != x.device or t.dtype != torch.long or not t.is_contiguous()
+                for t in (order, restore)
+            )
+        ):
+            raise ValueError(
+                "expected colocated token rows and two contiguous eight-way routing permutations"
+            )
+        h = x.size(1)
+        out = x.new_empty((rows * 8, h), dtype=torch.bfloat16)
+        with torch.cuda.device(x.device):
+            _gather_input[(rows * 8, triton.cdiv(h, 512))](
+                x, order, out, h, *x.stride(), 512
+            )
+        ctx.save_for_backward(restore)
+        ctx.dtype = x.dtype
+        return out
+
+    @staticmethod
+    def backward(ctx, dy):
+        (restore,) = ctx.saved_tensors
+        rows = restore.numel() // 8
+        h = dy.size(1)
+        with torch.cuda.device(dy.device):
+            ordered = restore.view(rows, 8).sort(1).values
+            dx = dy.new_empty((rows, h), dtype=ctx.dtype)
+            _gather_input_dx[(rows, triton.cdiv(h, 256))](
+                dy.contiguous(), ordered, dx, h, 256, ctx.dtype == torch.bfloat16
+            )
+        return dx, None, None
+
+
+@triton.jit
 def _combine_eight(V, Restore, W, Out, H: tl.constexpr, B: tl.constexpr):
     token = tl.program_id(0)
     col = tl.program_id(1) * B + tl.arange(0, B)

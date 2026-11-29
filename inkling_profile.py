@@ -56,6 +56,7 @@ def projection_intervals(enabled):
                 "pointer_layout",
                 "contract_rows",
                 "weight_gradient",
+                "ordered_gradient",
             ):
                 instrument(pointer, fn, fn)
             for module in (grouped, weights):
@@ -332,6 +333,7 @@ def capture_update(
         "segmented_adapter": expert.segmented_adapter,
         "tiled_adapter": expert.tiled_adapter,
         "pack_routed_input": expert.pack_routed_input,
+        "gather_input": expert.gather_input,
         "head_loss": os.environ.get("INKLING_HEAD_LOSS", "0"),
         "grouped_kernel": os.environ.get("INKLING_GROUPED_KERNEL", "cooperative"),
         "fused_swiglu": expert.fused_swiglu,
@@ -463,6 +465,7 @@ def capture(action, model_dir, data, out, cuda_events=False):
         "segmented_adapter": net.model.layers[0].mlp.experts.segmented_adapter,
         "tiled_adapter": net.model.layers[0].mlp.experts.tiled_adapter,
         "pack_routed_input": net.model.layers[0].mlp.experts.pack_routed_input,
+        "gather_input": net.model.layers[0].mlp.experts.gather_input,
         "head_loss": os.environ.get("INKLING_HEAD_LOSS", "0"),
         "grouped_kernel": os.environ.get("INKLING_GROUPED_KERNEL", "cooperative"),
         "fused_swiglu": net.model.layers[0].mlp.experts.fused_swiglu,

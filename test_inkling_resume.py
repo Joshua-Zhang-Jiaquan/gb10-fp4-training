@@ -124,6 +124,7 @@ def main(model_dir, out, regions=False, checkpoint_every=0, loss_chunk_rows=0):
                     "INKLING_TILED_ADAPTER",
                     "INKLING_FUSED_SWIGLU",
                     "INKLING_FUSED_COMBINE",
+                    "INKLING_GATHER_INPUT",
                     "INKLING_PACK_ROUTED_INPUT",
                     "INKLING_HEAD_LOSS",
                     "INKLING_GROUPED_KERNEL",
