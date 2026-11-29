@@ -36,7 +36,12 @@ from inkling_model import (
     release_reader,
     save_packed,
 )
-from inkling_weights import USE_FUSED_ROW_SCALE, USE_FUSED_UNPACK, InklingProjection
+from inkling_weights import (
+    USE_FUSED_ROW_SCALE,
+    USE_FUSED_UNPACK,
+    USE_NATIVE_TRANSPOSE,
+    InklingProjection,
+)
 from native import current_trace, summarize_trace, trace_launches
 
 
@@ -148,16 +153,19 @@ def checkpoint_trace_contexts():
     return nullcontext(), replay
 
 
-def checkpoint_training_regions(model):
-    """Replay experts, message gates and residual mixing, retaining attention activations."""
+def checkpoint_training_regions(model, policy="all"):
+    """Replay gates and residual mixers, optionally including the sparse expert block."""
     from transformers.models.inkling2_loop import modeling_inkling2_loop as inkling
 
     regions = (
-        inkling.Inkling2LoopSparseMoeBlock,
         inkling.Inkling2LoopMessageGate,
         inkling.Inkling2LoopBlockAttentionResidual,
         inkling.Inkling2LoopMessageAttentionResidual,
     )
+    if policy == "all" or policy is True:
+        regions += (inkling.Inkling2LoopSparseMoeBlock,)
+    elif policy != "mixers":
+        raise ValueError("unknown regional checkpoint policy")
 
     def wrap(module):
         original = module.forward
@@ -183,7 +191,10 @@ def checkpoint_training_regions(model):
 
 def chunked_training_loss(model, ids, targets, chunk_rows):
     hidden = model.model(input_ids=ids, use_cache=False).last_hidden_state.flatten(0, 1)
+    return chunked_head_loss(model, hidden, targets, chunk_rows)
 
+
+def chunked_head_loss(model, hidden, targets, chunk_rows):
     def block_loss(block, labels):
         logits = model.logit_softcap(model.lm_head(block).float())
         return F.cross_entropy(logits, labels, reduction="sum")
@@ -322,7 +333,7 @@ def train(args, tokenizer):
     torch.manual_seed(args.seed + args.round)
     add_adapters(model)
     if args.checkpoint_regions:
-        checkpoint_training_regions(model)
+        checkpoint_training_regions(model, args.checkpoint_regions)
     elif args.checkpointing:
         model.gradient_checkpointing_enable(
             gradient_checkpointing_kwargs={
@@ -374,13 +385,19 @@ def train(args, tokenizer):
     if args.checkpointing and args.checkpoint_every > 1:
         identity["checkpoint_every"] = args.checkpoint_every
     if args.checkpoint_regions:
-        identity["checkpoint_regions"] = True
+        identity["checkpoint_regions"] = (
+            True if args.checkpoint_regions == "all" else args.checkpoint_regions
+        )
     if args.loss_chunk_rows:
         identity["loss_chunk_rows"] = args.loss_chunk_rows
     if args.cache_controls:
         identity["cache_controls"] = True
     if model.fast_relative_bias:
         identity["fast_relative_bias"] = True
+    if model.fused_rms:
+        identity["fused_rms"] = True
+    if USE_NATIVE_TRANSPOSE and args.compute == "native":
+        identity["native_transpose"] = True
     if short_conv_dx:
         identity["short_conv_dx"] = True
     experts = model.model.layers[0].mlp.experts
@@ -596,8 +613,11 @@ if __name__ == "__main__":
     parser.add_argument("--checkpointing", action="store_true")
     parser.add_argument(
         "--checkpoint-regions",
-        action="store_true",
-        help="checkpoint MoE, message gates and residual mixing within each logical layer",
+        nargs="?",
+        const="all",
+        default=False,
+        choices=("all", "mixers"),
+        help="checkpoint message gates and residual mixing; omit the value to include the MoE",
     )
     parser.add_argument(
         "--cache-controls",

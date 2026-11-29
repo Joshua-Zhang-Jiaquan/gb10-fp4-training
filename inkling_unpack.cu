@@ -1,5 +1,6 @@
 #include <cuda_bf16.h>
 #include <cuda_fp8.h>
+#include <cuda_fp4.h>
 #include <cuda_runtime.h>
 #include <stdint.h>
 
@@ -7,6 +8,50 @@
 // float32 decoder, including its positive zero for both zero encodings.
 __device__ __constant__ float inkling_levels[16] = {
     0, .5f, 1, 1.5f, 2, 3, 4, 6, 0, -.5f, -1, -1.5f, -2, -3, -4, -6};
+
+// Adjacent threads own adjacent input columns. Each reads 16 input rows,
+// reproduces the BF16 cast in the reference, and encodes one transposed block.
+__global__ void transpose_master_blocks(const uint8_t* codes, const uint8_t* scales,
+                                        const float* outer, uint8_t* tc, uint8_t* ts,
+                                        int rows, int cols) {
+    const int col = blockIdx.x * blockDim.x + threadIdx.x;
+    if (col >= cols) return;
+    const int row = blockIdx.y * 16;
+    const size_t offset = (size_t(blockIdx.z) * rows + row) * cols;
+    const float g = outer[blockIdx.z];
+    float values[16], vmax = 0.f;
+    #pragma unroll
+    for (int i = 0; i < 16; ++i) {
+        size_t index = offset + size_t(i) * cols + col;
+        const uint8_t packed = codes[index / 2];
+        const uint8_t id = (col & 1) ? packed >> 4 : packed & 15;
+        __nv_fp8_e4m3 scale;
+        scale.__x = scales[index / 16];
+        const float value = __fmul_rn(__fmul_rn(inkling_levels[id], float(scale)), g);
+        values[i] = float(__float2bfloat16_rn(value));
+        vmax = fmaxf(vmax, fabsf(values[i]));
+    }
+    const size_t dest = (size_t(blockIdx.z) * cols + col) * (rows / 16) + blockIdx.y;
+    const float gain = fmaxf(g, 1.e-30f);
+    __nv_fp8_e4m3 scale(fminf(448.f, vmax / (6.f * gain)));
+    ts[dest] = scale.__x;
+    const float inv = scale.__x ? 1.f / (float(scale) * gain) : 0.f;
+    #pragma unroll
+    for (int i = 0; i < 8; ++i) {
+        float2 pair = make_float2(values[2*i] * inv, values[2*i+1] * inv);
+        tc[dest*8+i] = __nv_cvt_float2_to_fp4x2(pair, __NV_E2M1, cudaRoundNearest);
+    }
+}
+
+extern "C" int inkling_transpose_master(const uint8_t* codes, const uint8_t* scales,
+                                        const float* outer, uint8_t* tc, uint8_t* ts,
+                                        int experts, int rows, int cols, cudaStream_t stream) {
+    if (experts <= 0 || experts > 65535 || rows <= 0 || rows % 64 || rows / 16 > 65535 ||
+        cols <= 0 || cols % 16) return cudaErrorInvalidValue;
+    transpose_master_blocks<<<dim3((cols+127)/128, rows/16, experts), 128, 0, stream>>>(
+        codes, scales, outer, tc, ts, rows, cols);
+    return cudaGetLastError();
+}
 
 template <typename T>
 __global__ void inkling_unpack_pairs(const uint8_t* codes, const uint8_t* scales,

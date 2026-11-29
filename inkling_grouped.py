@@ -35,7 +35,8 @@ def weight_scales(master, scales, transpose, stream):
         and version is not None
         and previous[1] == version
     ):
-        stream.wait_event(previous[3])
+        if stream != previous[4]:
+            stream.wait_event(previous[3])
         return previous[2]
     experts, n, blocks = scales.shape
     arranged = scales.new_empty(experts * ((n + 127) // 128) * 128 * blocks)
@@ -51,7 +52,7 @@ def weight_scales(master, scales, transpose, stream):
         raise RuntimeError(f"grouped weight scale layout returned {rc}")
     if version is not None:
         ready = stream.record_event()
-        entries[transpose] = (ref(scales), version, arranged, ready)
+        entries[transpose] = (ref(scales), version, arranged, ready, stream)
     return arranged
 
 
@@ -175,17 +176,57 @@ class TiledLinearFP32Grad(torch.autograd.Function):
     @staticmethod
     def backward(ctx, dy):
         x, selected, owners = ctx.saved_tensors
-        partial = torch.bmm(dy.transpose(1, 2), x, out_dtype=torch.float32)
-        summed = partial.new_zeros((ctx.experts, *partial.shape[1:]))
-        summed.index_add_(0, owners, partial)
-        return torch.bmm(dy, selected), summed.to(selected.dtype), None
+        grad = tiled_weight_grad(dy, x, owners, ctx.experts)
+        return torch.bmm(dy, selected), grad, None
+
+
+def tiled_weight_grad(dy, x, owners, experts):
+    partial = torch.bmm(dy.transpose(1, 2), x, out_dtype=torch.float32)
+    summed = partial.new_zeros((experts, *partial.shape[1:]))
+    summed.index_add_(0, owners, partial)
+    return summed.to(x.dtype)
+
+
+def pad_rows(x, owners, slots, tile):
+    padded = x.new_zeros(owners.numel() * tile, x.size(-1))
+    padded.index_copy_(0, slots, x)
+    return padded.view(owners.numel(), tile, -1)
+
+
+class CompactTiledAdapter(torch.autograd.Function):
+    """Save active inputs and the rank-sized intermediate across the two LoRA products."""
+
+    @staticmethod
+    def forward(ctx, x, a, b, owners, slots, tile):
+        padded = pad_rows(x, owners, slots, tile)
+        middle = torch.bmm(padded, a.index_select(0, owners).transpose(1, 2))
+        out = torch.bmm(middle, b.index_select(0, owners).transpose(1, 2))
+        ctx.save_for_backward(x, a, b, owners, slots, middle)
+        return out.flatten(0, 1).index_select(0, slots)
+
+    @staticmethod
+    def backward(ctx, dy):
+        x, a, b, owners, slots, middle = ctx.saved_tensors
+        tile = middle.size(1)
+        d_out = pad_rows(dy, owners, slots, tile)
+        db = tiled_weight_grad(d_out, middle, owners, b.size(0))
+        d_mid = torch.bmm(d_out, b.index_select(0, owners))
+        da = tiled_weight_grad(
+            d_mid, pad_rows(x, owners, slots, tile), owners, a.size(0)
+        )
+        dx = (
+            torch.bmm(d_mid, a.index_select(0, owners))
+            .flatten(0, 1)
+            .index_select(0, slots)
+        )
+        return dx, da, db, None, None, None
 
 
 def tiled_adapter(layer, x, layout, fp32_grad=False):
     owners, slots, tile = layout
-    padded = x.new_zeros(owners.numel() * tile, x.size(-1))
-    padded.index_copy_(0, slots, x)
-    padded = padded.view(owners.numel(), tile, -1)
+    if fp32_grad == "compact":
+        return CompactTiledAdapter.apply(x, layer.a, layer.b, owners, slots, tile)
+    padded = pad_rows(x, owners, slots, tile)
     if fp32_grad:
         middle = TiledLinearFP32Grad.apply(padded, layer.a, owners)
         out = TiledLinearFP32Grad.apply(middle, layer.b, owners)
@@ -291,12 +332,27 @@ def routed(experts, x, indices, weights):
         if experts.tiled_adapter and (experts.up.rank or experts.down.rank)
         else None
     )
-    fp32_grad = experts.tiled_adapter == "fp32"
+    fp32_grad = (
+        experts.tiled_adapter if experts.tiled_adapter in ("fp32", "compact") else False
+    )
     pair = projection(
         experts.up, routed_x, ends, experts.segmented_adapter, layout, fp32_grad
     )
     if experts.fused_swiglu:
-        active = CappedSwiGLU.apply(
+        kernel = CappedSwiGLU
+        if experts.fused_swiglu in ("lookup", "lookup-scalar", "lookup-replay"):
+            from inkling_swiglu_lut import (
+                LookupSwiGLU,
+                ReplaySwiGLU,
+                ScalarLookupSwiGLU,
+            )
+
+            kernel = {
+                "lookup": LookupSwiGLU,
+                "lookup-scalar": ScalarLookupSwiGLU,
+                "lookup-replay": ReplaySwiGLU,
+            }[experts.fused_swiglu]
+        active = kernel.apply(
             pair, experts.act_fn.gate_softcap.softcap, experts.act_fn.up_softcap.softcap
         )
     else:

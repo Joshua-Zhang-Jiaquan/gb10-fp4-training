@@ -279,6 +279,15 @@ def inference_implementation(model, backend):
         if getattr(model, "fast_relative_bias", False):
             settings["fast_relative_bias"] = True
             files.append("inkling_relative.py")
+        if getattr(model, "fused_rms", False):
+            settings["fused_rms"] = True
+            files.append("inkling_rms.py")
+        if any(
+            m.grouped_products
+            and m.fused_swiglu in ("lookup", "lookup-scalar", "lookup-replay")
+            for m in experts
+        ):
+            files.append("inkling_swiglu_lut.py")
         if native._backend in ("hybrid", "cutlass"):
             files += ["cutlass_backend.py", "build/libcutlass_fp4.so"]
         if any(m.grouped_products for m in experts):
@@ -290,7 +299,7 @@ def inference_implementation(model, backend):
         if (
             inkling_weights.USE_FUSED_UNPACK
             or inkling_weights.USE_FUSED_ROW_SCALE
-            or any(m.grouped_products and m.fused_swiglu for m in experts)
+            or any(m.grouped_products and m.fused_swiglu is True for m in experts)
         ):
             files.append("build/libinkling_unpack.so")
         settings["sha256"] = {

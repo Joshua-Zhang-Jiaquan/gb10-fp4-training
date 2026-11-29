@@ -54,6 +54,8 @@ def training(folder):
         "loss_chunk_rows": setup.get("loss_chunk_rows", 0),
         "cache_controls": setup.get("cache_controls", False),
         "fast_relative_bias": setup.get("fast_relative_bias", False),
+        "fused_rms": setup.get("fused_rms", False),
+        "native_transpose": setup.get("native_transpose", False),
         "short_conv_dx": setup.get("short_conv_dx", False),
         "compact_expert_activation": setup.get("compact_expert_activation", False),
         "predicted_positions_per_update": 2048,

@@ -14,6 +14,11 @@ from inkling_model import InklingExperts, load_packed
 
 
 def select(model, enabled, feature="indexed"):
+    if feature == "rms":
+        from inkling_rms import set_fused_rms
+
+        set_fused_rms(model, enabled)
+        return
     if feature == "relative":
         from inkling_relative import set_relative_bias
 
@@ -21,7 +26,13 @@ def select(model, enabled, feature="indexed"):
         return
     for layer in model.modules():
         if isinstance(layer, InklingExperts):
-            if feature == "indexed":
+            if feature in ("lookup", "lookup-scalar", "lookup-replay"):
+                if not layer.grouped_products:
+                    raise ValueError(
+                        "lookup comparison requires INKLING_GROUPED_EXPERTS=1 for both runs"
+                    )
+                layer.fused_swiglu = feature if enabled else False
+            elif feature == "indexed":
                 layer.indexed_decode = enabled
             else:
                 layer.grouped_products = enabled
@@ -102,7 +113,9 @@ def compare(args):
         "correctness": checks,
         "trials": trials,
         "median_decode_tokens_s": {
-            "eager" if args.feature == "relative" else "padded": speed[False],
+            "eager" if args.feature not in ("grouped", "indexed") else "padded": speed[
+                False
+            ],
             args.feature: speed[True],
         },
         "median_decode_speedup": speed[True] / speed[False],
@@ -122,7 +135,17 @@ if __name__ == "__main__":
     p.add_argument("--batch", type=int, choices=(1, 2), default=1)
     p.add_argument("--repeats", type=int, default=3)
     p.add_argument(
-        "--feature", choices=("indexed", "grouped", "relative"), default="indexed"
+        "--feature",
+        choices=(
+            "indexed",
+            "grouped",
+            "relative",
+            "rms",
+            "lookup",
+            "lookup-scalar",
+            "lookup-replay",
+        ),
+        default="indexed",
     )
     p.add_argument("--new-tokens", type=int, default=128)
     p.add_argument("--prompt-tokens", type=int, choices=(512, 2048))

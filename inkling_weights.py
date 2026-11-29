@@ -18,6 +18,17 @@ _indexed = ctypes.CDLL(str(Path(__file__).parent / "build/libnvfp4.so")).launch_
 _indexed.argtypes = [ctypes.c_void_p] * 8 + [ctypes.c_int] * 4 + [ctypes.c_void_p]
 
 USE_FUSED_UNPACK = os.environ.get("INKLING_FUSED_UNPACK", "1") == "1"
+USE_NATIVE_TRANSPOSE = os.environ.get("INKLING_NATIVE_TRANSPOSE", "0") == "1"
+
+
+@cache
+def transpose_kernel():
+    fn = ctypes.CDLL(
+        str(Path(__file__).parent / "build/libinkling_unpack.so")
+    ).inkling_transpose_master
+    fn.argtypes = [ctypes.c_void_p] * 5 + [ctypes.c_int] * 3 + [ctypes.c_void_p]
+    fn.restype = ctypes.c_int
+    return fn
 
 
 @cache
@@ -189,6 +200,7 @@ class RowMaster(nn.Module):
     def _clear_derived(self):
         self.transpose_codes = self.transpose_scales = None
         self.__dict__.pop("_grouped_layouts", None)
+        self.__dict__.pop("_transpose_ready", None)
 
     def _apply(self, fn, recurse=True):
         self._clear_derived()
@@ -245,25 +257,54 @@ class RowMaster(nn.Module):
     def operands(self, transposed=False):
         if not transposed:
             return self.codes, self.scales, self.global_scale
+        if self.transpose_codes is not None and "_transpose_ready" in self.__dict__:
+            ready, producer = self._transpose_ready
+            consumer = torch.cuda.current_stream(self.codes.device)
+            if consumer != producer:
+                consumer.wait_event(ready)
         if self.transpose_codes is None:
             experts, rows, half_cols = self.codes.shape
             if rows % 64:
                 raise ValueError("native input gradients require rows padded to 64")
-            self.transpose_codes = self.codes.new_empty(
-                experts, half_cols * 2, rows // 2
-            )
-            self.transpose_scales = self.scales.new_empty(
-                experts, half_cols * 2, rows // 16
-            )
-            for i in range(experts):
-                g = self.global_scale[i : i + 1]
-                for col in range(0, half_cols * 2, 128):
-                    q = self.codes[i : i + 1, :, col // 2 : (col + 128) // 2]
-                    s = self.scales[i : i + 1, :, col // 16 : (col + 128) // 16]
-                    tile = decode(q, s, g).transpose(1, 2)
-                    qt, st, _ = activation(tile, g.clamp_min(1e-30))
-                    self.transpose_codes[i, col : col + 128].copy_(qt[0])
-                    self.transpose_scales[i, col : col + 128].copy_(st[0])
+            tc = self.codes.new_empty(experts, half_cols * 2, rows // 2)
+            ts = self.scales.new_empty(experts, half_cols * 2, rows // 16)
+            if (
+                USE_NATIVE_TRANSPOSE
+                and experts <= 65535
+                and rows // 16 <= 65535
+                and all(
+                    t.is_cuda and t.is_contiguous()
+                    for t in (self.codes, self.scales, self.global_scale)
+                )
+            ):
+                with torch.cuda.device(self.codes.device):
+                    stream = torch.cuda.current_stream()
+                    operands = (self.codes, self.scales, self.global_scale, tc, ts)
+                    rc = transpose_kernel()(
+                        *(t.data_ptr() for t in operands),
+                        experts,
+                        rows,
+                        half_cols * 2,
+                        stream.cuda_stream,
+                    )
+                    if rc:
+                        raise RuntimeError(
+                            f"transposed NVFP4 master returned CUDA status {rc}"
+                        )
+                    for t in operands:
+                        t.record_stream(stream)
+                    self._transpose_ready = stream.record_event(), stream
+            else:
+                for i in range(experts):
+                    g = self.global_scale[i : i + 1]
+                    for col in range(0, half_cols * 2, 128):
+                        q = self.codes[i : i + 1, :, col // 2 : (col + 128) // 2]
+                        s = self.scales[i : i + 1, :, col // 16 : (col + 128) // 16]
+                        tile = decode(q, s, g).transpose(1, 2)
+                        qt, st, _ = activation(tile, g.clamp_min(1e-30))
+                        tc[i, col : col + 128].copy_(qt[0])
+                        ts[i, col : col + 128].copy_(st[0])
+            self.transpose_codes, self.transpose_scales = tc, ts
         return self.transpose_codes, self.transpose_scales, self.global_scale
 
     @torch.no_grad()

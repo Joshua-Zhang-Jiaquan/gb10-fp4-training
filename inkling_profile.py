@@ -7,8 +7,10 @@ import os
 import shutil
 import time
 from collections import defaultdict
-from contextlib import nullcontext
+from contextlib import ExitStack, contextmanager, nullcontext
+from functools import wraps
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 import torch
@@ -17,8 +19,44 @@ from torch.profiler import ProfilerActivity, profile, supported_activities
 
 from inkling_eval import generation_trial
 from inkling_model import add_adapters, load_packed
-from inkling_weights import USE_FUSED_ROW_SCALE, USE_FUSED_UNPACK
+from inkling_weights import USE_FUSED_ROW_SCALE, USE_FUSED_UNPACK, USE_NATIVE_TRANSPOSE
 from native import summarize_trace, trace_launches
+
+
+@contextmanager
+def projection_intervals(enabled):
+    """Time Python dispatch boundaries on the active CUDA stream for one update."""
+    samples = defaultdict(list)
+    with ExitStack() as stack:
+        if enabled:
+            import inkling_grouped as grouped
+            import inkling_weights as weights
+
+            def instrument(module, symbol, label):
+                original = getattr(module, symbol)
+
+                @wraps(original)
+                def measured(*args, **kwargs):
+                    begin = torch.cuda.Event(enable_timing=True)
+                    end = torch.cuda.Event(enable_timing=True)
+                    begin.record()
+                    result = original(*args, **kwargs)
+                    end.record()
+                    samples[label].append((begin, end))
+                    return result
+
+                stack.enter_context(patch.object(module, symbol, measured))
+
+            for module in (grouped, weights):
+                instrument(module, "token_operands", "activation_pack")
+                instrument(module, "scale_product", "row_scaling")
+            instrument(weights, "gemm", "dense_base_product")
+            instrument(grouped, "product", "grouped_base_including_pack_and_scale")
+            instrument(
+                grouped, "tiled_adapter", "adapter_forward_including_rematerialization"
+            )
+            instrument(grouped, "tiled_weight_grad", "adapter_weight_gradient")
+        yield samples
 
 
 def backward_nodes(loss):
@@ -70,10 +108,17 @@ def backward_nodes(loss):
 
 
 def capture_update(
-    model_dir, data, out, checkpoint_every, nodes=False, checkpoint_regions=False
+    model_dir,
+    data,
+    out,
+    checkpoint_every,
+    nodes=False,
+    checkpoint_regions=False,
+    loss_chunk_rows=0,
+    projection_phases=False,
 ):
     """Profile a warmed 4×512 update with module intervals inside each phase."""
-    from inkling_train import checkpoint_training_regions, one_update
+    from inkling_train import checkpoint_training_regions, chunked_head_loss, one_update
 
     out.mkdir(parents=True, exist_ok=True)
     if budget := os.getenv("INKLING_CUDA_BUDGET_GIB"):
@@ -89,7 +134,7 @@ def capture_update(
     torch.manual_seed(20261129)
     add_adapters(net)
     if checkpoint_regions:
-        checkpoint_training_regions(net)
+        checkpoint_training_regions(net, checkpoint_regions)
     elif checkpoint_every:
         net.gradient_checkpointing_enable(
             gradient_checkpointing_kwargs={"use_reentrant": False}
@@ -103,9 +148,23 @@ def capture_update(
     rows = np.load(data / "train.npy", mmap_mode="r")
     if rows.shape[1] != 513 or len(rows) < 8:
         raise ValueError("expected at least eight 513-token training rows")
-    one_update(net, opt, rows, 0, 4)
+    one_update(net, opt, rows, 0, 4, loss_chunk_rows)
     torch.cuda.synchronize()
     inputs = torch.tensor(rows[4:8], device="cuda", dtype=torch.long)
+    ids, targets = inputs[:, :-1].contiguous(), inputs[:, 1:].reshape(-1)
+
+    def forward():
+        if loss_chunk_rows:
+            return net.model(input_ids=ids, use_cache=False).last_hidden_state.flatten(
+                0, 1
+            )
+        return net(ids, use_cache=False).logits
+
+    def objective(output):
+        if loss_chunk_rows:
+            return chunked_head_loss(net, output, targets, loss_chunk_rows)
+        return F.cross_entropy(output.flatten(0, 1).float(), targets)
+
     if nodes:
         opt.zero_grad(set_to_none=True)
         capture = nullcontext()
@@ -114,10 +173,7 @@ def capture_update(
 
             capture = measure_saved_weight_access()
         with capture as samples:
-            logits = net(inputs[:, :-1].contiguous(), use_cache=False).logits
-            loss = F.cross_entropy(
-                logits.flatten(0, 1).float(), inputs[:, 1:].reshape(-1)
-            )
+            loss = objective(forward())
             report = backward_nodes(loss)
         if samples is not None:
             report["short_conv"] = {
@@ -170,17 +226,18 @@ def capture_update(
         elif cls in tracked:
             instrument(module, cls)
     opt.zero_grad(set_to_none=True)
-    start = mark()
-    logits = net(inputs[:, :-1].contiguous(), use_cache=False).logits
-    after_forward = mark()
-    split = len(events)
-    loss = F.cross_entropy(logits.flatten(0, 1).float(), inputs[:, 1:].reshape(-1))
-    after_loss = mark()
-    loss.backward()
-    after_backward = mark()
-    opt.step()
-    end = mark()
-    end.synchronize()
+    with projection_intervals(projection_phases) as intervals:
+        start = mark()
+        output = forward()
+        after_forward = mark()
+        loss = objective(output)
+        split = len(events)
+        after_loss = mark()
+        loss.backward()
+        after_backward = mark()
+        opt.step()
+        end = mark()
+        end.synchronize()
 
     def totals(items):
         sums = defaultdict(float)
@@ -191,9 +248,12 @@ def capture_update(
     expert = net.model.layers[0].mlp.experts
     result = {
         "checkpoint_every": checkpoint_every,
+        "loss_chunk_rows": loss_chunk_rows,
         "checkpoint_regions": checkpoint_regions,
         "fast_relative_bias": net.fast_relative_bias,
         "short_conv_dx": short_conv_dx,
+        "native_transpose": USE_NATIVE_TRANSPOSE,
+        "fused_rms": getattr(net, "fused_rms", False),
         "predicted_positions": 2048,
         "grouped_products": expert.grouped_products,
         "segmented_adapter": expert.segmented_adapter,
@@ -208,6 +268,14 @@ def capture_update(
         "checkpoint_recomputation_modules_inclusive_s": totals(events[split:]),
         "loss": loss.item(),
     }
+    if projection_phases:
+        result["inclusive_projection_stream_intervals"] = {
+            name: {
+                "calls": len(pairs),
+                "seconds": sum(s.elapsed_time(e) for s, e in pairs) / 1000,
+            }
+            for name, pairs in intervals.items()
+        }
     (out / "update-components.json").write_text(json.dumps(result, indent=2) + "\n")
 
 
@@ -363,7 +431,24 @@ def capture(action, model_dir, data, out, cuda_events=False):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("action", choices=("train", "inference", "update", "backward"))
-    p.add_argument("--checkpoint-regions", action="store_true")
+    p.add_argument(
+        "--checkpoint-regions",
+        nargs="?",
+        const="all",
+        default=False,
+        choices=("all", "mixers"),
+    )
+    p.add_argument(
+        "--projection-phases",
+        action="store_true",
+        help="time activation packing, GEMM wrappers and row scaling in a full update",
+    )
+    p.add_argument(
+        "--loss-chunk-rows",
+        type=int,
+        default=0,
+        help="profile the chunked vocabulary head and loss",
+    )
     p.add_argument(
         "--checkpoint-every",
         type=int,
@@ -378,6 +463,14 @@ if __name__ == "__main__":
         help="measure operator stream intervals independently of CUPTI kernel activity",
     )
     args = p.parse_args()
+    if args.projection_phases and args.action != "update":
+        p.error("--projection-phases requires update")
+    if args.loss_chunk_rows < 0 or (
+        args.loss_chunk_rows and args.action not in ("update", "backward")
+    ):
+        p.error(
+            "--loss-chunk-rows requires a nonnegative value and an update or backward profile"
+        )
     if args.checkpoint_regions and (
         args.action not in ("update", "backward") or args.checkpoint_every != 1
     ):
@@ -396,6 +489,8 @@ if __name__ == "__main__":
             args.checkpoint_every,
             nodes=args.action == "backward",
             checkpoint_regions=args.checkpoint_regions,
+            loss_chunk_rows=args.loss_chunk_rows,
+            projection_phases=args.projection_phases,
         )
     else:
         capture(args.action, args.model, args.data, args.out, args.cuda_events)

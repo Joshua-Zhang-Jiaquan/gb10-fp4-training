@@ -30,7 +30,7 @@ def worker(path, resumed, regions=False, checkpoint_every=0, loss_chunk_rows=0):
     torch.manual_seed(128)
     add_adapters(net)
     if regions:
-        checkpoint_training_regions(net)
+        checkpoint_training_regions(net, regions)
     elif checkpoint_every:
         net.gradient_checkpointing_enable(
             gradient_checkpointing_kwargs={"use_reentrant": False}
@@ -92,6 +92,8 @@ def main(model_dir, out, regions=False, checkpoint_every=0, loss_chunk_rows=0):
             command = [sys.executable, __file__, "--worker", mode, "--dir", str(root)]
             if regions:
                 command.append("--checkpoint-regions")
+                if regions == "mixers":
+                    command.append(regions)
             command.extend(
                 (
                     "--checkpoint-every",
@@ -115,6 +117,18 @@ def main(model_dir, out, regions=False, checkpoint_every=0, loss_chunk_rows=0):
             "checkpoint_regions": regions,
             "checkpoint_every": checkpoint_every,
             "loss_chunk_rows": loss_chunk_rows,
+            "backend_environment": {
+                k: os.environ[k]
+                for k in (
+                    "INKLING_GROUPED_EXPERTS",
+                    "INKLING_TILED_ADAPTER",
+                    "INKLING_FUSED_SWIGLU",
+                    "INKLING_SHORT_CONV_DX",
+                    "INKLING_RELATIVE_BIAS",
+                    "INKLING_NATIVE_TRANSPOSE",
+                )
+                if k in os.environ
+            },
             "update_positions": 2048,
             "optimizer_step": a["step"],
             "exact_adapter_tensors": len(a["adapters"]),
@@ -129,7 +143,13 @@ if __name__ == "__main__":
     p.add_argument("--model", type=Path)
     p.add_argument("--out", type=Path)
     p.add_argument("--worker", choices=("first", "resume"))
-    p.add_argument("--checkpoint-regions", action="store_true")
+    p.add_argument(
+        "--checkpoint-regions",
+        nargs="?",
+        const="all",
+        default=False,
+        choices=("all", "mixers"),
+    )
     p.add_argument("--checkpoint-every", type=int, default=0)
     p.add_argument("--loss-chunk-rows", type=int, default=0)
     p.add_argument("--dir", type=Path)

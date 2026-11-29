@@ -10,6 +10,8 @@ The optional SM121a grouped FP4 kernel raised a matched training replay from **6
 
 The relative-position backward kernel and revised checkpoint policy reached **91.87 predicted tokens/s** in a later five-update replay, up from **61.43** for its tiled-LoRA control. The final adapter, optimizer and RNG hashes and all development scores matched. [Backward profiles, memory use and commands](results/inkling/BACKWARD.md)
 
+A scalar lookup for capped SwiGLU, smaller saved LoRA activations and checkpointing the residual mixers and message gates reached **111.61 predicted tokens/s** at **70.99 GiB**, up from **92.46** in the fresh control. All five update losses and final adapter, optimizer and RNG hashes matched. A native kernel built all 193 transposed FP4 projection operands in **1.84 s**, down from **46.04 s**, with identical payload and scale bytes. [Step profile, quality comparisons and reproduction](results/inkling/ELEMENTWISE.md)
+
 ## Granite results on RTX Spark N1X
 
 Both runs used Granite 3.1 3B-A800M Base, 786,432 WikiText-103 training targets and 4,096 fixed held-out targets. Native NVFP4 reached **1.65× the steady-state training throughput** of the matched BF16 control. BF16 finished with lower held-out loss by **0.2404 nats/token**.

@@ -72,12 +72,30 @@ class InklingExperts(nn.Module):
         self.indexed_decode = True
         self.fused_combine = os.environ.get("INKLING_FUSED_COMBINE", "0") == "1"
         self.grouped_products = os.environ.get("INKLING_GROUPED_EXPERTS", "0") == "1"
-        self.fused_swiglu = os.environ.get("INKLING_FUSED_SWIGLU", "0") == "1"
+        activation_mode = os.environ.get("INKLING_FUSED_SWIGLU", "0")
+        if activation_mode not in (
+            "0",
+            "1",
+            "lookup",
+            "lookup-scalar",
+            "lookup-replay",
+        ):
+            raise ValueError(
+                "INKLING_FUSED_SWIGLU must be 0, 1, lookup, lookup-scalar or lookup-replay"
+            )
+        self.fused_swiglu = {"0": False, "1": True}.get(
+            activation_mode, activation_mode
+        )
         self.segmented_adapter = os.environ.get("INKLING_SEGMENTED_ADAPTER", "0") == "1"
         tile_mode = os.environ.get("INKLING_TILED_ADAPTER", "0")
-        if tile_mode not in ("0", "1", "fp32"):
-            raise ValueError("INKLING_TILED_ADAPTER must be 0, 1 or fp32")
-        self.tiled_adapter = {"0": None, "1": "bf16", "fp32": "fp32"}[tile_mode]
+        if tile_mode not in ("0", "1", "fp32", "compact"):
+            raise ValueError("INKLING_TILED_ADAPTER must be 0, 1, fp32 or compact")
+        self.tiled_adapter = {
+            "0": None,
+            "1": "bf16",
+            "fp32": "fp32",
+            "compact": "compact",
+        }[tile_mode]
         if self.tiled_adapter and self.segmented_adapter:
             raise ValueError("select one grouped LoRA backend")
         self.compact_activation = (
@@ -375,6 +393,11 @@ def load_packed(path):
         from inkling_relative import set_relative_bias
 
         set_relative_bias(model, True)
+    model.fused_rms = os.getenv("INKLING_FUSED_RMS") == "1"
+    if model.fused_rms:
+        from inkling_rms import set_fused_rms
+
+        set_fused_rms(model, True)
     return model.eval(), manifest["dtypes"]
 
 

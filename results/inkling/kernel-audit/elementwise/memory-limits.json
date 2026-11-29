@@ -1,0 +1,41 @@
+{
+  "lut-free": {
+    "completed_updates": 0,
+    "settings": {
+      "checkpointing": false,
+      "checkpoint_every": false,
+      "checkpoint_regions": false,
+      "loss_chunk_rows": 256,
+      "tiled_adapter": "fp32",
+      "fused_swiglu": "lookup"
+    },
+    "last_requested_operation": "stacked_states = torch.cat([block_states, partial_block_states.unsqueeze(-2)], dim=-2).float()",
+    "error": "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 90.00 MiB. GPU 0 has a total capacity of 110.48 GiB of which 23.45 GiB is free. 84.00 GiB allowed; Of the allocated memory 78.79 GiB is allocated by PyTorch, and 918.45 MiB is reserved by PyTorch but unallocated."
+  },
+  "lut-third": {
+    "completed_updates": 1,
+    "settings": {
+      "checkpointing": true,
+      "checkpoint_every": 3,
+      "checkpoint_regions": false,
+      "loss_chunk_rows": 256,
+      "tiled_adapter": "fp32",
+      "fused_swiglu": "lookup"
+    },
+    "last_requested_operation": "return torch.bmm(x, selected.transpose(1, 2))",
+    "error": "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 144.00 MiB. GPU 0 has a total capacity of 110.48 GiB of which 22.59 GiB is free. 84.00 GiB allowed; Of the allocated memory 79.55 GiB is allocated by PyTorch, and 989.35 MiB is reserved by PyTorch but unallocated."
+  },
+  "compact-free": {
+    "completed_updates": 1,
+    "settings": {
+      "checkpointing": false,
+      "checkpoint_every": false,
+      "checkpoint_regions": false,
+      "loss_chunk_rows": 256,
+      "tiled_adapter": "compact",
+      "fused_swiglu": "lookup"
+    },
+    "last_requested_operation": "padded = x.new_zeros(owners.numel() * tile, x.size(-1))",
+    "error": "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 144.00 MiB. GPU 0 has a total capacity of 110.48 GiB of which 22.74 GiB is free. 84.00 GiB allowed; Of the allocated memory 79.34 GiB is allocated by PyTorch, and 1.01 GiB is reserved by PyTorch but unallocated."
+  }
+}
