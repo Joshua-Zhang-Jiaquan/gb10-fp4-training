@@ -1,0 +1,28 @@
+{
+  "observations": [
+    {
+      "microbatch": 1,
+      "checkpointing": true,
+      "median_step_s": 56.924648758999865,
+      "peak_allocated_bytes": 38011599360
+    },
+    {
+      "microbatch": 2,
+      "checkpointing": true,
+      "median_step_s": 102.5847333024999,
+      "peak_allocated_bytes": 43313817600
+    },
+    {
+      "microbatch": 4,
+      "checkpointing": true,
+      "median_step_s": 49.892076781000014,
+      "peak_allocated_bytes": 53574501888
+    }
+  ],
+  "choice": {
+    "microbatch": 4,
+    "checkpointing": true,
+    "median_step_s": 49.892076781000014,
+    "peak_allocated_bytes": 53574501888
+  }
+}

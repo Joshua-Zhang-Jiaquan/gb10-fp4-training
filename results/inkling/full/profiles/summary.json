@@ -1,0 +1,69 @@
+{
+  "train": {
+    "input_positions": 64,
+    "native_launch_count": 765,
+    "native_wrapper_intervals_ms": 1031.0747187435627,
+    "cuda_stream_span_ms": 11118.6435546875,
+    "operator_self_device_ms": {
+      "matrix_products": 758.439999999999,
+      "convolution": 56.33399999999999,
+      "casts_and_copies": 1267.4289999999842
+    },
+    "operator_groups": {
+      "matrix_products": [
+        "aten::mm",
+        "aten::bmm",
+        "aten::addmm",
+        "aten::matmul",
+        "aten::linear",
+        "aten::_grouped_mm"
+      ],
+      "convolution": [
+        "aten::conv1d",
+        "aten::convolution",
+        "aten::_convolution",
+        "aten::cudnn_convolution",
+        "aten::convolution_backward"
+      ],
+      "casts_and_copies": [
+        "aten::copy_",
+        "aten::to",
+        "aten::_to_copy"
+      ]
+    }
+  },
+  "inference": {
+    "input_positions": 64,
+    "native_launch_count": 770,
+    "native_wrapper_intervals_ms": 618.6363843679428,
+    "cuda_stream_span_ms": 6697.16015625,
+    "operator_self_device_ms": {
+      "matrix_products": 357.3089999999998,
+      "convolution": 61.94199999999997,
+      "casts_and_copies": 1085.1609999999957
+    },
+    "operator_groups": {
+      "matrix_products": [
+        "aten::mm",
+        "aten::bmm",
+        "aten::addmm",
+        "aten::matmul",
+        "aten::linear",
+        "aten::_grouped_mm"
+      ],
+      "convolution": [
+        "aten::conv1d",
+        "aten::convolution",
+        "aten::_convolution",
+        "aten::cudnn_convolution",
+        "aten::convolution_backward"
+      ],
+      "casts_and_copies": [
+        "aten::copy_",
+        "aten::to",
+        "aten::_to_copy"
+      ]
+    }
+  },
+  "timing_basis": "CUDA stream intervals include dispatch gaps. Self operator times subtract nested operator intervals. Native wrapper and operator timings can overlap. CUPTI returned no hardware kernel timestamps."
+}

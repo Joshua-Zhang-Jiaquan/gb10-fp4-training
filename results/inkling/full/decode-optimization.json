@@ -1,0 +1,86 @@
+{
+  "batch": 1,
+  "checkpoint_manifest_sha256": "719c99146dd8ed7b888aa7f7fcd0d5301757753267854b047f4e84f290f13611",
+  "prompt_ids_sha256": "911e92a23fe55485623f4b6fc9e28c55eb39dcbf6317b88d3f1aad0e5341d237",
+  "correctness": {
+    "max_abs": 0.0,
+    "relative_l2": 0.0,
+    "all_top1_equal": true,
+    "identical_logits": true,
+    "positions_per_sequence": 9,
+    "logits_compared": 1800522
+  },
+  "trials": [
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 128,
+      "ttft_s": 2.844789230002789,
+      "prefill_tokens_s": 179.9781841832613,
+      "decode_tokens_s": 2.3515290157460713,
+      "end_to_end_s": 56.85220276800101,
+      "indexed": false,
+      "repeat": 1
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 128,
+      "ttft_s": 2.862169226998958,
+      "prefill_tokens_s": 178.8852997126387,
+      "decode_tokens_s": 4.471483347923638,
+      "end_to_end_s": 31.264377200997842,
+      "indexed": true,
+      "repeat": 1
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 128,
+      "ttft_s": 2.8366918610008724,
+      "prefill_tokens_s": 180.49193394567382,
+      "decode_tokens_s": 4.399346296159242,
+      "end_to_end_s": 31.7046171050024,
+      "indexed": true,
+      "repeat": 2
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 128,
+      "ttft_s": 2.836980525000399,
+      "prefill_tokens_s": 180.47356881307036,
+      "decode_tokens_s": 2.359218666492038,
+      "end_to_end_s": 56.66836199200043,
+      "indexed": false,
+      "repeat": 2
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 128,
+      "ttft_s": 2.848339845000737,
+      "prefill_tokens_s": 179.75383130585232,
+      "decode_tokens_s": 2.3556532392811858,
+      "end_to_end_s": 56.761198445001355,
+      "indexed": false,
+      "repeat": 3
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 128,
+      "ttft_s": 2.8413611280011537,
+      "prefill_tokens_s": 180.1953278498544,
+      "decode_tokens_s": 4.398026991442894,
+      "end_to_end_s": 31.71794607099946,
+      "indexed": true,
+      "repeat": 3
+    }
+  ],
+  "median_decode_tokens_s": {
+    "padded": 2.3556532392811858,
+    "indexed": 4.399346296159242
+  },
+  "median_decode_speedup": 1.8675695653328324
+}

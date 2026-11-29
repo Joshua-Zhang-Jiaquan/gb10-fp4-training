@@ -70,6 +70,9 @@ class InklingExperts(nn.Module):
         self.act_fn = old.act_fn
         self.count = old.num_experts
         self.indexed_decode = True
+        self.compact_activation = (
+            os.environ.get("INKLING_COMPACT_EXPERT_ACTIVATION", "0") == "1"
+        )
 
     def forward(self, x, indices, weights):
         if (
@@ -99,8 +102,18 @@ class InklingExperts(nn.Module):
         routed = x.new_zeros(self.count * capacity, x.size(-1)).index_copy(
             0, slots, x[token]
         )
-        gate, up = self.up(routed.view(self.count, capacity, -1)).chunk(2, -1)
-        result = self.down(self.act_fn(gate, up)).flatten(0, 1)
+        projected = self.up(routed.view(self.count, capacity, -1))
+        if self.compact_activation and self.count * capacity > 2 * order.numel():
+            gate, up = projected.flatten(0, 1).index_select(0, slots).chunk(2, -1)
+            active = self.act_fn(gate, up)
+            padded = active.new_zeros(self.count * capacity, active.size(-1))
+            activation = padded.index_copy_(0, slots, active).view(
+                self.count, capacity, -1
+            )
+        else:
+            gate, up = projected.chunk(2, -1)
+            activation = self.act_fn(gate, up)
+        result = self.down(activation).flatten(0, 1)
         restore = torch.empty_like(order)
         restore[order] = slots
         assignment = result[restore].reshape(*indices.shape, -1)

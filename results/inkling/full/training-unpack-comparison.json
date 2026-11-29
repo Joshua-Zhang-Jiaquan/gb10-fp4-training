@@ -1,0 +1,45 @@
+{
+  "workload": {
+    "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+    "round": 1,
+    "seed": 20261128,
+    "lr": 0.0001,
+    "microbatch": 1,
+    "checkpointing": true,
+    "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+    "round_steps": 6
+  },
+  "reference": {
+    "compute": "native",
+    "fused_value_unpack": false,
+    "predicted_positions_per_update": 2048,
+    "measured_update_seconds": {
+      "n": 4,
+      "median": 116.19519916099989,
+      "p95": 117.67584452924984,
+      "min": 114.42997748400012,
+      "max": 117.89310119699985
+    },
+    "predicted_tokens_per_second": 17.6280663363398,
+    "peak_allocated_bytes": 38011599360,
+    "all_update_seconds": 757.7868598199993
+  },
+  "candidate": {
+    "compute": "native",
+    "fused_value_unpack": true,
+    "predicted_positions_per_update": 2048,
+    "measured_update_seconds": {
+      "n": 4,
+      "median": 56.924648758999865,
+      "p95": 57.53493137850005,
+      "min": 55.73401425600059,
+      "max": 57.61440450600003
+    },
+    "predicted_tokens_per_second": 36.05670045514063,
+    "peak_allocated_bytes": 38011599360,
+    "all_update_seconds": 375.13818724000066
+  },
+  "candidate_divided_by_reference": {
+    "tokens_per_second_ratio": 2.0454143844926813
+  }
+}

@@ -1,0 +1,331 @@
+{
+  "input_source": "first pinned 512-position training row, untrained packed model and seeded probe adapters",
+  "padding_ratios_per_execution": [
+    8.40625,
+    12.28125,
+    6.5625,
+    4.78125,
+    3.15625,
+    5.5625,
+    5.46875,
+    9.53125,
+    11.46875,
+    12.46875,
+    7.15625,
+    8.15625,
+    6.0,
+    9.875,
+    7.9375,
+    14.84375,
+    14.5625,
+    16.0,
+    4.84375,
+    7.75,
+    12.625,
+    11.59375,
+    5.40625,
+    9.375,
+    4.125,
+    10.15625,
+    9.5625,
+    12.125,
+    9.21875,
+    16.0,
+    11.78125,
+    10.09375,
+    12.53125,
+    12.0,
+    5.5,
+    7.78125,
+    4.25,
+    9.40625,
+    5.75,
+    8.375,
+    4.0,
+    15.0,
+    12.84375,
+    15.71875,
+    10.03125,
+    11.375,
+    7.875,
+    9.28125
+  ],
+  "results": [
+    {
+      "physical_layer": 4,
+      "execution": 4,
+      "padding_ratio": 3.15625,
+      "exact_output_and_gradients": [
+        {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        {
+          "exact": true,
+          "max_abs": 0.0
+        }
+      ],
+      "trials": [
+        {
+          "compact": false,
+          "seconds": 0.10976448099972913,
+          "extra_peak_bytes": 772503552
+        },
+        {
+          "compact": true,
+          "seconds": 0.09137521699994977,
+          "extra_peak_bytes": 556627968
+        },
+        {
+          "compact": true,
+          "seconds": 0.09763210399978561,
+          "extra_peak_bytes": 556627968
+        },
+        {
+          "compact": false,
+          "seconds": 0.11393917199984571,
+          "extra_peak_bytes": 772503552
+        },
+        {
+          "compact": false,
+          "seconds": 0.11809936400004517,
+          "extra_peak_bytes": 772503552
+        },
+        {
+          "compact": true,
+          "seconds": 0.09108831799949257,
+          "extra_peak_bytes": 556627968
+        },
+        {
+          "compact": true,
+          "seconds": 0.08743822500036913,
+          "extra_peak_bytes": 556627968
+        },
+        {
+          "compact": false,
+          "seconds": 0.11887396299971442,
+          "extra_peak_bytes": 772503552
+        },
+        {
+          "compact": false,
+          "seconds": 0.12312665399986145,
+          "extra_peak_bytes": 772503552
+        },
+        {
+          "compact": true,
+          "seconds": 0.0964504070007024,
+          "extra_peak_bytes": 556627968
+        }
+      ],
+      "median_s": {
+        "false": 0.11809936400004517,
+        "true": 0.09137521699994977
+      },
+      "speedup": 1.2924660304785935
+    },
+    {
+      "physical_layer": 13,
+      "execution": 37,
+      "padding_ratio": 9.40625,
+      "exact_output_and_gradients": [
+        {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        {
+          "exact": true,
+          "max_abs": 0.0
+        }
+      ],
+      "trials": [
+        {
+          "compact": false,
+          "seconds": 0.28673002699997596,
+          "extra_peak_bytes": 2265154560
+        },
+        {
+          "compact": true,
+          "seconds": 0.20097939900006168,
+          "extra_peak_bytes": 1341064192
+        },
+        {
+          "compact": true,
+          "seconds": 0.1921877160002623,
+          "extra_peak_bytes": 1341064192
+        },
+        {
+          "compact": false,
+          "seconds": 0.28036540700031765,
+          "extra_peak_bytes": 2265154560
+        },
+        {
+          "compact": false,
+          "seconds": 0.27952570799971,
+          "extra_peak_bytes": 2265154560
+        },
+        {
+          "compact": true,
+          "seconds": 0.20365774999936548,
+          "extra_peak_bytes": 1341064192
+        },
+        {
+          "compact": true,
+          "seconds": 0.19508997699995234,
+          "extra_peak_bytes": 1341064192
+        },
+        {
+          "compact": false,
+          "seconds": 0.2836868949998461,
+          "extra_peak_bytes": 2265154560
+        },
+        {
+          "compact": false,
+          "seconds": 0.27754911499960144,
+          "extra_peak_bytes": 2265154560
+        },
+        {
+          "compact": true,
+          "seconds": 0.19675527200070064,
+          "extra_peak_bytes": 1341064192
+        }
+      ],
+      "median_s": {
+        "false": 0.28036540700031765,
+        "true": 0.19675527200070064
+      },
+      "speedup": 1.4249448268878877
+    },
+    {
+      "physical_layer": 17,
+      "execution": 29,
+      "padding_ratio": 16.0,
+      "exact_output_and_gradients": [
+        {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        {
+          "exact": true,
+          "max_abs": 0.0
+        },
+        {
+          "exact": true,
+          "max_abs": 0.0
+        }
+      ],
+      "trials": [
+        {
+          "compact": false,
+          "seconds": 0.43638080900018394,
+          "extra_peak_bytes": 3838708224
+        },
+        {
+          "compact": true,
+          "seconds": 0.31286420300057216,
+          "extra_peak_bytes": 2168326656
+        },
+        {
+          "compact": true,
+          "seconds": 0.3121547050004665,
+          "extra_peak_bytes": 2168326656
+        },
+        {
+          "compact": false,
+          "seconds": 0.4704979009993622,
+          "extra_peak_bytes": 3838708224
+        },
+        {
+          "compact": false,
+          "seconds": 0.47632648299986613,
+          "extra_peak_bytes": 3838708224
+        },
+        {
+          "compact": true,
+          "seconds": 0.30889141599982395,
+          "extra_peak_bytes": 2168326656
+        },
+        {
+          "compact": true,
+          "seconds": 0.3197302810003748,
+          "extra_peak_bytes": 2168326656
+        },
+        {
+          "compact": false,
+          "seconds": 0.4766542779998417,
+          "extra_peak_bytes": 3838708224
+        },
+        {
+          "compact": false,
+          "seconds": 0.4346930930005328,
+          "extra_peak_bytes": 3838708224
+        },
+        {
+          "compact": true,
+          "seconds": 0.30756472900066,
+          "extra_peak_bytes": 2168326656
+        }
+      ],
+      "median_s": {
+        "false": 0.4704979009993622,
+        "true": 0.3121547050004665
+      },
+      "speedup": 1.507258719674461
+    }
+  ]
+}

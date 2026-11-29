@@ -268,6 +268,8 @@ def train(args, tokenizer):
         "merge_scales": args.merge_scales,
         "fused_value_unpack": USE_FUSED_UNPACK,
     }
+    if model.model.layers[0].mlp.experts.compact_activation:
+        identity["compact_expert_activation"] = True
     snapshot_path = args.out / "resume.pt"
     first = (args.round - 1) * args.steps * per_update
     if args.action == "verify":

@@ -17,6 +17,7 @@ Training uses the WikiText-103 training split. The development and final test se
 ```bash
 export NVFP4_BACKEND=hybrid HF_HUB_OFFLINE=1 HF_DEACTIVATE_ASYNC_LOAD=1
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
+export INKLING_CUDA_BUDGET_GIB=84 INKLING_COMPACT_EXPERT_ACTIVATION=0
 python inkling_inventory.py --model "$MODEL" --output source-inventory.json
 python inkling_data.py --model "$MODEL" --data "$WIKITEXT" --out "$DATA"
 python test_inkling.py --model "$MODEL"
@@ -24,7 +25,7 @@ python test_inkling_resume.py --model "$MODEL" --out reduced-resume.json
 python inkling_verify_import.py --shard "$MODEL/model-00001-of-00001.safetensors" --out import.json
 python inkling_verify_import.py --scale-precision --shard "$MODEL/model-00001-of-00001.safetensors" --out scale-inputs.json
 python inkling_expert_bench.py --model "$MODEL" --shard "$MODEL/model-00001-of-00001.safetensors" --out expert-bench.json
-python inkling_train.py prepare --model "$MODEL" --data "$DATA" --out "$RUN/prepare"
+INKLING_FUSED_UNPACK=0 python inkling_train.py prepare --model "$MODEL" --data "$DATA" --out "$RUN/prepare"
 python inkling_verify_import.py --shard "$MODEL/model-00001-of-00001.safetensors" --full-logits "$RUN/prepare/official/dev-logits.npy" --data "$DATA" --out full-import.json
 ```
 
@@ -32,16 +33,18 @@ Preparation evaluates the official release, benchmarks inference and measures th
 
 ```bash
 BASE="$RUN/prepare/packed-initial"
-python inkling_train.py train --model "$BASE" --data "$DATA" --out "$RUN/round-1" --round 1
-python inkling_train.py verify --model "$BASE" --data "$DATA" --out "$RUN/round-1" --round 1
+export INKLING_FUSED_UNPACK=1
+python inkling_train.py train --model "$BASE" --data "$DATA" --out "$RUN/round-1" --round 1 --steps 128 --microbatch 4 --checkpointing
+python inkling_train.py verify --model "$BASE" --data "$DATA" --out "$RUN/round-1" --round 1 --steps 128 --microbatch 4 --checkpointing
 python inkling_eval.py --packed --model "$RUN/round-1/packed" --data "$DATA" --out "$RUN/reload-1" --verify-against "$RUN/round-1/merged"
-python inkling_train.py bench --compute cached-bf16 --model "$BASE" --data "$DATA" --out "$RUN/bench-bf16" --steps 8
-python inkling_train.py bench --compute native --model "$BASE" --data "$DATA" --out "$RUN/bench-fp4" --steps 8
+python inkling_train.py bench --compute cached-bf16 --model "$BASE" --data "$DATA" --out "$RUN/bench-bf16" --steps 8 --microbatch 2 --checkpointing
+python inkling_train.py bench --compute native --model "$BASE" --data "$DATA" --out "$RUN/bench-fp4" --steps 8 --microbatch 2 --checkpointing
 python inkling_eval.py --packed --bench --model "$BASE" --data "$DATA" --out "$RUN/initial-inference"
 python inkling_eval.py --packed --bench --model "$RUN/round-1/packed" --data "$DATA" --out "$RUN/merged-inference"
 python inkling_profile.py train --model "$BASE" --data "$DATA" --out "$RUN/profile"
 python inkling_profile.py inference --model "$BASE" --data "$DATA" --out "$RUN/profile"
 python inkling_unpack_bench.py --model "$BASE" --data "$DATA" --expected-logits "$RUN/prepare/all_text/dev-logits.npy" --out "$RUN/unpack-comparison.json"
+python inkling_route_bench.py --model "$BASE" --data "$DATA" --out "$RUN/expert-activation.json"
 python inkling_decode_compare.py --model "$BASE" --data "$DATA" --out "$RUN/decode-optimization.json"
 python inkling_infra.py --packed --model "$BASE" --out "$RUN/load-times"
 python inkling_timings.py training "$RUN/bench-bf16" "$RUN/bench-fp4" --out "$RUN/training-comparison.json"
@@ -50,8 +53,48 @@ python inkling_timings.py inference "$RUN/prepare/official" "$RUN/merged-inferen
 
 Each training round starts with fresh rank-16, alpha-32 adapters on attention and routed expert matrices. One update uses 2,048 predicted positions. `--stop-after` saves a resumable state and `--resume` continues the same round. After a round, compare the document-paired development losses for the initial packed base, live adapter and merged model. A subsequent round uses the preceding packed directory and the next `--round` number. For final evaluation, select `--split test`. Supply the round's `resume.pt` with `--adapters` and its pre-round base to evaluate the live adapter. The text prompts form a small forced-choice regression suite.
 
+Round one retained its learning gain on development data. To repeat the extension and checkpoint selection, run the following in Bash after the round-one reload. The score file for each merged state comes from a fresh process.
+
+```bash
+for i in 2 3; do
+  prev="$RUN/round-$((i-1))/packed"
+  python inkling_train.py train --model "$prev" --data "$DATA" --out "$RUN/round-$i" --round "$i" --steps 128 --microbatch 4 --checkpointing || exit 1
+  python inkling_eval.py --packed --model "$RUN/round-$i/packed" --data "$DATA" --out "$RUN/reload-$i" --verify-against "$RUN/round-$i/merged" || exit 1
+done
+BEST=$(python - "$RUN" <<'PY'
+import json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+scores = {i: json.loads((root / f"reload-{i}/dev.json").read_text())["nats_per_target"] for i in (1, 2, 3)}
+best = min(scores, key=scores.get)
+lock = root / "selected-round.json"
+record = json.dumps({"round": best, "development_nll": scores}, indent=2) + "\n"
+if lock.exists() and lock.read_text() != record:
+    raise RuntimeError("development selection changed")
+lock.write_text(record)
+print(best)
+PY
+) || exit 1
+python inkling_eval.py --model "$MODEL" --data "$DATA" --split test --out "$RUN/test-official" || exit 1
+python inkling_eval.py --packed --model "$BASE" --data "$DATA" --split test --out "$RUN/test-initial" || exit 1
+prev="$BASE"
+round_args=()
+for i in 1 2 3; do
+  python inkling_eval.py --packed --model "$prev" --adapters "$RUN/round-$i/resume.pt" --data "$DATA" --split test --out "$RUN/test-live-$i" || exit 1
+  prev="$RUN/round-$i/packed"
+  python inkling_eval.py --packed --model "$prev" --data "$DATA" --split test --out "$RUN/test-merged-$i" || exit 1
+  round_args+=(--round "$RUN/test-live-$i" "$RUN/test-merged-$i")
+done
+python inkling_quality_compare.py --split test --official "$RUN/test-official" --initial "$RUN/test-initial" "${round_args[@]}" --out "$RUN/quality-test.json"
+python inkling_eval.py --packed --bench --model "$RUN/round-$BEST/packed" --data "$DATA" --verify-against "$RUN/reload-$BEST" --out "$RUN/final-inference"
+python inkling_infra.py --packed --model "$RUN/round-$BEST/packed" --out "$RUN/load-final"
+python inkling_timings.py inference "$RUN/prepare/official" "$RUN/final-inference" --out "$RUN/inference-before-after.json"
+```
+
 To compare scale policies with identical learned adapters, run `inkling_train.py remerge` with the original model, data, round number, microbatch and training options. Pass `--training-run` with the completed round directory, `--merge-scales preserve` and a fresh output directory. It checks the saved step and reproduces live logits and document losses before applying the alternate merge. The allocator budget for the N1X training trials is 84 GiB, set with `INKLING_CUDA_BUDGET_GIB=84`. This leaves space for the Windows display and driver allocations.
 
 The outputs distinguish reduced-width regression tests, release-layer microbenchmarks with seeded inputs, and end-to-end measurements. Inference uses greedy decoding with DSpark disabled. The timed prompts use the first one or two 512-token development inputs. The 2,048-token condition repeats each input four times. Inputs are already tokenized and on the device when the timer starts. Prefill throughput divides the number of input tokens by time to the first selected token. Decode throughput covers the remaining 127 tokens of a fixed 128-token request. The infrastructure probe measures two fresh processes and requests eviction of the checkpoint's file pages before the first load.
 
 The default control and embedding decoder expands the E2M1 payload, E4M3 block scale and FP32 outer scale in one CUDA kernel. It writes the original computation dtype. Set `INKLING_FUSED_UNPACK=0` for the PyTorch implementation used in the initial staged evaluations. The full-model unpack comparison times both implementations on one checkpoint with alternating trial order.
+
+The optional `INKLING_COMPACT_EXPERT_ACTIVATION=1` computes SwiGLU only for routed assignments when padding more than doubles the row count. The primary training rounds retain the original activation path. The route benchmark compares outputs, input gradients, routing-weight gradients and adapter gradients at three observed padding ratios.
