@@ -12,6 +12,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from torch.nn import functional as F
+from torch.utils.checkpoint import checkpoint
 from transformers import AutoTokenizer
 
 from inkling_eval import (
@@ -138,7 +139,23 @@ def prepare(args, tokenizer):
     )
 
 
-def one_update(model, optimizer, rows, first, microbatch):
+def chunked_training_loss(model, ids, targets, chunk_rows):
+    hidden = model.model(input_ids=ids, use_cache=False).last_hidden_state.flatten(0, 1)
+
+    def block_loss(block, labels):
+        logits = model.logit_softcap(model.lm_head(block).float())
+        return F.cross_entropy(logits, labels, reduction="sum")
+
+    losses = [
+        checkpoint(block_loss, block, labels, use_reentrant=False)
+        for block, labels in zip(
+            hidden.split(chunk_rows), targets.split(chunk_rows), strict=True
+        )
+    ]
+    return torch.stack(losses).sum() / targets.numel()
+
+
+def one_update(model, optimizer, rows, first, microbatch, loss_chunk_rows=0):
     total = 2048 // (rows.shape[1] - 1)
     if total % microbatch or first + total > len(rows):
         raise ValueError("microbatch/data do not cover the requested update")
@@ -148,8 +165,12 @@ def one_update(model, optimizer, rows, first, microbatch):
         values = torch.tensor(
             rows[offset : offset + microbatch], dtype=torch.long, device="cuda"
         )
-        logits = model(values[:, :-1].contiguous(), use_cache=False).logits
-        loss = F.cross_entropy(logits.flatten(0, 1).float(), values[:, 1:].reshape(-1))
+        ids, targets = values[:, :-1].contiguous(), values[:, 1:].reshape(-1)
+        if loss_chunk_rows:
+            loss = chunked_training_loss(model, ids, targets, loss_chunk_rows)
+        else:
+            logits = model(ids, use_cache=False).logits
+            loss = F.cross_entropy(logits.flatten(0, 1).float(), targets)
         (loss * (microbatch / total)).backward()
         losses.append(loss.detach())
     optimizer.step()
@@ -251,6 +272,9 @@ def train(args, tokenizer):
         model.gradient_checkpointing_enable(
             gradient_checkpointing_kwargs={"use_reentrant": False}
         )
+        if args.checkpoint_every > 1:
+            for index, layer in enumerate(model.model.layers):
+                layer.gradient_checkpointing = index % args.checkpoint_every == 0
     model.train()
     trainable = [p for p in model.parameters() if p.requires_grad]
     adapters = [
@@ -289,11 +313,31 @@ def train(args, tokenizer):
     }
     if model.model.layers[0].mlp.experts.compact_activation:
         identity["compact_expert_activation"] = True
+    if args.checkpointing and args.checkpoint_every > 1:
+        identity["checkpoint_every"] = args.checkpoint_every
+    if args.loss_chunk_rows:
+        identity["loss_chunk_rows"] = args.loss_chunk_rows
+    experts = model.model.layers[0].mlp.experts
+    if experts.grouped_products and args.compute == "native":
+        if experts.fused_combine:
+            identity["fused_combine"] = True
+        identity.update(
+            grouped_products=True,
+            fused_swiglu=experts.fused_swiglu,
+            segmented_adapter=experts.segmented_adapter,
+        )
     snapshot_path = args.out / "resume.pt"
     first = (args.round - 1) * args.steps * per_update
     if args.action == "verify":
         step = restore(args.out / "parity-step1.pt", model, opt, identity)
-        loss = one_update(model, opt, rows, first + step * per_update, args.microbatch)
+        loss = one_update(
+            model,
+            opt,
+            rows,
+            first + step * per_update,
+            args.microbatch,
+            args.loss_chunk_rows,
+        )
         measured = update_signature(model, opt, loss)
         expected = json.loads((args.out / "parity-step2.json").read_text())
         save_json(
@@ -343,12 +387,22 @@ def train(args, tokenizer):
         if step == 1:
             with trace_launches() as events:
                 loss = one_update(
-                    model, opt, rows, first + step * per_update, args.microbatch
+                    model,
+                    opt,
+                    rows,
+                    first + step * per_update,
+                    args.microbatch,
+                    args.loss_chunk_rows,
                 )
         else:
             events = []
             loss = one_update(
-                model, opt, rows, first + step * per_update, args.microbatch
+                model,
+                opt,
+                rows,
+                first + step * per_update,
+                args.microbatch,
+                args.loss_chunk_rows,
             )
         elapsed = clock() - t
         if not torch.isfinite(loss):
@@ -397,6 +451,10 @@ def train(args, tokenizer):
             log(timing, stage="resume_save", step=step + 1, seconds=clock() - t)
     if args.action == "bench" and args.verify_bench_state:
         save_json(args.out / "bench-state.json", update_signature(model, opt, loss))
+    if args.action == "bench" and args.bench_dev:
+        opt.zero_grad(set_to_none=True)
+        model.eval()
+        write_quality(model, tokenizer, args.data, "dev", args.out / "live")
     if args.action == "bench" or (args.stop_after and args.stop_after < args.steps):
         return
     opt.zero_grad(set_to_none=True)
@@ -477,11 +535,38 @@ if __name__ == "__main__":
     )
     parser.add_argument("--checkpointing", action="store_true")
     parser.add_argument(
+        "--loss-chunk-rows",
+        type=int,
+        default=0,
+        help="checkpoint the vocabulary head and loss in chunks of this many token rows",
+    )
+    parser.add_argument(
+        "--checkpoint-every",
+        type=int,
+        default=1,
+        help="checkpoint every Nth physical layer, starting at layer zero",
+    )
+    parser.add_argument(
+        "--bench-dev",
+        action="store_true",
+        help="score live adapters on development data after the timed updates",
+    )
+    parser.add_argument(
         "--verify-bench-state",
         action="store_true",
         help="hash final adapters, optimizer and RNG after timed benchmark updates",
     )
     args = parser.parse_args()
+    if args.loss_chunk_rows < 0:
+        parser.error("--loss-chunk-rows must be nonnegative")
+    if args.checkpoint_every < 1 or (
+        args.checkpoint_every != 1 and not args.checkpointing
+    ):
+        parser.error(
+            "--checkpoint-every requires a positive stride and --checkpointing"
+        )
+    if args.bench_dev and args.action != "bench":
+        parser.error("--bench-dev requires a bench run")
     if args.verify_bench_state and (args.action != "bench" or args.resume):
         parser.error("--verify-bench-state requires a fresh bench run")
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")

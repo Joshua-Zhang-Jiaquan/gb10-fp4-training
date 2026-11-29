@@ -70,6 +70,10 @@ class InklingExperts(nn.Module):
         self.act_fn = old.act_fn
         self.count = old.num_experts
         self.indexed_decode = True
+        self.fused_combine = os.environ.get("INKLING_FUSED_COMBINE", "0") == "1"
+        self.grouped_products = os.environ.get("INKLING_GROUPED_EXPERTS", "0") == "1"
+        self.fused_swiglu = os.environ.get("INKLING_FUSED_SWIGLU", "0") == "1"
+        self.segmented_adapter = os.environ.get("INKLING_SEGMENTED_ADAPTER", "0") == "1"
         self.compact_activation = (
             os.environ.get("INKLING_COMPACT_EXPERT_ACTIVATION", "0") == "1"
         )
@@ -89,6 +93,14 @@ class InklingExperts(nn.Module):
                 *indices.shape, -1
             )
             return (result.float() * weights.float().unsqueeze(-1)).sum(1).to(x.dtype)
+        if (
+            self.grouped_products
+            and not self.up.reference
+            and self.up.bf16_control is None
+        ):
+            from inkling_grouped import routed
+
+            return routed(self, x, indices, weights)
         groups, order = indices.flatten().sort(stable=True)
         counts = torch.bincount(groups, minlength=self.count)
         capacity = int(counts.max())

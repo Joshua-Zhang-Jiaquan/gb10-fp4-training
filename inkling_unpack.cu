@@ -57,3 +57,35 @@ extern "C" int inkling_row_scale(__nv_bfloat16* product, const float* gains,
         product, gains, cols);
     return cudaGetLastError();
 }
+
+template<bool Backward>
+__global__ void capped_swiglu(const __nv_bfloat16* x, const __nv_bfloat16* dy,
+                              __nv_bfloat16* out, size_t size, int width,
+                              float gate_cap, float up_cap) {
+    size_t i = size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= size) return;
+    size_t first = i + (i / width) * width;
+    float gate = float(x[first]), up = float(x[first + width]);
+    float tg = tanhf(gate / gate_cap), tu = tanhf(up / up_cap);
+    float g = tg * gate_cap, u = tu * up_cap;
+    float s = 1.0f / (1.0f + expf(-gate));
+    if constexpr (Backward) {
+        float d = float(dy[i]), du = (g * s) * d, dz = d * u;
+        float dg = (dz * s * gate_cap) * (1.0f - tg * tg) / gate_cap;
+        float ds = (dz * g) * (1.0f - s) * s;
+        out[first] = __float2bfloat16_rn(dg + ds);
+        out[first + width] = __float2bfloat16_rn((du * up_cap) * (1.0f - tu * tu) / up_cap);
+    } else {
+        out[i] = __float2bfloat16_rn((g * s) * u);
+    }
+}
+
+extern "C" int inkling_capped_swiglu(const __nv_bfloat16* x, const __nv_bfloat16* dy,
+                                     __nv_bfloat16* out, size_t size, int width,
+                                     float gate_cap, float up_cap, cudaStream_t stream) {
+    if (width <= 0 || size % width || gate_cap <= 0 || up_cap <= 0) return cudaErrorInvalidValue;
+    if (!size) return cudaSuccess;
+    if (dy) capped_swiglu<true><<<(size+255)/256,256,0,stream>>>(x,dy,out,size,width,gate_cap,up_cap);
+    else capped_swiglu<false><<<(size+255)/256,256,0,stream>>>(x,dy,out,size,width,gate_cap,up_cap);
+    return cudaGetLastError();
+}

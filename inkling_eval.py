@@ -240,6 +240,10 @@ def inference_implementation(model, backend):
             fused_row_scale=inkling_weights.USE_FUSED_ROW_SCALE,
             compact_activation=[m.compact_activation for m in experts],
             indexed_decode=[m.indexed_decode for m in experts],
+            grouped_products=[m.grouped_products for m in experts],
+            fused_combine=[m.fused_combine for m in experts],
+            fused_swiglu=[m.fused_swiglu for m in experts],
+            segmented_adapter=[m.segmented_adapter for m in experts],
         )
         files = [
             "native.py",
@@ -250,7 +254,17 @@ def inference_implementation(model, backend):
         ]
         if native._backend in ("hybrid", "cutlass"):
             files += ["cutlass_backend.py", "build/libcutlass_fp4.so"]
-        if inkling_weights.USE_FUSED_UNPACK or inkling_weights.USE_FUSED_ROW_SCALE:
+        if any(m.grouped_products for m in experts):
+            files += ["inkling_grouped.py", "build/libinkling_grouped.so"]
+        if any(m.grouped_products and m.segmented_adapter for m in experts):
+            files.append("inkling_adapter.py")
+        if any(m.grouped_products and m.fused_combine for m in experts):
+            files.append("inkling_combine.py")
+        if (
+            inkling_weights.USE_FUSED_UNPACK
+            or inkling_weights.USE_FUSED_ROW_SCALE
+            or any(m.grouped_products and m.fused_swiglu for m in experts)
+        ):
             files.append("build/libinkling_unpack.so")
         settings["sha256"] = {
             f: hashlib.sha256((root / f).read_bytes()).hexdigest() for f in files

@@ -1,0 +1,242 @@
+"""Packed variable-length expert projections, with one shared master per expert."""
+
+import ctypes
+from contextlib import nullcontext
+from functools import cache
+from pathlib import Path
+from weakref import ref
+
+import torch
+
+from inkling_weights import scale_product, token_operands
+from native import current_trace, trace_launches
+
+
+@cache
+def library():
+    lib = ctypes.CDLL(str(Path(__file__).parent / "build/libinkling_grouped.so"))
+    ptr = ctypes.c_void_p
+    lib.grouped_metadata_bytes.argtypes = []
+    lib.grouped_metadata_bytes.restype = ctypes.c_size_t
+    lib.grouped_weight_scales.argtypes = [ptr, ptr] + [ctypes.c_int] * 3 + [ptr]
+    lib.grouped_product.argtypes = (
+        [ptr] * 10 + [ctypes.c_size_t] + [ctypes.c_int] * 6 + [ptr]
+    )
+    return lib
+
+
+def weight_scales(master, scales, transpose, stream):
+    entries = master.__dict__.setdefault("_grouped_layouts", {})
+    previous = entries.get(transpose)
+    version = None if torch.is_inference(scales) else scales._version
+    if (
+        previous
+        and previous[0]() is scales
+        and version is not None
+        and previous[1] == version
+    ):
+        stream.wait_event(previous[3])
+        return previous[2]
+    experts, n, blocks = scales.shape
+    arranged = scales.new_empty(experts * ((n + 127) // 128) * 128 * blocks)
+    rc = library().grouped_weight_scales(
+        scales.data_ptr(),
+        arranged.data_ptr(),
+        experts,
+        n,
+        blocks * 16,
+        stream.cuda_stream,
+    )
+    if rc:
+        raise RuntimeError(f"grouped weight scale layout returned {rc}")
+    if version is not None:
+        ready = stream.record_event()
+        entries[transpose] = (ref(scales), version, arranged, ready)
+    return arranged
+
+
+def product(x, ends, master, transpose):
+    bq, sb, bg = master.operands(transpose)
+    e, n, half_k = bq.shape
+    rows, k = x.shape
+    if (
+        e > 128
+        or k != half_k * 2
+        or k % 64
+        or n % 8
+        or rows < 1
+        or x.device != ends.device
+        or x.device != bq.device
+        or ends.shape != (e,)
+        or ends.dtype != torch.int32
+        or not ends.is_contiguous()
+    ):
+        raise ValueError("unsupported grouped expert operands")
+    (aq, sa, _), gains = token_operands(x.unsqueeze(0))
+    with torch.cuda.device(x.device):
+        stream = torch.cuda.current_stream()
+        records = current_trace()
+        if records is not None:
+            begin = torch.cuda.Event(enable_timing=True)
+            end = torch.cuda.Event(enable_timing=True)
+            begin.record(stream)
+        swb = weight_scales(master, sb, transpose, stream)
+        swa = sa.new_empty(((rows + 127) // 128 + e) * 128 * (k // 16))
+        y = x.new_empty((rows, n), dtype=torch.bfloat16)
+        meta = sa.new_empty(library().grouped_metadata_bytes())
+        workspace = sa.new_empty(1 << 20)
+        tensors = (aq, bq, sa, swb, bg, ends, swa, y, meta, workspace)
+        rc = library().grouped_product(
+            *(t.data_ptr() for t in tensors),
+            workspace.numel(),
+            e,
+            rows,
+            n,
+            k,
+            x.device.index,
+            torch.cuda.get_device_properties(x.device).multi_processor_count,
+            stream.cuda_stream,
+        )
+        if rc:
+            raise RuntimeError(f"variable-length CUTLASS GEMM returned {rc}")
+        for t in (*tensors, sb):
+            t.record_stream(stream)
+        if records is not None:
+            end.record(stream)
+            records.append(
+                (
+                    begin,
+                    end,
+                    {
+                        "kernel": "grouped_cutlass_sm121a",
+                        "experts": e,
+                        "assignments": rows,
+                        "n": n,
+                        "k": k,
+                        "transpose": transpose,
+                    },
+                )
+            )
+        return scale_product(y.unsqueeze(0), gains)[0]
+
+
+class GroupedBase(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x, ends, master):
+        ctx.master = master
+        ctx.trace = current_trace()
+        ctx.save_for_backward(ends)
+        return product(x, ends, master, False)
+
+    @staticmethod
+    def backward(ctx, dy):
+        (ends,) = ctx.saved_tensors
+        with trace_launches(ctx.trace) if ctx.trace is not None else nullcontext():
+            return product(dy.contiguous(), ends, ctx.master, True), None, None
+
+
+def projection(layer, x, ends, segmented=False):
+    x = x.bfloat16().contiguous()
+    y = GroupedBase.apply(x, ends, layer.master)
+    if layer.rows != y.shape[1]:
+        y = y[:, : layer.rows]
+    if layer.rank:
+        if segmented and layer.rank == 16 and layer.rows % 16 == 0:
+            from inkling_adapter import SegmentedLinear
+
+            middle = SegmentedLinear.apply(x, layer.a, ends)
+            delta = SegmentedLinear.apply(middle, layer.b, ends)
+        else:
+            middle = torch._grouped_mm(x, layer.a.transpose(1, 2), offs=ends)
+            delta = torch._grouped_mm(middle, layer.b.transpose(1, 2), offs=ends)
+        y = y + layer.factor * delta
+    return y
+
+
+@cache
+def activation_kernel():
+    fn = ctypes.CDLL(
+        str(Path(__file__).parent / "build/libinkling_unpack.so")
+    ).inkling_capped_swiglu
+    fn.argtypes = [ctypes.c_void_p] * 3 + [
+        ctypes.c_size_t,
+        ctypes.c_int,
+        ctypes.c_float,
+        ctypes.c_float,
+        ctypes.c_void_p,
+    ]
+    return fn
+
+
+def activation_op(x, dy, gate_cap, up_cap):
+    width = x.shape[-1] // 2
+    if (
+        x.dtype != torch.bfloat16
+        or not x.is_cuda
+        or not x.is_contiguous()
+        or x.shape[-1] != 2 * width
+    ):
+        raise ValueError("expected a contiguous BF16 gate/up tensor")
+    out = torch.empty_like(x) if dy is not None else x.new_empty((*x.shape[:-1], width))
+    with torch.cuda.device(x.device):
+        stream = torch.cuda.current_stream()
+        if dy is not None:
+            if (
+                dy.shape != (*x.shape[:-1], width)
+                or dy.device != x.device
+                or dy.dtype != x.dtype
+            ):
+                raise ValueError("invalid SwiGLU upstream gradient")
+            dy = dy.contiguous()
+            dy.record_stream(stream)
+        rc = activation_kernel()(
+            x.data_ptr(),
+            dy.data_ptr() if dy is not None else None,
+            out.data_ptr(),
+            x.numel() // 2,
+            width,
+            gate_cap,
+            up_cap,
+            stream.cuda_stream,
+        )
+        if rc:
+            raise RuntimeError(f"capped SwiGLU returned {rc}")
+        x.record_stream(stream)
+    return out
+
+
+class CappedSwiGLU(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x, gate_cap, up_cap):
+        ctx.save_for_backward(x)
+        ctx.caps = (gate_cap, up_cap)
+        return activation_op(x, None, gate_cap, up_cap)
+
+    @staticmethod
+    def backward(ctx, dy):
+        (x,) = ctx.saved_tensors
+        return activation_op(x, dy, *ctx.caps), None, None
+
+
+def routed(experts, x, indices, weights):
+    groups, order = indices.flatten().sort(stable=True)
+    # searchsorted has fixed output size, so the host never reads an expert count.
+    ids = torch.arange(experts.count, device=x.device, dtype=groups.dtype)
+    ends = torch.searchsorted(groups, ids, right=True, out_int32=True)
+    routed_x = x.index_select(0, order // indices.size(1))
+    pair = projection(experts.up, routed_x, ends, experts.segmented_adapter)
+    if experts.fused_swiglu:
+        active = CappedSwiGLU.apply(
+            pair, experts.act_fn.gate_softcap.softcap, experts.act_fn.up_softcap.softcap
+        )
+    else:
+        active = experts.act_fn(*pair.chunk(2, -1))
+    values = projection(experts.down, active, ends, experts.segmented_adapter)
+    restore = torch.empty_like(order)
+    restore.scatter_(0, order, torch.arange(order.numel(), device=x.device))
+    if experts.fused_combine:
+        from inkling_combine import Combine
+
+        return Combine.apply(values, restore, weights, x.dtype)
+    values = values.index_select(0, restore).reshape(*indices.shape, -1)
+    return (values.float() * weights.float().unsqueeze(-1)).sum(1).to(x.dtype)

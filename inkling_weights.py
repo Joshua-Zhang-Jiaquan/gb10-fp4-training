@@ -186,6 +186,18 @@ class RowMaster(nn.Module):
         self.register_buffer("transpose_codes", None, persistent=False)
         self.register_buffer("transpose_scales", None, persistent=False)
 
+    def _clear_derived(self):
+        self.transpose_codes = self.transpose_scales = None
+        self.__dict__.pop("_grouped_layouts", None)
+
+    def _apply(self, fn, recurse=True):
+        self._clear_derived()
+        return super()._apply(fn, recurse=recurse)
+
+    def _load_from_state_dict(self, *args, **kwargs):
+        self._clear_derived()
+        return super()._load_from_state_dict(*args, **kwargs)
+
     @classmethod
     @torch.no_grad()
     def from_float(cls, weight, pad_rows=False):
@@ -258,7 +270,7 @@ class RowMaster(nn.Module):
     def merge(self, a, b, factor, generator, scale_policy="refit"):
         if scale_policy not in ("preserve", "refit"):
             raise ValueError("unknown FP4 merge scale policy")
-        self.transpose_codes = self.transpose_scales = None
+        self._clear_derived()
         changed = self.codes.new_zeros((), dtype=torch.int64)
         active = b.detach().abs().amax(dim=(1, 2)).nonzero().flatten().tolist()
         levels = torch.tensor([0, 0.5, 1, 1.5, 2, 3, 4, 6], device=a.device)

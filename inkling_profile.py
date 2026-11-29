@@ -29,6 +29,8 @@ def category(name):
             "reorder",
             "inkling_unpack_pairs",
             "inkling_scale_rows",
+            "arrange_inputs",
+            "arrange_weights",
         )
     ):
         return "quantization_or_scale_layout"
@@ -119,6 +121,10 @@ def capture(action, model_dir, data, out, cuda_events=False):
         "fused_value_unpack": USE_FUSED_UNPACK,
         "fused_row_scale": USE_FUSED_ROW_SCALE,
         "compact_expert_activation": net.model.layers[0].mlp.experts.compact_activation,
+        "grouped_products": net.model.layers[0].mlp.experts.grouped_products,
+        "fused_combine": net.model.layers[0].mlp.experts.fused_combine,
+        "segmented_adapter": net.model.layers[0].mlp.experts.segmented_adapter,
+        "fused_swiglu": net.model.layers[0].mlp.experts.fused_swiglu,
         "input_positions": 64,
         "wall_seconds_with_profiler": seconds,
         "cuda_stream_span_ms": stream_begin.elapsed_time(stream_end),

@@ -13,10 +13,13 @@ from inkling_eval import generation_trial
 from inkling_model import InklingExperts, load_packed
 
 
-def select(model, enabled):
+def select(model, enabled, feature="indexed"):
     for layer in model.modules():
         if isinstance(layer, InklingExperts):
-            layer.indexed_decode = enabled
+            if feature == "indexed":
+                layer.indexed_decode = enabled
+            else:
+                layer.grouped_products = enabled
 
 
 @torch.inference_mode()
@@ -43,7 +46,7 @@ def compare(args):
     )
     outputs, trials = {}, []
     for enabled in (False, True):
-        select(model, enabled)
+        select(model, enabled, args.feature)
         outputs[enabled] = cached_logits(model, prompt, continuation)
         generation_trial(model, prompt, 2)
     a, b = outputs[False], outputs[True]
@@ -57,32 +60,34 @@ def compare(args):
     }
     for repeat in range(args.repeats):
         for enabled in (False, True) if repeat % 2 == 0 else (True, False):
-            select(model, enabled)
-            row = generation_trial(model, prompt, 128)
-            trials.append(dict(row, indexed=enabled, repeat=repeat + 1))
+            select(model, enabled, args.feature)
+            row = generation_trial(model, prompt, args.new_tokens)
+            trials.append({**row, args.feature: enabled, "repeat": repeat + 1})
             print(json.dumps(trials[-1]), flush=True)
     speed = {
         enabled: median(
-            row["decode_tokens_s"] for row in trials if row["indexed"] == enabled
+            row["decode_tokens_s"] for row in trials if row[args.feature] == enabled
         )
         for enabled in (False, True)
     }
     report = {
         "batch": args.batch,
+        "feature": args.feature,
+        "new_tokens": args.new_tokens,
         "checkpoint_manifest_sha256": hashlib.sha256(
             (args.model / "packed.json").read_bytes()
         ).hexdigest(),
         "prompt_ids_sha256": hashlib.sha256(prompt.cpu().numpy().tobytes()).hexdigest(),
         "correctness": checks,
         "trials": trials,
-        "median_decode_tokens_s": {"padded": speed[False], "indexed": speed[True]},
+        "median_decode_tokens_s": {"padded": speed[False], args.feature: speed[True]},
         "median_decode_speedup": speed[True] / speed[False],
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n")
     if not checks["all_top1_equal"] or checks["relative_l2"] > 0.01:
         raise RuntimeError(
-            "indexed decode changed the cached output beyond the comparison tolerance"
+            f"{args.feature} changed the cached output beyond the comparison tolerance"
         )
 
 
@@ -92,7 +97,9 @@ if __name__ == "__main__":
         p.add_argument("--" + key, type=Path, required=True)
     p.add_argument("--batch", type=int, choices=(1, 2), default=1)
     p.add_argument("--repeats", type=int, default=3)
+    p.add_argument("--feature", choices=("indexed", "grouped"), default="indexed")
+    p.add_argument("--new-tokens", type=int, default=128)
     args = p.parse_args()
-    if args.repeats < 2:
-        p.error("at least two timed trials per implementation are required")
+    if args.repeats < 2 or args.new_tokens < 2:
+        p.error("at least two timed trials and two output tokens are required")
     compare(args)

@@ -1,5 +1,7 @@
 # Kernel and infrastructure audit on RTX Spark N1X
 
+The [follow-up experiments on active expert rows](ACTIVE-ROWS.md) include an integrated SM121a grouped training kernel, BF16 adapter forward and backward, matched development results and a full-update profile.
+
 The production baseline is commit `187768e` on SM121. Native E2M1 instructions are present in both projection directions. The biggest opportunity in the Inkling path is the number of expert rows submitted to those instructions. In the original 512-position route capture, the padded-to-active ratio ranged from 3.16 to 16.00 over 48 logical layer calls. Even a fast GEMM spends time on the padding. [Real route distributions](full/expert-activation.json) · [Disassembly](native-instructions.txt)
 
 ## Where the work goes

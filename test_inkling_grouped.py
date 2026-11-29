@@ -1,0 +1,131 @@
+"""SM121 CUDA regression for active expert rows, including empty and hot experts."""
+
+import unittest
+from types import SimpleNamespace
+
+import torch
+
+from inkling_combine import Combine
+from inkling_grouped import CappedSwiGLU, projection, weight_scales
+from inkling_train import chunked_training_loss
+from inkling_weights import InklingProjection, RowMaster
+from native import trace_launches
+
+
+class GroupedTest(unittest.TestCase):
+    def test_weighted_route(self):
+        torch.manual_seed(623)
+        v = torch.randn(
+            113 * 8, 2304, device="cuda", dtype=torch.bfloat16, requires_grad=True
+        )
+        w = torch.randn(113, 8, device="cuda", requires_grad=True)
+        order = torch.randperm(len(v), device=v.device)
+        ref = (v[order].reshape(113, 8, -1).float() * w.unsqueeze(-1)).sum(1).bfloat16()
+        val = Combine.apply(v, order, w, ref.dtype)
+        dy = torch.randn_like(ref)
+        for a, b in zip(
+            (val, *torch.autograd.grad(val, (v, w), dy)),
+            (ref, *torch.autograd.grad(ref, (v, w), dy)),
+            strict=True,
+        ):
+            self.assertLess(
+                ((a.float() - b.float()).norm() / b.float().norm()).item(), 0.0005
+            )
+
+    def test_chunked_loss(self):
+        torch.manual_seed(182)
+        emb = torch.nn.Embedding(31, 16, device="cuda")
+        head = torch.nn.Linear(16, 31, device="cuda")
+
+        def backbone(input_ids, use_cache):
+            return SimpleNamespace(last_hidden_state=emb(input_ids))
+
+        model = SimpleNamespace(model=backbone, lm_head=head, logit_softcap=torch.tanh)
+        tokens = torch.randint(31, (2, 7), device="cuda")
+        labels = torch.randint(31, (14,), device="cuda")
+        ref = torch.nn.functional.cross_entropy(
+            torch.tanh(head(emb(tokens))).reshape(14, 31), labels
+        )
+        val = chunked_training_loss(model, tokens, labels, 3)
+        params = (emb.weight, head.weight, head.bias)
+        torch.testing.assert_close(val, ref)
+        for a, b in zip(
+            torch.autograd.grad(val, params),
+            torch.autograd.grad(ref, params),
+            strict=True,
+        ):
+            torch.testing.assert_close(a, b)
+
+    def test_projections(self):
+        torch.manual_seed(182)
+        for counts, n, k in (([0, 7, 0, 19], 128, 128), ([9, 0, 19, 130], 384, 256)):
+            master = RowMaster.from_float(
+                torch.randn(len(counts), n, k, device="cuda", dtype=torch.bfloat16)
+                * 0.02
+            )
+            layer = InklingProjection(master, n, 16, 32)
+            with torch.no_grad():
+                layer.b.normal_(0, 0.003)
+            x = torch.randn(
+                sum(counts), k, device="cuda", dtype=torch.bfloat16, requires_grad=True
+            )
+            ends = torch.tensor(counts, device="cuda").cumsum(0, dtype=torch.int32)
+            capacity = max(counts)
+            slots = torch.cat(
+                [
+                    i * capacity + torch.arange(c, device=x.device)
+                    for i, c in enumerate(counts)
+                ]
+            )
+            padded = x.new_zeros(len(counts) * capacity, k).index_copy(0, slots, x)
+            ref = layer(padded.reshape(len(counts), capacity, k)).flatten(0, 1)[slots]
+            dy = torch.randn_like(ref)
+            params = (x, layer.a, layer.b)
+            grads = torch.autograd.grad(ref, params, dy)
+            for segmented in (False, True):
+                with trace_launches() as trace:
+                    val = projection(layer, x, ends, segmented)
+                actual = torch.autograd.grad(val, params, dy)
+                self.assertEqual([v["transpose"] for _, _, v in trace], [False, True])
+                for a, b in zip((val, *actual), (ref, *grads), strict=True):
+                    error = (a.float() - b.float()).norm() / b.float().norm().clamp_min(
+                        1e-20
+                    )
+                    self.assertLess(error.item(), 0.003)
+                self.assertTrue(
+                    torch.equal(
+                        actual[-1][counts.index(0)], torch.zeros_like(actual[-1][0])
+                    )
+                )
+
+    def test_layout_invalidation(self):
+        master = SimpleNamespace()
+        stream = torch.cuda.current_stream()
+        scales = torch.zeros(2, 64, 8, device="cuda", dtype=torch.uint8)
+        first = weight_scales(master, scales, False, stream)
+        self.assertIs(first, weight_scales(master, scales, False, stream))
+        scales.fill_(2)
+        self.assertIsNot(first, weight_scales(master, scales, False, stream))
+
+    def test_activation(self):
+        torch.manual_seed(27)
+        x = (
+            torch.randn(31, 256, device="cuda", dtype=torch.bfloat16) * 8
+        ).requires_grad_()
+        g, u = x.float().chunk(2, -1)
+        ref = (
+            (torch.tanh(g / 10) * 10) * torch.sigmoid(g) * (torch.tanh(u / 8) * 8)
+        ).bfloat16()
+        val = CappedSwiGLU.apply(x, 10.0, 8.0)
+        dy = torch.randn_like(ref)
+        for a, b in (
+            (val, ref),
+            (torch.autograd.grad(val, x, dy)[0], torch.autograd.grad(ref, x, dy)[0]),
+        ):
+            self.assertLess(
+                ((a.float() - b.float()).norm() / b.float().norm()).item(), 0.0002
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
