@@ -25,6 +25,18 @@ Each row used the same 2,048 targets per update, rank-16 adapters, seed and pack
 
 **NVFP4 expert packing.** Each token's 16-value blocks use the same E2M1 and UE4M3 scale-selection code in both packers. The direct variant finds the token's expert and writes scales in the CUTLASS SFA layout during quantization. All three real routing shapes matched payload bytes, gains and every active scale byte. Explicit rearrangement alone took 0.029–0.050 ms per grouped projection in the isolated probe. The full-step gain measured only 0.19%. The selected recipe keeps the existing packer. [Measured histogram and timing samples](kernel-audit/grouped-scale/packing.json) · [Shared FP4 quantizer](../../inkling_pack.cuh) · [Grouped projection](../../inkling_grouped.cu) · [NVIDIA SM120 grouped NVFP4 example](https://github.com/NVIDIA/cutlass/blob/v4.3.5/examples/79_blackwell_geforce_gemm/79d_blackwell_geforce_nvfp4_grouped_gemm.cu)
 
+## Unweighted key clipping follow-up
+
+The selected configuration uses the released unweighted key clip. A follow-up ran the existing native head kernel with a cached all-ones FP32 scale across five fixed-workload updates. The shape was always [4, 512, 8, 128]. In 200 of 240 calls the sequence dimension had unit stride. Only 40 calls had contiguous head channels. For the first example of each layout, the contiguous candidate reproduced the forward values and the input gradient for an all-ones upstream gradient. Five-update training tested the whole path, including the layout seen by the consumer.
+
+| Key clip | Warm predicted tokens/s | Five-update comparison |
+|---|---:|---|
+| Selected eager control | 215.96 | Reference |
+| Contiguous result | 217.50 | First different loss at update 1, state matched: False |
+| Restore the input strides | 218.01 | First different loss at update 1, state matched: False |
+
+The test created contiguous input with `x.contiguous()`, invoked `NativeHeadClip.apply(input, ones, threshold)` and, for the second candidate, restored strided output with `torch.empty_like(x).copy_(output)`. Both candidates fell back to the released clip in evaluation. A further diagnostic replayed the original forward and measured the candidate on each of its 48 real inputs. 33 calls produced different BF16 values, with 139 differing entries in total. The first-example input-gradient checks used an all-ones upstream gradient. Both candidates changed the training trajectory and were excluded from the selected configuration. [Layouts, gradient comparisons, throughput and development replay](kernel-audit/grouped-scale/plain-key.json)
+
 ## Training infrastructure
 
 The trimmed expert layout reads one GPU scalar per routed layer to allocate its tile map. For graph capture the ordered adapter now allocates up to `ceil(rows/128) + experts - 1` tiles. GPU-generated bounds identify the active tiles. Trailing entries are padding, so the captured graph can reuse the same buffers as routing counts change. The scalar read and its host synchronization disappear. A five-update graph replay matched every loss and the final training state. The 16-update graph harness repeated this check on the selected gate and clipping kernels. [Five-update graph](kernel-audit/grouped-scale/graph.json) · [16-update graph](kernel-audit/grouped-scale/graph-long.json) · [PyTorch CUDA Graphs](https://docs.pytorch.org/docs/stable/notes/cuda.html#cuda-graphs)
