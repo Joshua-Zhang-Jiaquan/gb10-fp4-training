@@ -9,12 +9,12 @@ from unittest.mock import patch
 
 import numpy as np
 import torch
-from torch.nn import functional as F
-from torch.nn.attention import SDPBackend, sdpa_kernel
+from torch.nn.attention import SDPBackend
 from transformers.models.inkling2_loop import modeling_inkling2_loop as inkling
 
 from inkling_eval import load_live_adapters
 from inkling_model import load_packed
+from inkling_sink import sdpa_with_sink
 
 
 def capture(args):
@@ -77,25 +77,17 @@ def run(args):
                 sinks=sink,
             )
         else:
-            # One zero key/value models the learned sink. Align the last mask
-            # dimension for the memory-efficient backend and mask the extra keys.
-            pad = 8 - k.size(-2) % 8
-            keys, values = (
-                F.pad(inkling.repeat_kv(z, module.num_key_value_groups), (0, 0, 0, pad))
-                for z in (k, v)
+            y = sdpa_with_sink(
+                module,
+                q,
+                k,
+                v,
+                mask,
+                bias,
+                sink,
+                module.scaling,
+                getattr(SDPBackend, backend),
             )
-            scores = bias if mask is None else bias + mask
-            scores = F.pad(
-                torch.cat((scores, sink), -1), (0, pad - 1), value=-float("inf")
-            )
-            with sdpa_kernel(getattr(SDPBackend, backend)):
-                y = (
-                    F.scaled_dot_product_attention(
-                        q, keys, values, scores, dropout_p=0.0, scale=module.scaling
-                    )
-                    .transpose(1, 2)
-                    .contiguous()
-                )
         return (y.detach(), *torch.autograd.grad(y, tuple(inputs.values()), dy))
 
     reference = compute("eager")

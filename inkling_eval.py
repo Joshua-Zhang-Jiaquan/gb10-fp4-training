@@ -251,6 +251,9 @@ def inference_implementation(model, backend):
         "cuda": torch.version.cuda,
         "model_class": type(model).__name__,
     }
+    precision = torch.get_float32_matmul_precision()
+    if precision != "highest":
+        settings["float32_matmul_precision"] = precision
     if backend and backend.startswith("native"):
         import inkling_weights
         import native
@@ -277,10 +280,16 @@ def inference_implementation(model, backend):
             "build/libnvfp4.so",
         ]
         if getattr(model, "fast_relative_bias", False):
-            settings["fast_relative_bias"] = True
+            settings["fast_relative_bias"] = model.fast_relative_bias
             files.append("inkling_relative.py")
+        if getattr(model, "message_mix", False):
+            settings["message_mix"] = True
+            files.append("inkling_message.py")
+        if getattr(model, "joined_residual", False):
+            settings["joined_residual"] = model.joined_residual
+            files.extend(("inkling_residual.py", "build/libinkling_residual.so"))
         if getattr(model, "fused_sink", False):
-            settings["fused_sink"] = True
+            settings["fused_sink"] = model.fused_sink
             files.append("inkling_sink.py")
         if getattr(model, "fused_rms", False):
             settings["fused_rms"] = model.fused_rms

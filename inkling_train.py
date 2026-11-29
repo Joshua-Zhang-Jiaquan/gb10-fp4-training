@@ -325,6 +325,8 @@ def compact_for_training(args):
 
 
 def train(args, tokenizer):
+    if args.tf32_matmul:
+        torch.set_float32_matmul_precision("high")
     if args.cuda_budget_gib is not None:
         total = torch.cuda.get_device_properties(0).total_memory
         fraction = args.cuda_budget_gib * 2**30 / total
@@ -409,11 +411,17 @@ def train(args, tokenizer):
     if args.cache_controls:
         identity["cache_controls"] = True
     if model.fast_relative_bias:
-        identity["fast_relative_bias"] = True
+        identity["fast_relative_bias"] = model.fast_relative_bias
     if model.fused_rms:
         identity["fused_rms"] = model.fused_rms
+    if model.message_mix:
+        identity["message_mix"] = True
+    if model.joined_residual:
+        identity["joined_residual"] = model.joined_residual
+    if torch.get_float32_matmul_precision() != "highest":
+        identity["float32_matmul_precision"] = torch.get_float32_matmul_precision()
     if model.fused_sink:
-        identity["fused_sink"] = True
+        identity["fused_sink"] = model.fused_sink
     if USE_NATIVE_TRANSPOSE and args.compute == "native":
         identity["native_transpose"] = True
     if short_conv_dx:
@@ -482,6 +490,7 @@ def train(args, tokenizer):
         stage="load",
         fused_row_scale=USE_FUSED_ROW_SCALE,
         load_s=load_s,
+        mmap_load=os.getenv("INKLING_MMAP_LOAD", "0") == "1",
         first_step=start,
         cuda_budget_gib=args.cuda_budget_gib,
         cuda_free_and_total_after_setup_bytes=torch.cuda.mem_get_info(),
@@ -643,6 +652,11 @@ if __name__ == "__main__":
             "residuals-5",
         ),
         help="residuals checkpoints residual mixing, a numeric suffix sets its minimum stack depth, mixers includes gates, and all includes the MoE",
+    )
+    parser.add_argument(
+        "--tf32-matmul",
+        action="store_true",
+        help="allow reduced internal precision for CUDA FP32 matrix products",
     )
     parser.add_argument(
         "--cache-controls",

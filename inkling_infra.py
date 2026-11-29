@@ -1,6 +1,7 @@
 """Measure process-cold and cache-warm checkpoint loading in isolated workers."""
 
 import argparse
+import hashlib
 import json
 import os
 import resource
@@ -49,6 +50,10 @@ def worker(args):
     row = {
         "load": args.worker,
         "elapsed_s": seconds,
+        "mmap_load": args.packed and os.getenv("INKLING_MMAP_LOAD", "0") == "1",
+        "sentinel_logits_sha256": hashlib.sha256(
+            logits.float().cpu().numpy().tobytes()
+        ).hexdigest(),
         "weight_file_bytes": sum(p.stat().st_size for p in weights),
         "host_peak_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
         * 1024,
@@ -56,7 +61,9 @@ def worker(args):
         "proc_read_bytes": end_io["read_bytes"] - start_io["read_bytes"],
         "proc_read_chars": end_io["rchar"] - start_io["rchar"],
         "sentinel_top_token": logits.argmax(-1).item(),
-        "cold_policy": "per-weight POSIX_FADV_DONTNEED hint",
+        "cold_policy": "per-weight POSIX_FADV_DONTNEED hint"
+        if args.worker == "cold"
+        else "no eviction hint",
         "source_placement": str(args.model),
         "cpu_offload_modules": 0,
     }
@@ -81,6 +88,6 @@ if __name__ == "__main__":
         a, b = [
             json.loads((args.out / f"{n}.json").read_text()) for n in ("cold", "warm")
         ]
-        if a["sentinel_top_token"] != b["sentinel_top_token"]:
+        if a["sentinel_logits_sha256"] != b["sentinel_logits_sha256"]:
             raise RuntimeError("warm reload disagrees with first load")
         print(json.dumps({"cold_s": a["elapsed_s"], "warm_s": b["elapsed_s"]}))

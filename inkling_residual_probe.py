@@ -12,6 +12,7 @@ from torch.nn import functional as F
 
 from inkling_eval import load_live_adapters
 from inkling_model import load_packed
+from inkling_residual import JoinedNorm, ResidualAttention
 
 
 def capture(args):
@@ -79,6 +80,21 @@ def run(args):
 
     variants = {
         "reference": reference,
+        "direct": lambda: ResidualAttention.apply(
+            blocks, partial, query, module.norm.eps, "direct"
+        ),
+        "block": lambda: ResidualAttention.apply(
+            blocks, partial, query, module.norm.eps, "block"
+        ),
+        "mix": lambda: ResidualAttention.apply(
+            blocks, partial, query, module.norm.eps, "mix"
+        ),
+        "remat": lambda: ResidualAttention.apply(
+            blocks, partial, query, module.norm.eps
+        ),
+        "joined_norm": lambda: core(
+            JoinedNorm.apply(blocks, partial, module.norm.eps), query
+        ),
         "shared_query": lambda: core(normalized(), query, True),
     }
     if args.compile:

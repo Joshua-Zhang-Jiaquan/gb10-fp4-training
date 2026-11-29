@@ -389,8 +389,11 @@ def load_packed(path):
         convert_experts(model, 0, config.num_hidden_layers)
         convert_linears(model)
         convert_rest(model, manifest["dtypes"])
+    mmap_load = os.getenv("INKLING_MMAP_LOAD", "0") == "1"
     for name, mod in checkpoint_groups(model):
-        state = torch.load(path / f"{name}.pt", weights_only=True, map_location="cuda")
+        state = torch.load(
+            path / f"{name}.pt", weights_only=True, map_location="cuda", mmap=mmap_load
+        )
         mod.load_state_dict(state, strict=True, assign=True)
     missing = [
         n
@@ -399,11 +402,14 @@ def load_packed(path):
     ]
     if missing:
         raise RuntimeError(f"uninitialized runtime state: {missing}")
-    model.fast_relative_bias = os.environ.get("INKLING_RELATIVE_BIAS") == "1"
+    relative_mode = os.getenv("INKLING_RELATIVE_BIAS", "0")
+    if relative_mode not in ("0", "1", "layout", "trim"):
+        raise ValueError("INKLING_RELATIVE_BIAS must be 0, 1, layout or trim")
+    model.fast_relative_bias = {"0": False, "1": True}.get(relative_mode, relative_mode)
     if model.fast_relative_bias:
         from inkling_relative import set_relative_bias
 
-        set_relative_bias(model, True)
+        set_relative_bias(model, model.fast_relative_bias)
     rms_mode = os.getenv("INKLING_FUSED_RMS", "0")
     if rms_mode not in ("0", "1", "ordered", "ordered-edges", "ordered-apply"):
         raise ValueError(
@@ -414,11 +420,29 @@ def load_packed(path):
         from inkling_rms import set_fused_rms
 
         set_fused_rms(model, model.fused_rms)
-    model.fused_sink = os.getenv("INKLING_FUSED_SINK", "0") == "1"
+    sink_mode = os.getenv("INKLING_FUSED_SINK", "0")
+    if sink_mode not in ("0", "1", "ordered", "efficient"):
+        raise ValueError("INKLING_FUSED_SINK must be 0, 1, ordered or efficient")
+    model.fused_sink = {"0": False, "1": True}.get(sink_mode, sink_mode)
     if model.fused_sink:
         from inkling_sink import set_sink_attention
 
-        set_sink_attention(model, True)
+        set_sink_attention(model, model.fused_sink)
+    residual_mode = os.getenv("INKLING_JOINED_RESIDUAL", "0")
+    if residual_mode not in ("0", "1", "remat", "mix", "block", "reuse", "direct"):
+        raise ValueError(
+            "INKLING_JOINED_RESIDUAL must be 0, 1, remat, mix, block, reuse or direct"
+        )
+    model.joined_residual = {"0": False, "1": True}.get(residual_mode, residual_mode)
+    if model.joined_residual:
+        from inkling_residual import set_joined_residual
+
+        set_joined_residual(model, model.joined_residual)
+    model.message_mix = os.getenv("INKLING_MESSAGE_MIX", "0") == "1"
+    if model.message_mix:
+        from inkling_message import set_message_mix
+
+        set_message_mix(model, True)
     return model.eval(), manifest["dtypes"]
 
 

@@ -1,11 +1,12 @@
 """Gradient tests for Inkling's consecutive relative positions and frozen convolution."""
 
 import unittest
+from types import SimpleNamespace
 
 import torch
 from torch.nn import functional as F
 
-from inkling_relative import RelativeBias
+from inkling_relative import RelativeBias, set_relative_bias
 from inkling_short_conv import FrozenCausalConv
 
 
@@ -32,17 +33,40 @@ class BackwardTests(unittest.TestCase):
                     -1, distance.clamp(0, extent - 1).expand(2, 3, q, keys)
                 )
                 ref = ref.masked_fill((distance < 0) | (distance >= extent), 0)
-                y = RelativeBias.apply(scores, distance)
                 dy = torch.randn(2, keys, 3, q, device="cuda", dtype=dtype).permute(
                     0, 2, 3, 1
                 )
-                torch.testing.assert_close(y, ref, rtol=0, atol=0)
-                torch.testing.assert_close(
-                    torch.autograd.grad(y, scores, dy)[0],
-                    torch.autograd.grad(ref, scores, dy)[0],
-                    rtol=0,
-                    atol=0,
-                )
+                expected = torch.autograd.grad(ref, scores, dy)[0]
+                for query_major in (False, True):
+                    y = RelativeBias.apply(scores, distance, query_major)
+                    dx = torch.autograd.grad(y, scores, dy)[0]
+                    torch.testing.assert_close(y, ref, rtol=0, atol=0)
+                    torch.testing.assert_close(dx, expected, rtol=0, atol=0)
+                    if query_major:
+                        self.assertTrue(dx.transpose(1, 2).is_contiguous())
+
+    def test_trim_width_and_cache(self):
+        module = SimpleNamespace(forward=lambda *args: None)
+        model = SimpleNamespace(
+            model=SimpleNamespace(
+                layers=[
+                    SimpleNamespace(
+                        self_attn=SimpleNamespace(relative_position_bias=module)
+                    )
+                ]
+            )
+        )
+        set_relative_bias(model, "trim")
+        q = torch.arange(65, device="cuda")[:, None]
+        k = torch.arange(47, device="cuda")[None, :]
+        distance = q - k
+        self.assertEqual(module._relative_width(distance, 512), 128)
+        self.assertEqual(module._relative_width(distance, 80), 80)
+        distance.add_(128)
+        self.assertEqual(module._relative_width(distance, 512), 256)
+        self.assertEqual(module._relative_width(distance - 500, 512), 64)
+        set_relative_bias(model, False)
+        self.assertFalse(hasattr(module, "_relative_width"))
 
     def test_conv_input_gradient(self):
         torch.manual_seed(83)

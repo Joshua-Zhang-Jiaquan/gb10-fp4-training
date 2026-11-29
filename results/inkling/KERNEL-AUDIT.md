@@ -1,5 +1,7 @@
 # Kernel and infrastructure audit on RTX Spark N1X
 
+The [residual mixer and infrastructure follow-up](RESIDUAL-MIXER.md) compares full-update throughput, attention-gradient arithmetic, memory pressure, trained-checkpoint inference, and cold and warm mapped reloads.
+
 The [expert adapter and attention follow-up](ADAPTER-KERNELS.md) includes a repeated full-model replay, exact and approximate rank-16 kernels, a full CUDA Graph, checkpoint tradeoffs, per-operator backward costs and standalone inference.
 
 The [routing and normalization measurements](ROUTING.md) cover the top-eight reduction, expert LoRA padding and output, residual-only checkpointing, normalization gradient order and standalone inference.

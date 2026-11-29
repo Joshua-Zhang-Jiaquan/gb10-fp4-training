@@ -1,4 +1,4 @@
-"""Measure the indexed decode optimization on identical packed weights and inputs."""
+"""Compare prefill and cached decode on identical packed weights and inputs."""
 
 import argparse
 import hashlib
@@ -13,7 +13,29 @@ from inkling_eval import generation_trial, load_live_adapters
 from inkling_model import InklingExperts, load_packed
 
 
-def select(model, enabled, feature="indexed"):
+def select(model, enabled, feature="indexed", recipe=None):
+    if feature == "residual-recipe":
+        from inkling_message import set_message_mix
+        from inkling_relative import set_relative_bias
+        from inkling_residual import set_joined_residual
+        from inkling_sink import set_sink_attention
+
+        set_joined_residual(model, recipe["joined_residual"] if enabled else False)
+        set_message_mix(model, recipe["message_mix"] if enabled else False)
+        set_relative_bias(model, recipe["fast_relative_bias"] if enabled else True)
+        set_sink_attention(model, recipe["fused_sink"] if enabled else True)
+        return
+    if feature.startswith("residual-"):
+        from inkling_residual import set_joined_residual
+
+        mode = feature.removeprefix("residual-")
+        set_joined_residual(model, mode if enabled else False)
+        return
+    if feature == "message-mix":
+        from inkling_message import set_message_mix
+
+        set_message_mix(model, enabled)
+        return
     if feature == "sink":
         from inkling_sink import set_sink_attention
 
@@ -96,9 +118,22 @@ def compare(args):
     continuation = torch.tensor(
         rows[args.batch : 2 * args.batch, :8], device="cuda", dtype=torch.long
     )
+    recipe = (
+        {
+            k: getattr(model, k)
+            for k in (
+                "joined_residual",
+                "message_mix",
+                "fast_relative_bias",
+                "fused_sink",
+            )
+        }
+        if args.feature == "residual-recipe"
+        else None
+    )
     outputs, trials = {}, []
     for enabled in (False, True):
-        select(model, enabled, args.feature)
+        select(model, enabled, args.feature, recipe)
         outputs[enabled] = cached_logits(model, prompt, continuation)
         if not args.parity_only:
             generation_trial(model, prompt, 2)
@@ -111,6 +146,8 @@ def compare(args):
         "positions_per_sequence": a.size(0),
         "logits_compared": a.numel(),
     }
+    if recipe is not None:
+        checks["candidate_recipe"] = recipe
     exact_required = args.feature in (
         "pointer",
         "pointer-grad",
@@ -120,6 +157,12 @@ def compare(args):
         "ordered-apply",
         "routing-rms",
         "sink",
+        "residual-mix",
+        "residual-block",
+        "residual-direct",
+        "residual-reuse",
+        "residual-recipe",
+        "message-mix",
     )
     mismatch = (
         (exact_required and not checks["identical_logits"])
@@ -134,7 +177,7 @@ def compare(args):
         return
     for repeat in range(args.repeats):
         for enabled in (False, True) if repeat % 2 == 0 else (True, False):
-            select(model, enabled, args.feature)
+            select(model, enabled, args.feature, recipe)
             row = generation_trial(model, prompt, args.new_tokens)
             trials.append({**row, args.feature: enabled, "repeat": repeat + 1})
             print(json.dumps(trials[-1]), flush=True)
@@ -186,6 +229,12 @@ if __name__ == "__main__":
             "ordered-edges",
             "ordered-apply",
             "sink",
+            "residual-mix",
+            "residual-block",
+            "residual-direct",
+            "residual-reuse",
+            "residual-recipe",
+            "message-mix",
             "routing",
             "routing-rms",
             "lookup",

@@ -55,6 +55,9 @@ def training(folder):
         "cache_controls": setup.get("cache_controls", False),
         "fast_relative_bias": setup.get("fast_relative_bias", False),
         "fused_rms": setup.get("fused_rms", False),
+        "float32_matmul_precision": setup.get("float32_matmul_precision", "highest"),
+        "message_mix": setup.get("message_mix", False),
+        "joined_residual": setup.get("joined_residual", False),
         "fused_sink": setup.get("fused_sink", False),
         "native_transpose": setup.get("native_transpose", False),
         "short_conv_dx": setup.get("short_conv_dx", False),
@@ -101,9 +104,14 @@ def inference(folder):
     return {k: settings[k] for k in ("torch", "device", "repeats")}, summary
 
 
-def compare(action, before, after):
+def compare(action, before, after, *, compare_checkpointing=False):
     read = training if action == "training" else inference
     a, b = read(before), read(after)
+    if compare_checkpointing:
+        if action != "training":
+            raise ValueError("checkpoint policy comparison requires training records")
+        for settings, metrics in (a, b):
+            metrics["checkpointing"] = settings.pop("checkpointing")
     if a[0] != b[0]:
         raise ValueError(f"measurement settings differ: {a[0]} vs {b[0]}")
     reference, candidate = a[1], b[1]
@@ -141,6 +149,16 @@ if __name__ == "__main__":
     p.add_argument("reference", type=Path)
     p.add_argument("candidate", type=Path)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument(
+        "--compare-checkpointing",
+        action="store_true",
+        help="allow an intentional change in training checkpoint policy and report both settings",
+    )
     args = p.parse_args()
-    report = compare(args.mode, args.reference, args.candidate)
+    report = compare(
+        args.mode,
+        args.reference,
+        args.candidate,
+        compare_checkpointing=args.compare_checkpointing,
+    )
     args.out.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")

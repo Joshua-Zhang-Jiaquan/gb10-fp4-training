@@ -126,6 +126,8 @@ def main(model_dir, out, regions=False, checkpoint_every=0, loss_chunk_rows=0):
                     "INKLING_FUSED_COMBINE",
                     "INKLING_FUSED_RMS",
                     "INKLING_FUSED_SINK",
+                    "INKLING_JOINED_RESIDUAL",
+                    "INKLING_MESSAGE_MIX",
                     "INKLING_FUSED_ROW_SCALE",
                     "INKLING_COMPACT_EXPERT_ACTIVATION",
                     "INKLING_SHORT_CONV_DX",

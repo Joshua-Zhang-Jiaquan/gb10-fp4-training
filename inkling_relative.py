@@ -1,6 +1,7 @@
 """Relative bias for Inkling's consecutive key positions, including cached offsets."""
 
 from types import MethodType
+from weakref import ref
 
 import torch
 import triton
@@ -21,6 +22,7 @@ def _reverse_rows(
     src_q: tl.constexpr,
     src_k: tl.constexpr,
     distance_stride: tl.constexpr,
+    query_major: tl.constexpr,
     block: tl.constexpr,
 ):
     row = tl.program_id(0)
@@ -34,12 +36,16 @@ def _reverse_rows(
         (col < dest_cols) & (index >= 0) & (index < source_cols),
         other=0,
     )
-    tl.store(dest + row * dest_cols + col, values, col < dest_cols)
+    dst_row = (b * queries + q) * heads + h if query_major else row
+    tl.store(dest + dst_row * dest_cols + col, values, col < dest_cols)
 
 
-def reverse_rows(source, distance, columns):
+def reverse_rows(source, distance, columns, query_major=False):
     batch, heads, queries, width = source.shape
-    out = source.new_empty((batch, heads, queries, columns))
+    if query_major:
+        out = source.new_empty((batch, queries, heads, columns)).transpose(1, 2)
+    else:
+        out = source.new_empty((batch, heads, queries, columns))
     with torch.cuda.device(source.device):
         _reverse_rows[(batch * heads * queries, triton.cdiv(columns, 256))](
             source,
@@ -51,6 +57,7 @@ def reverse_rows(source, distance, columns):
             columns,
             *source.stride(),
             distance.stride(0),
+            query_major,
             256,
         )
     return out
@@ -58,7 +65,7 @@ def reverse_rows(source, distance, columns):
 
 class RelativeBias(torch.autograd.Function):
     @staticmethod
-    def forward(ctx, logits, distance):
+    def forward(ctx, logits, distance, query_major=False):
         # get_relative_distance computes q_position - (first_key + column).
         # For each query this is a reversal followed by clipping on both ends.
         if (
@@ -76,13 +83,15 @@ class RelativeBias(torch.autograd.Function):
             )
         ctx.save_for_backward(distance)
         ctx.extent = logits.size(-1)
+        ctx.query_major = query_major
         return reverse_rows(logits, distance, distance.size(-1))
 
     @staticmethod
     def backward(ctx, dy):
         (distance,) = ctx.saved_tensors
         # Each valid distance has exactly one contributing key.
-        return reverse_rows(dy, distance, ctx.extent), None
+        dx = reverse_rows(dy, distance, ctx.extent, ctx.query_major)
+        return (dx, None, None)[: len(ctx.needs_input_grad)]
 
 
 def relative_forward(self, hidden_states, relative_distance, position_ids):
@@ -90,17 +99,46 @@ def relative_forward(self, hidden_states, relative_distance, position_ids):
         *hidden_states.shape[:-1], self.num_heads, -1
     )
     states = self.norm(states, position_ids)
-    logits = (states @ self.proj).transpose(1, 2)
-    return RelativeBias.apply(logits, relative_distance)
+    bank = self.proj
+    mode = self._relative_mode
+    if (
+        mode == "trim"
+        and self.training
+        and relative_distance.size(0) >= 64
+        and relative_distance.size(1) < bank.size(-1)
+        and not relative_distance.is_inference()
+        and not torch.cuda.is_current_stream_capturing()
+    ):
+        bank = bank[..., : self._relative_width(relative_distance, bank.size(-1))]
+    logits = (states @ bank).transpose(1, 2)
+    return RelativeBias.apply(logits, relative_distance, mode in ("layout", "trim"))
 
 
 def set_relative_bias(model, enabled):
+    # The backbone makes one distance matrix per attention type per forward.
+    cache = {}
+
+    def width(distance, extent):
+        key = id(distance)
+        rec = cache.get(key)
+        if rec is None or rec[0]() is not distance or rec[1] != distance._version:
+            if len(cache) >= 4:
+                cache.clear()
+            maximum = max(1, int(distance[:, 0].max()) + 1)
+            rec = (ref(distance), distance._version, triton.cdiv(maximum, 64) * 64)
+            cache[key] = rec
+        return min(extent, rec[2])
+
     for layer in model.model.layers:
         module = layer.self_attn.relative_position_bias
+        if enabled:
+            module._relative_mode = enabled
+            module._relative_width = width
         if enabled and not hasattr(module, "_relative_original_forward"):
             module._relative_original_forward = module.forward
             module.forward = MethodType(relative_forward, module)
         elif not enabled and hasattr(module, "_relative_original_forward"):
             module.forward = module._relative_original_forward
             del module._relative_original_forward
+            del module._relative_mode, module._relative_width
     model.fast_relative_bias = enabled

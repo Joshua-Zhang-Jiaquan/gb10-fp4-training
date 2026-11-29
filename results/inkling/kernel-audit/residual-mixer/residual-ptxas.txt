@@ -1,0 +1,16 @@
+ptxas info    : Compiling entry function '_Z11mix_norm_dxILi1EEvPKvS1_PvS2_PKfS4_S4_S4_Pfibb' for 'sm_121a'
+ptxas info    : Function properties for _Z11mix_norm_dxILi1EEvPKvS1_PvS2_PKfS4_S4_S4_Pfibb
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 56 registers, used 1 barriers, 128 bytes smem
+ptxas info    : Compiling entry function '_Z11mix_norm_dxILi2EEvPKvS1_PvS2_PKfS4_S4_S4_Pfibb' for 'sm_121a'
+ptxas info    : Function properties for _Z11mix_norm_dxILi2EEvPKvS1_PvS2_PKfS4_S4_S4_Pfibb
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 56 registers, used 1 barriers, 128 bytes smem
+ptxas info    : Compiling entry function '_Z11mix_norm_dxILi4EEvPKvS1_PvS2_PKfS4_S4_S4_Pfibb' for 'sm_121a'
+ptxas info    : Function properties for _Z11mix_norm_dxILi4EEvPKvS1_PvS2_PKfS4_S4_S4_Pfibb
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 56 registers, used 1 barriers, 128 bytes smem
+ptxas info    : Compiling entry function '_Z11mix_norm_dxILi3EEvPKvS1_PvS2_PKfS4_S4_S4_Pfibb' for 'sm_121a'
+ptxas info    : Function properties for _Z11mix_norm_dxILi3EEvPKvS1_PvS2_PKfS4_S4_S4_Pfibb
+    0 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info    : Used 56 registers, used 1 barriers, 128 bytes smem

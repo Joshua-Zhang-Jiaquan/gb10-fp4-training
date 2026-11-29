@@ -5,6 +5,8 @@ from copy import copy
 import torch
 import triton
 import triton.language as tl
+from torch.nn import functional as F
+from torch.nn.attention import SDPBackend, sdpa_kernel
 from transformers.models.inkling2_loop import modeling_inkling2_loop as inkling
 
 
@@ -71,9 +73,39 @@ def _split_gradient(
     tl.store(Dk + row, tl.load(Grad + row * (K + 1) + K))
 
 
+@triton.jit
+def _ordered_sink_dx(Dy, P, Ds, Db, Dk, K: tl.constexpr, Scale: tl.constexpr):
+    row = tl.program_id(0).to(tl.int64)
+    lane = tl.arange(0, 32)
+    total = tl.full((32,), 0, tl.float32)
+    for step in tl.static_range((K + 32) // 32):
+        i = step * 32 + lane
+        p = tl.load(P + row * (K + 1) + i, i <= K, 0)
+        dy = tl.load(Dy + row * K + i, i < K, 0).to(tl.float32)
+        total += p * dy
+    for shift in tl.static_range(5):
+        other = tl.inline_asm_elementwise(
+            asm="shfl.sync.bfly.b32 $0, $1, $2, 31, -1;",
+            constraints="=f,f,r",
+            args=[total, 16 >> shift],
+            dtype=tl.float32,
+            is_pure=True,
+            pack=1,
+        )
+        total += other
+    for step in tl.static_range((K + 32) // 32):
+        i = step * 32 + lane
+        p = tl.load(P + row * (K + 1) + i, i <= K, 0)
+        dy = tl.load(Dy + row * K + i, i < K, 0).to(tl.float32)
+        dlogit = tl.fma(-p, total, p * dy).to(tl.bfloat16)
+        tl.store(Db + row * K + i, dlogit, i < K)
+        tl.store(Ds + row * K + i, dlogit.to(tl.float32) * Scale, i < K)
+        tl.store(Dk + row + (i - K), dlogit, i == K)
+
+
 class SinkSoftmax(torch.autograd.Function):
     @staticmethod
-    def forward(ctx, scores, bias, mask, sinks, scale):
+    def forward(ctx, scores, bias, mask, sinks, scale, ordered=False):
         n, h, q, k = scores.shape
         dims = (n, h, q, k + 1)
         logits = scores.new_empty(dims, dtype=torch.float32)
@@ -100,6 +132,7 @@ class SinkSoftmax(torch.autograd.Function):
             prob = torch.softmax(logits, dim=-1)
         ctx.save_for_backward(prob)
         ctx.scale = scale
+        ctx.ordered = ordered and 32 <= k + 1 <= 1024
         return prob[..., :-1].to(scores.dtype)
 
     @staticmethod
@@ -109,18 +142,48 @@ class SinkSoftmax(torch.autograd.Function):
         grid = (dy.numel() // k,)
         block = triton.next_power_of_2(k)
         with torch.cuda.device(dy.device):
+            ds = torch.empty_like(dy, memory_format=torch.contiguous_format)
+            db = torch.empty_like(ds)
+            dk = dy.new_empty((*dy.shape[:-1], 1))
+            if ctx.ordered:
+                _ordered_sink_dx[grid](
+                    dy.contiguous(),
+                    prob,
+                    ds,
+                    db,
+                    dk,
+                    k,
+                    ctx.scale,
+                    num_warps=1,
+                    enable_fp_fusion=False,
+                )
+                return (ds, db, None, dk, None, None)[: len(ctx.needs_input_grad)]
             grad = torch.empty_like(prob)
             _pad_gradient[grid](dy.contiguous(), grad, k, block)
             dlogits = torch.ops.aten._softmax_backward_data(
                 grad, prob, -1, torch.float32
             )
-            ds = torch.empty_like(dy, memory_format=torch.contiguous_format)
-            db = torch.empty_like(ds)
-            dk = dy.new_empty((*dy.shape[:-1], 1))
             _split_gradient[grid](
                 dlogits, ds, db, dk, k, ctx.scale, block, enable_fp_fusion=False
             )
-        return ds, db, None, dk, None
+        return (ds, db, None, dk, None, None)[: len(ctx.needs_input_grad)]
+
+
+def sdpa_with_sink(module, query, key, value, mask, bias, sink, scale, backend):
+    # A zero key/value contributes the learned logit only to the denominator.
+    # The remaining padded columns meet the efficient backend's stride alignment.
+    pad = 8 - key.size(-2) % 8
+    keys, values = (
+        F.pad(inkling.repeat_kv(t, module.num_key_value_groups), (0, 0, 0, pad))
+        for t in (key, value)
+    )
+    bias = bias if mask is None else bias + mask
+    bias = F.pad(torch.cat((bias, sink), -1), (0, pad - 1), value=-float("inf"))
+    with sdpa_kernel(backend):
+        out = F.scaled_dot_product_attention(
+            query, keys, values, bias, dropout_p=0.0, scale=scale
+        )
+    return out.transpose(1, 2).contiguous()
 
 
 def sink_attention(
@@ -169,10 +232,39 @@ def sink_attention(
             sinks,
             **kwargs,
         )
+    if (
+        getattr(module, "_sink_efficient", False)
+        and module.training
+        and torch.is_grad_enabled()
+        and dropout == 0
+        and isinstance(module, inkling.Inkling2LoopSlidingAttention)
+        and query.shape[-2:] == (512, 128)
+        and key.size(-2) == 512
+        and not kwargs.get("output_attentions", False)
+        and not getattr(module.config, "output_attentions", False)
+    ):
+        return sdpa_with_sink(
+            module,
+            query,
+            key,
+            value,
+            attention_mask,
+            position_bias,
+            sinks,
+            scaling,
+            SDPBackend.EFFICIENT_ATTENTION,
+        ), None
     k = inkling.repeat_kv(key, module.num_key_value_groups)
     v = inkling.repeat_kv(value, module.num_key_value_groups)
     scores = torch.matmul(query, k.transpose(2, 3))
-    prob = SinkSoftmax.apply(scores, position_bias, attention_mask, sinks, scaling)
+    prob = SinkSoftmax.apply(
+        scores,
+        position_bias,
+        attention_mask,
+        sinks,
+        scaling,
+        getattr(module, "_sink_ordered", False),
+    )
     prob = torch.nn.functional.dropout(prob, p=dropout, training=module.training)
     return torch.matmul(prob, v).transpose(1, 2).contiguous(), prob
 
@@ -186,6 +278,8 @@ def set_sink_attention(model, enabled):
             module,
             (inkling.Inkling2LoopSlidingAttention, inkling.Inkling2LoopFullAttention),
         ):
+            module._sink_efficient = enabled == "efficient"
+            module._sink_ordered = enabled == "ordered"
             if enabled and not hasattr(module, "_sink_config"):
                 module._sink_config = module.config
                 module.config = copy(module.config)
