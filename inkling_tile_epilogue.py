@@ -191,7 +191,9 @@ def tile_gradient(partial, bounds):
 
 class TiledProjection(torch.autograd.Function):
     @staticmethod
-    def forward(ctx, base, x, a, b, owners, slots, tile, source, factor, mode=None):
+    def forward(
+        ctx, base, x, a, b, owners, slots, tile, source, factor, mode=None, bounds=None
+    ):
         if (
             base.dtype != torch.bfloat16
             or x.dtype != torch.bfloat16
@@ -201,7 +203,7 @@ class TiledProjection(torch.autograd.Function):
                 "tiled projection requires BF16 input and a unit inner base stride"
             )
         pointer = (
-            mode in ("pointer", "pointer-grad")
+            mode in ("pointer", "pointer-grad", "pointer-meta", "pointer-layout")
             and a.size(1) == 16
             and x.is_contiguous()
             and a.is_contiguous()
@@ -210,19 +212,48 @@ class TiledProjection(torch.autograd.Function):
             and b.size(1) % 8 == 0
             and all(t.data_ptr() % 16 == 0 for t in (x, a, b))
         )
+        ctx.fused_pointers = mode in ("pointer-meta", "pointer-layout")
         if pointer:
             from inkling_pointer import contract_rows
 
-            middle = contract_rows(x, a, owners, source, tile)
+            middle = contract_rows(
+                x, a, owners, source, tile, fused_pointers=ctx.fused_pointers
+            )
         else:
             padded = pad_active_rows(x, source, tile)
             middle = torch.bmm(padded, a.index_select(0, owners).transpose(1, 2))
-        ctx.pointer_grad = pointer and mode == "pointer-grad"
-        ctx.direct = (
-            mode in ("direct", "serial", "pointer", "pointer-grad") and a.size(1) == 16
+        ctx.pointer_grad = pointer and mode in (
+            "pointer-grad",
+            "pointer-meta",
+            "pointer-layout",
         )
-        ctx.serial = mode in ("serial", "pointer", "pointer-grad")
-        ctx.tile_sum = mode in ("tile-sum", "serial", "pointer", "pointer-grad")
+        ctx.direct = (
+            mode
+            in (
+                "direct",
+                "serial",
+                "pointer",
+                "pointer-grad",
+                "pointer-meta",
+                "pointer-layout",
+            )
+            and a.size(1) == 16
+        )
+        ctx.serial = mode in (
+            "serial",
+            "pointer",
+            "pointer-grad",
+            "pointer-meta",
+            "pointer-layout",
+        )
+        ctx.tile_sum = mode in (
+            "tile-sum",
+            "serial",
+            "pointer",
+            "pointer-grad",
+            "pointer-meta",
+            "pointer-layout",
+        )
         if ctx.direct:
             out = expand_active(
                 middle, b, owners, source, x.size(0), base, factor, serial=ctx.serial
@@ -242,7 +273,7 @@ class TiledProjection(torch.autograd.Function):
                     512,
                     enable_fp_fusion=False,
                 )
-        ctx.save_for_backward(x, a, b, owners, slots, source, middle)
+        ctx.save_for_backward(x, a, b, owners, slots, source, middle, bounds)
         ctx.factor = factor
         return out
 
@@ -250,19 +281,36 @@ class TiledProjection(torch.autograd.Function):
     def backward(ctx, dy):
         from inkling_grouped import tiled_weight_grad
 
-        x, a, b, owners, slots, source, middle = ctx.saved_tensors
+        x, a, b, owners, slots, source, middle, bounds = ctx.saved_tensors
         tile = middle.size(1)
-        bounds = None
-        if ctx.tile_sum:
+        if ctx.tile_sum and bounds is None:
             ids = torch.arange(b.size(0) + 1, device=owners.device, dtype=owners.dtype)
             bounds = torch.searchsorted(owners, ids, out_int32=True)
         if ctx.pointer_grad:
             from inkling_pointer import contract_rows, weight_gradient
 
             scaled = (dy * ctx.factor).contiguous()
-            db = weight_gradient(scaled, middle, owners, source, bounds, False)
-            d_mid = contract_rows(scaled, b.mT, owners, source, tile)
-            da = weight_gradient(x, d_mid, owners, source, bounds, True)
+            db = weight_gradient(
+                scaled,
+                middle,
+                owners,
+                source,
+                bounds,
+                False,
+                fused_pointers=ctx.fused_pointers,
+            )
+            d_mid = contract_rows(
+                scaled, b.mT, owners, source, tile, fused_pointers=ctx.fused_pointers
+            )
+            da = weight_gradient(
+                x,
+                d_mid,
+                owners,
+                source,
+                bounds,
+                True,
+                fused_pointers=ctx.fused_pointers,
+            )
         else:
             d_out = pad_active_rows(dy, source, tile, ctx.factor)
             db = tiled_weight_grad(d_out, middle, owners, b.size(0), bounds)
@@ -280,6 +328,6 @@ class TiledProjection(torch.autograd.Function):
                 .flatten(0, 1)
                 .index_select(0, slots)
             )
-        return (dy, dx, da, db, None, None, None, None, None, None)[
+        return (dy, dx, da, db, None, None, None, None, None, None, None)[
             : len(ctx.needs_input_grad)
         ]

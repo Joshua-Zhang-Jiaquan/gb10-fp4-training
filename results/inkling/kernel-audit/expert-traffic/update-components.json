@@ -1,0 +1,79 @@
+{
+  "checkpoint_every": 0,
+  "loss_chunk_rows": 256,
+  "checkpoint_regions": false,
+  "fast_relative_bias": "trim",
+  "short_conv_dx": true,
+  "native_transpose": true,
+  "fused_rms": "ordered-edges",
+  "message_mix": false,
+  "joined_residual": "direct",
+  "fused_sink": "ordered",
+  "predicted_positions": 2048,
+  "grouped_products": true,
+  "segmented_adapter": false,
+  "tiled_adapter": "pointer-layout",
+  "pack_routed_input": false,
+  "head_loss": "compact",
+  "grouped_kernel": "cooperative",
+  "fused_swiglu": "lookup-scalar",
+  "fused_combine": "ordered-dx",
+  "forward_s": 4.44539892578125,
+  "ce_s": 0.1835149688720703,
+  "backward_s": 6.402021484375,
+  "opt_s": 0.052521438598632814,
+  "forward_modules_inclusive_s": {
+    "model": 4.44474609375,
+    "InklingExperts": 1.265719163894653,
+    "Inkling2LoopSlidingAttention": 1.1127871646881105,
+    "Inkling2LoopMessageGate": 0.6510201592445373,
+    "Inkling2LoopBlockAttentionResidual": 0.4444095039367678,
+    "Inkling2LoopShortConvolution": 0.32229753616452217,
+    "Inkling2LoopFullAttention": 0.2672611560821533,
+    "Inkling2LoopMessageAttentionResidual": 0.12271110439300535,
+    "Inkling2LoopRMSNorm": 0.10106044813990595,
+    "lm_head": 0.06526211214065553,
+    "Inkling2LoopDynamicShortConvolution": 0.06051910400390625,
+    "Inkling2LoopTopKRouter": 0.05184774428606033
+  },
+  "checkpoint_recomputation_modules_inclusive_s": {},
+  "loss": 2.5705318450927734,
+  "inclusive_projection_stream_intervals": {
+    "activation_pack": {
+      "calls": 779,
+      "seconds": 0.2750948476046324
+    },
+    "dense_base_product": {
+      "calls": 587,
+      "seconds": 0.3661840646676719
+    },
+    "row_scaling": {
+      "calls": 779,
+      "seconds": 0.25348128061322495
+    },
+    "pointer_layout": {
+      "calls": 48,
+      "seconds": 0.08263904023170471
+    },
+    "grouped_base_including_pack_and_scale": {
+      "calls": 192,
+      "seconds": 1.1824460847377778
+    },
+    "make_pointers": {
+      "calls": 384,
+      "seconds": 0.02346348809450865
+    },
+    "contract_rows": {
+      "calls": 192,
+      "seconds": 0.296758047580719
+    },
+    "tiled_projection_including_base_add": {
+      "calls": 96,
+      "seconds": 0.33826243281364443
+    },
+    "weight_gradient": {
+      "calls": 192,
+      "seconds": 0.6302427837848663
+    }
+  }
+}

@@ -14,12 +14,44 @@ from transformers.models.inkling2_loop import modeling_inkling2_loop as inkling
 
 from inkling_eval import load_live_adapters
 from inkling_model import load_packed
-from inkling_sink import sdpa_with_sink
+from inkling_sink import SinkSoftmax, sdpa_with_sink, set_sink_attention
+
+
+def grouped_head_product(left, shared, transposed):
+    batch, heads, queries, width = left.shape
+    kv_heads = shared.size(1)
+    a = left.reshape(batch * kv_heads, heads // kv_heads * queries, width)
+    b = shared.flatten(0, 1)
+    out = torch.bmm(a, b.mT if transposed else b)
+    return out.reshape(batch, heads, queries, out.size(-1))
+
+
+class PerHeadGradient(torch.autograd.Function):
+    """Share K/V reads while retaining the per-query-head BF16 weight gradients."""
+
+    @staticmethod
+    def forward(ctx, left, shared, transposed):
+        ctx.save_for_backward(left, shared)
+        ctx.transposed = transposed
+        return grouped_head_product(left, shared, transposed)
+
+    @staticmethod
+    def backward(ctx, dy):
+        left, shared = ctx.saved_tensors
+        dl = grouped_head_product(dy, shared, not ctx.transposed)
+        per_head = (
+            torch.matmul(dy.mT, left) if ctx.transposed else torch.matmul(left.mT, dy)
+        )
+        ds = per_head.reshape(
+            shared.shape[0], shared.shape[1], -1, *shared.shape[-2:]
+        ).sum(2)
+        return dl, ds, None
 
 
 def capture(args):
     model, _ = load_packed(args.model)
     load_live_adapters(model, args.model, args.adapters)
+    set_sink_attention(model, False)
     target = model.model.layers[args.layer].self_attn
     if not isinstance(target, inkling.Inkling2LoopSlidingAttention):
         raise TypeError("select a sliding attention layer")
@@ -76,6 +108,19 @@ def run(args):
                 position_bias=bias,
                 sinks=sink,
             )
+        elif backend in ("ordered", "shared-kv", "per-head-gradient"):
+
+            def product(left, shared, transposed):
+                if backend == "ordered":
+                    expanded = inkling.repeat_kv(shared, module.num_key_value_groups)
+                    return torch.matmul(left, expanded.mT if transposed else expanded)
+                if backend == "shared-kv":
+                    return grouped_head_product(left, shared, transposed)
+                return PerHeadGradient.apply(left, shared, transposed)
+
+            scores = product(q, k, True)
+            prob = SinkSoftmax.apply(scores, bias, mask, sink, module.scaling, True)
+            y = product(prob, v, False).transpose(1, 2).contiguous()
         else:
             y = sdpa_with_sink(
                 module,
@@ -90,16 +135,22 @@ def run(args):
             )
         return (y.detach(), *torch.autograd.grad(y, tuple(inputs.values()), dy))
 
-    reference = compute("eager")
+    comparison = "ordered" if args.kv_layout else "eager"
+    reference = compute(comparison)
     torch.cuda.synchronize()
     results = {}
-    for backend in (
-        "eager",
-        "MATH",
-        "EFFICIENT_ATTENTION",
-        "FLASH_ATTENTION",
-        "CUDNN_ATTENTION",
-    ):
+    backends = (
+        ("ordered", "shared-kv", "per-head-gradient")
+        if args.kv_layout
+        else (
+            "eager",
+            "MATH",
+            "EFFICIENT_ATTENTION",
+            "FLASH_ATTENTION",
+            "CUDNN_ATTENTION",
+        )
+    )
+    for backend in backends:
         with warnings.catch_warnings(record=True) as caught:
             try:
                 actual = compute(backend)
@@ -138,6 +189,7 @@ def run(args):
         json.dumps(
             {
                 "layer": args.layer,
+                "comparison": comparison,
                 "inputs": {
                     k: {"shape": list(t.shape), "dtype": str(t.dtype)}
                     for k, t in inputs.items()
@@ -156,6 +208,11 @@ if __name__ == "__main__":
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--layer", type=int, default=0)
     parser.add_argument("--repeats", type=int, default=7)
+    parser.add_argument(
+        "--kv-layout",
+        action="store_true",
+        help="benchmark shared key/value contractions and both gradient accumulation orders",
+    )
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error("repeats must be positive")

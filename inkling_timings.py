@@ -44,13 +44,18 @@ def training(folder):
         "compute": setup["compute"],
         "fused_value_unpack": setup.get("fused_value_unpack", False),
         "fused_row_scale": setup.get("fused_row_scale", False),
+        "mmap_load": setup.get("mmap_load", False),
+        "prefetch_next_shard": setup.get("prefetch_next_shard", False),
+        "grouped_kernel": setup.get("grouped_kernel", "cooperative"),
         "grouped_products": setup.get("grouped_products", False),
+        "pack_routed_input": setup.get("pack_routed_input", False),
         "fused_combine": setup.get("fused_combine", False),
         "segmented_adapter": setup.get("segmented_adapter", False),
         "tiled_adapter": setup.get("tiled_adapter", False),
         "fused_swiglu": setup.get("fused_swiglu", False),
         "checkpoint_every": setup.get("checkpoint_every", 1),
         "checkpoint_regions": setup.get("checkpoint_regions", False),
+        "head_loss": setup.get("head_loss", "0"),
         "loss_chunk_rows": setup.get("loss_chunk_rows", 0),
         "cache_controls": setup.get("cache_controls", False),
         "fast_relative_bias": setup.get("fast_relative_bias", False),
@@ -104,7 +109,47 @@ def inference(folder):
     return {k: settings[k] for k in ("torch", "device", "repeats")}, summary
 
 
-def compare(action, before, after, *, compare_checkpointing=False):
+def replay_checks(before, after):
+    """Compare each update, final state, and the same development documents."""
+
+    def read(folder):
+        updates = [
+            json.loads(line)
+            for line in (folder / "updates.jsonl").read_text().splitlines()
+        ]
+        steps = {r["step"]: r["loss"] for r in updates if r["stage"] == "update"}
+        state = json.loads((folder / "bench-state.json").read_text())
+        dev = json.loads((folder / "live/dev.json").read_text())
+        if dev["split"] != "dev" or not steps or not dev["documents"]:
+            raise ValueError(f"incomplete development replay in {folder}")
+        return steps, state, dev
+
+    left, right = read(before), read(after)
+    if left[0].keys() != right[0].keys():
+        raise ValueError("compared updates differ")
+    a, b = left[2], right[2]
+
+    def docs(d):
+        return [(row["doc"], row["n"]) for row in d["documents"]]
+
+    if docs(a) != docs(b):
+        raise ValueError("compared development documents or target counts differ")
+    return {
+        "first_different_update_loss": next(
+            (i for i in sorted(left[0]) if left[0][i] != right[0][i]), None
+        ),
+        "adapters_and_optimizer_equal": left[1]["parameter_and_optimizer_sha256"]
+        == right[1]["parameter_and_optimizer_sha256"],
+        "cuda_rng_equal": left[1]["cuda_rng_sha256"] == right[1]["cuda_rng_sha256"],
+        "document_losses_equal": [r["nll_sum"] for r in a["documents"]]
+        == [r["nll_sum"] for r in b["documents"]],
+        "dev_nats_after_minus_before": b["nats_per_target"] - a["nats_per_target"],
+        "prompt_records_equal": a["prompts"] == b["prompts"],
+        "sampled_logits_equal": a["sample_sha256"] == b["sample_sha256"],
+    }
+
+
+def compare(action, before, after, *, compare_checkpointing=False, verify_replay=False):
     read = training if action == "training" else inference
     a, b = read(before), read(after)
     if compare_checkpointing:
@@ -135,12 +180,18 @@ def compare(action, before, after, *, compare_checkpointing=False):
                     "end_to_end_s",
                 )
             }
-    return {
+    report = {
         "workload": a[0],
         "reference": reference,
         "candidate": candidate,
         "candidate_divided_by_reference": ratios,
     }
+
+    if verify_replay:
+        if action != "training":
+            raise ValueError("replay verification requires training records")
+        report["replay"] = replay_checks(before, after)
+    return report
 
 
 if __name__ == "__main__":
@@ -154,11 +205,17 @@ if __name__ == "__main__":
         action="store_true",
         help="allow an intentional change in training checkpoint policy and report both settings",
     )
+    p.add_argument(
+        "--verify-replay",
+        action="store_true",
+        help="compare matched --verify-bench-state --bench-dev training runs",
+    )
     args = p.parse_args()
     report = compare(
         args.mode,
         args.reference,
         args.candidate,
         compare_checkpointing=args.compare_checkpointing,
+        verify_replay=args.verify_replay,
     )
     args.out.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")

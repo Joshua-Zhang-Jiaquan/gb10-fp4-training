@@ -1,5 +1,9 @@
 """Combine routed BF16 assignments without materializing an FP32 [T, top_k, H] tensor."""
 
+import ctypes
+from functools import cache
+from pathlib import Path
+
 import torch
 import triton
 import triton.language as tl
@@ -47,11 +51,22 @@ def _combine_grad_parts(V, Restore, W, Dy, Dv, Parts, H: tl.constexpr, B: tl.con
     tl.store(Parts + assignment * H + col, g * val, col < H)
 
 
+@cache
+def route_grad_kernel():
+    fn = ctypes.CDLL(
+        str(Path(__file__).parent / "build/libinkling_route_grad.so")
+    ).inkling_route_grad
+    fn.argtypes = [ctypes.c_void_p] * 6 + [ctypes.c_int] * 3 + [ctypes.c_void_p]
+    fn.restype = ctypes.c_int
+    return fn
+
+
 class OrderedCombine(torch.autograd.Function):
     """Read sorted expert outputs directly and retain ATen's routing gradient reduction."""
 
     @staticmethod
-    def forward(ctx, values, restore, weights, output_dtype):
+    def forward(ctx, values, restore, weights, output_dtype, direct=False):
+        ctx.direct = direct
         n, top = weights.shape
         h = values.size(1)
         if (
@@ -91,6 +106,30 @@ class OrderedCombine(torch.autograd.Function):
         values, restore, weights = ctx.saved_tensors
         rows, h = values.shape
         dv = torch.empty_like(values)
+        if (
+            ctx.direct
+            and h == 2304
+            and rows >= 16
+            and dy.dtype in (torch.bfloat16, torch.float32)
+        ):
+            dw = torch.empty_like(weights)
+            with torch.cuda.device(values.device):
+                stream = torch.cuda.current_stream()
+                buffers = values, restore, weights, dy.contiguous(), dv, dw
+                rc = route_grad_kernel()(
+                    *(x.data_ptr() for x in buffers),
+                    rows,
+                    dy.dtype == torch.bfloat16,
+                    weights.dtype == torch.bfloat16,
+                    stream.cuda_stream,
+                )
+                if rc:
+                    raise RuntimeError(
+                        f"ordered route gradient returned CUDA status {rc}"
+                    )
+                for x in buffers:
+                    x.record_stream(stream)
+            return (dv, None, dw, None, None)[: len(ctx.needs_input_grad)]
         parts = values.new_empty((rows, h), dtype=torch.float32)
         with torch.cuda.device(values.device):
             _combine_grad_parts[(rows, triton.cdiv(h, 128))](
@@ -104,7 +143,13 @@ class OrderedCombine(torch.autograd.Function):
                 128,
                 enable_fp_fusion=False,
             )
-        return dv, None, parts.sum(-1).reshape_as(weights).to(weights.dtype), None
+        return (
+            dv,
+            None,
+            parts.sum(-1).reshape_as(weights).to(weights.dtype),
+            None,
+            None,
+        )[: len(ctx.needs_input_grad)]
 
 
 @triton.jit

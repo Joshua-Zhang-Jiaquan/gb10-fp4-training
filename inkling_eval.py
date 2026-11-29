@@ -283,8 +283,10 @@ def inference_implementation(model, backend):
             settings["fast_relative_bias"] = model.fast_relative_bias
             files.append("inkling_relative.py")
         if getattr(model, "message_mix", False):
-            settings["message_mix"] = True
+            settings["message_mix"] = model.message_mix
             files.append("inkling_message.py")
+            if model.message_mix == "edges":
+                files.extend(("inkling_rms.py", "build/libinkling_ordered_rms.so"))
         if getattr(model, "joined_residual", False):
             settings["joined_residual"] = model.joined_residual
             files.extend(("inkling_residual.py", "build/libinkling_residual.so"))
@@ -296,6 +298,18 @@ def inference_implementation(model, backend):
             files.append("inkling_rms.py")
             if model.fused_rms in ("ordered", "ordered-edges", "ordered-apply"):
                 files.append("build/libinkling_ordered_rms.so")
+        if any(m.grouped_products for m in experts):
+            from inkling_grouped import grouped_kernel_name
+
+            schedule = grouped_kernel_name()
+            if schedule != "cooperative":
+                settings["grouped_kernel"] = schedule
+            suffix = "" if schedule == "cooperative" else "-" + schedule
+            files += ["inkling_grouped.py", f"build/libinkling_grouped{suffix}.so"]
+        if any(m.grouped_products and m.pack_routed_input for m in experts):
+            settings["pack_routed_input"] = True
+        if any(getattr(m, "fused_combine", False) == "ordered-dx" for m in experts):
+            files.append("build/libinkling_route_grad.so")
         if any(
             m.grouped_products
             and m.fused_swiglu in ("lookup", "lookup-scalar", "lookup-replay")
@@ -304,14 +318,14 @@ def inference_implementation(model, backend):
             files.append("inkling_swiglu_lut.py")
         if native._backend in ("hybrid", "cutlass"):
             files += ["cutlass_backend.py", "build/libcutlass_fp4.so"]
-        if any(m.grouped_products for m in experts):
-            files += ["inkling_grouped.py", "build/libinkling_grouped.so"]
         if any(
             m.grouped_products and m.tiled_adapter in TILE_EPILOGUES for m in experts
         ):
             files.append("inkling_tile_epilogue.py")
         if any(
-            m.grouped_products and m.tiled_adapter in ("pointer", "pointer-grad")
+            m.grouped_products
+            and m.tiled_adapter
+            in ("pointer", "pointer-grad", "pointer-meta", "pointer-layout")
             for m in experts
         ):
             files.append("inkling_pointer.py")

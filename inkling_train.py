@@ -211,22 +211,50 @@ def chunked_training_loss(model, ids, targets, chunk_rows):
 
 
 def chunked_head_loss(model, hidden, targets, chunk_rows):
-    def block_loss(block, labels):
-        logits = model.logit_softcap(model.lm_head(block).float())
-        return F.cross_entropy(logits, labels, reduction="sum")
+    mode = os.getenv("INKLING_HEAD_LOSS", "0")
+    if mode not in ("0", "fused", "retain", "compact"):
+        raise ValueError("INKLING_HEAD_LOSS must be 0, fused, retain or compact")
+    if mode != "0":
+        from transformers.models.inkling2_loop.modeling_inkling2_loop import (
+            Inkling2LoopSoftcap,
+        )
 
-    losses = [
-        checkpoint(
-            block_loss,
-            block,
-            labels,
-            use_reentrant=False,
-            context_fn=checkpoint_trace_contexts,
+        from inkling_head_loss import CompactSoftcappedLoss, SoftcappedLoss
+
+    custom = (
+        mode != "0"
+        and hidden.is_cuda
+        and isinstance(model.logit_softcap, Inkling2LoopSoftcap)
+    )
+
+    def block_loss(block, labels):
+        logits = model.lm_head(block)
+        if custom:
+            loss = (
+                CompactSoftcappedLoss
+                if mode == "compact" and logits.dtype == torch.bfloat16
+                else SoftcappedLoss
+            )
+            return loss.apply(logits, labels, model.logit_softcap.softcap)
+        return F.cross_entropy(
+            model.logit_softcap(logits.float()), labels, reduction="sum"
         )
-        for block, labels in zip(
-            hidden.split(chunk_rows), targets.split(chunk_rows), strict=True
-        )
-    ]
+
+    losses = []
+    for block, labels in zip(
+        hidden.split(chunk_rows), targets.split(chunk_rows), strict=True
+    ):
+        if custom and mode in ("retain", "compact"):
+            loss = block_loss(block, labels)
+        else:
+            loss = checkpoint(
+                block_loss,
+                block,
+                labels,
+                use_reentrant=False,
+                context_fn=checkpoint_trace_contexts,
+            )
+        losses.append(loss)
     return torch.stack(losses).sum() / targets.numel()
 
 
@@ -410,12 +438,14 @@ def train(args, tokenizer):
         identity["loss_chunk_rows"] = args.loss_chunk_rows
     if args.cache_controls:
         identity["cache_controls"] = True
+    if args.loss_chunk_rows and os.getenv("INKLING_HEAD_LOSS", "0") != "0":
+        identity["head_loss"] = os.environ["INKLING_HEAD_LOSS"]
     if model.fast_relative_bias:
         identity["fast_relative_bias"] = model.fast_relative_bias
     if model.fused_rms:
         identity["fused_rms"] = model.fused_rms
     if model.message_mix:
-        identity["message_mix"] = True
+        identity["message_mix"] = model.message_mix
     if model.joined_residual:
         identity["joined_residual"] = model.joined_residual
     if torch.get_float32_matmul_precision() != "highest":
@@ -430,6 +460,12 @@ def train(args, tokenizer):
     if experts.grouped_products and args.compute == "native":
         if experts.tiled_adapter:
             identity["tiled_adapter"] = experts.tiled_adapter
+        from inkling_grouped import grouped_kernel_name
+
+        if grouped_kernel_name() != "cooperative":
+            identity["grouped_kernel"] = grouped_kernel_name()
+        if experts.pack_routed_input:
+            identity["pack_routed_input"] = True
         if experts.fused_combine:
             identity["fused_combine"] = experts.fused_combine
         identity.update(
@@ -490,6 +526,7 @@ def train(args, tokenizer):
         stage="load",
         fused_row_scale=USE_FUSED_ROW_SCALE,
         load_s=load_s,
+        prefetch_next_shard=os.getenv("INKLING_PREFETCH_SHARD", "0") == "1",
         mmap_load=os.getenv("INKLING_MMAP_LOAD", "0") == "1",
         first_step=start,
         cuda_budget_gib=args.cuda_budget_gib,

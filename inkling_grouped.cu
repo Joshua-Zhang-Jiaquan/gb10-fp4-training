@@ -14,6 +14,11 @@ using B16 = cutlass::bfloat16_t;
 using Arch = cutlass::arch::Sm120;
 using Op = cutlass::arch::OpClassBlockScaledTensorOp;
 using Tile = Shape<_128,_128,_128>;
+#if defined(INKLING_GROUPED_PINGPONG)
+using Schedule = cutlass::gemm::KernelPtrArrayTmaWarpSpecializedPingpong;
+#else
+using Schedule = cutlass::gemm::collective::KernelScheduleAuto;
+#endif
 using Cluster = Shape<_1,_1,_1>;
 using Row = cutlass::layout::RowMajor;
 using Col = cutlass::layout::ColumnMajor;
@@ -24,7 +29,7 @@ using Epilogue = typename cutlass::epilogue::collective::CollectiveBuilder<
 using Mainloop = typename cutlass::gemm::collective::CollectiveBuilder<
     Arch, Op, F4, Row*, 32, F4, Col*, 32, float, Tile, Cluster,
     cutlass::gemm::collective::StageCountAutoCarveout<sizeof(typename Epilogue::SharedStorage)>,
-    cutlass::gemm::collective::KernelScheduleAuto>::CollectiveOp;
+    Schedule>::CollectiveOp;
 using Problems = cutlass::gemm::GroupProblemShape<Shape<int,int,int>>;
 using Kernel = cutlass::gemm::kernel::GemmUniversal<Problems,Mainloop,Epilogue>;
 using Gemm = cutlass::gemm::device::GemmUniversalAdapter<Kernel>;

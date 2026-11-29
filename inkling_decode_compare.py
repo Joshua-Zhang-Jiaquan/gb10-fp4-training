@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 from statistics import median
 
@@ -14,6 +15,21 @@ from inkling_model import InklingExperts, load_packed
 
 
 def select(model, enabled, feature="indexed", recipe=None):
+    if feature == "expert-recipe":
+        from inkling_message import set_message_mix
+
+        os.environ["INKLING_GROUPED_KERNEL"] = (
+            recipe["grouped_kernel"] if enabled else "cooperative"
+        )
+        set_message_mix(model, recipe["message_mix"] if enabled else False)
+        for layer in model.modules():
+            if isinstance(layer, InklingExperts):
+                layer.tiled_adapter = (
+                    recipe["tiled_adapter"] if enabled else "pointer-grad"
+                )
+                layer.fused_combine = recipe["fused_combine"] if enabled else "ordered"
+                layer.pack_routed_input = enabled and recipe["pack_routed_input"]
+        return
     if feature == "residual-recipe":
         from inkling_message import set_message_mix
         from inkling_relative import set_relative_bias
@@ -131,6 +147,21 @@ def compare(args):
         if args.feature == "residual-recipe"
         else None
     )
+    if args.feature == "expert-recipe":
+        experts = [m for m in model.modules() if isinstance(m, InklingExperts)]
+        if not experts or any(not m.grouped_products for m in experts):
+            raise ValueError("expert recipe comparison requires grouped products")
+        from inkling_grouped import grouped_kernel_name
+
+        recipe = {
+            "message_mix": model.message_mix,
+            "grouped_kernel": grouped_kernel_name(),
+        }
+        for name in ("tiled_adapter", "fused_combine", "pack_routed_input"):
+            values = {getattr(m, name) for m in experts}
+            if len(values) != 1:
+                raise ValueError("expected uniform expert backend settings")
+            recipe[name] = values.pop()
     outputs, trials = {}, []
     for enabled in (False, True):
         select(model, enabled, args.feature, recipe)
@@ -162,6 +193,7 @@ def compare(args):
         "residual-direct",
         "residual-reuse",
         "residual-recipe",
+        "expert-recipe",
         "message-mix",
     )
     mismatch = (
@@ -234,6 +266,7 @@ if __name__ == "__main__":
             "residual-direct",
             "residual-reuse",
             "residual-recipe",
+            "expert-recipe",
             "message-mix",
             "routing",
             "routing-rms",

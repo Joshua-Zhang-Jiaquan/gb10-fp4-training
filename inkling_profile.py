@@ -49,6 +49,15 @@ def projection_intervals(enabled):
 
                 stack.enter_context(patch.object(module, symbol, measured))
 
+            import inkling_pointer as pointer
+
+            for fn in (
+                "make_pointers",
+                "pointer_layout",
+                "contract_rows",
+                "weight_gradient",
+            ):
+                instrument(pointer, fn, fn)
             for module in (grouped, weights):
                 instrument(module, "token_operands", "activation_pack")
                 instrument(module, "scale_product", "row_scaling")
@@ -322,6 +331,9 @@ def capture_update(
         "grouped_products": expert.grouped_products,
         "segmented_adapter": expert.segmented_adapter,
         "tiled_adapter": expert.tiled_adapter,
+        "pack_routed_input": expert.pack_routed_input,
+        "head_loss": os.environ.get("INKLING_HEAD_LOSS", "0"),
+        "grouped_kernel": os.environ.get("INKLING_GROUPED_KERNEL", "cooperative"),
         "fused_swiglu": expert.fused_swiglu,
         "fused_combine": expert.fused_combine,
         "forward_s": start.elapsed_time(after_forward) / 1000,
@@ -450,6 +462,9 @@ def capture(action, model_dir, data, out, cuda_events=False):
         "fused_combine": net.model.layers[0].mlp.experts.fused_combine,
         "segmented_adapter": net.model.layers[0].mlp.experts.segmented_adapter,
         "tiled_adapter": net.model.layers[0].mlp.experts.tiled_adapter,
+        "pack_routed_input": net.model.layers[0].mlp.experts.pack_routed_input,
+        "head_loss": os.environ.get("INKLING_HEAD_LOSS", "0"),
+        "grouped_kernel": os.environ.get("INKLING_GROUPED_KERNEL", "cooperative"),
         "fused_swiglu": net.model.layers[0].mlp.experts.fused_swiglu,
         "input_positions": 64,
         "wall_seconds_with_profiler": seconds,

@@ -1,6 +1,7 @@
 """Packed variable-length expert projections, with one shared master per expert."""
 
 import ctypes
+import os
 from contextlib import nullcontext
 from functools import cache
 from pathlib import Path
@@ -13,9 +14,23 @@ from inkling_weights import scale_product, token_operands
 from native import current_trace, trace_launches
 
 
-@cache
+def grouped_kernel_name():
+    name = os.environ.get("INKLING_GROUPED_KERNEL", "cooperative")
+    if name not in ("cooperative", "pingpong"):
+        raise ValueError("expected cooperative or pingpong grouped kernel")
+    return name
+
+
 def library():
-    lib = ctypes.CDLL(str(Path(__file__).parent / "build/libinkling_grouped.so"))
+    return grouped_library(grouped_kernel_name())
+
+
+@cache
+def grouped_library(name):
+    suffix = "" if name == "cooperative" else "-" + name
+    lib = ctypes.CDLL(
+        str(Path(__file__).parent / f"build/libinkling_grouped{suffix}.so")
+    )
     ptr = ctypes.c_void_p
     lib.grouped_metadata_bytes.argtypes = []
     lib.grouped_metadata_bytes.restype = ctypes.c_size_t
@@ -28,7 +43,8 @@ def library():
 
 def weight_scales(master, scales, transpose, stream):
     entries = master.__dict__.setdefault("_grouped_layouts", {})
-    previous = entries.get(transpose)
+    key = (grouped_kernel_name(), transpose)
+    previous = entries.get(key)
     version = None if torch.is_inference(scales) else scales._version
     if (
         previous
@@ -53,11 +69,11 @@ def weight_scales(master, scales, transpose, stream):
         raise RuntimeError(f"grouped weight scale layout returned {rc}")
     if version is not None:
         ready = stream.record_event()
-        entries[transpose] = (ref(scales), version, arranged, ready, stream)
+        entries[key] = (ref(scales), version, arranged, ready, stream)
     return arranged
 
 
-def product(x, ends, master, transpose):
+def product(x, ends, master, transpose, packed=None):
     """Multiply sorted rows. Ends are the inclusive-prefix lengths from routing."""
     bq, sb, bg = master.operands(transpose)
     e, n, half_k = bq.shape
@@ -85,7 +101,9 @@ def product(x, ends, master, transpose):
         or any(t.device != x.device or not t.is_contiguous() for t in (bq, sb, bg))
     ):
         raise ValueError("unsupported grouped expert operands")
-    (aq, sa, _), gains = token_operands(x.unsqueeze(0))
+    (aq, sa, _), gains = (
+        packed if packed is not None else token_operands(x.unsqueeze(0))
+    )
     with torch.cuda.device(x.device):
         stream = torch.cuda.current_stream()
         records = current_trace()
@@ -122,6 +140,7 @@ def product(x, ends, master, transpose):
                     end,
                     {
                         "kernel": "grouped_cutlass_sm121a",
+                        "schedule": grouped_kernel_name(),
                         "experts": e,
                         "assignments": rows,
                         "n": n,
@@ -135,17 +154,19 @@ def product(x, ends, master, transpose):
 
 class GroupedBase(torch.autograd.Function):
     @staticmethod
-    def forward(ctx, x, ends, master):
+    def forward(ctx, x, ends, master, packed=None):
         ctx.master = master
         ctx.trace = current_trace()
         ctx.save_for_backward(ends)
-        return product(x, ends, master, False)
+        return product(x, ends, master, False, packed)
 
     @staticmethod
     def backward(ctx, dy):
         (ends,) = ctx.saved_tensors
         with trace_launches(ctx.trace) if ctx.trace is not None else nullcontext():
-            return product(dy.contiguous(), ends, ctx.master, True), None, None
+            return (product(dy.contiguous(), ends, ctx.master, True), None, None, None)[
+                : len(ctx.needs_input_grad)
+            ]
 
 
 def adapter_tiles(groups, ends, tile=128, *, trim=False):
@@ -242,9 +263,11 @@ def tiled_adapter(layer, x, layout, fp32_grad=False):
     return out.flatten(0, 1).index_select(0, slots)
 
 
-def projection(layer, x, ends, segmented=False, layout=None, fp32_grad=False):
+def projection(
+    layer, x, ends, segmented=False, layout=None, fp32_grad=False, packed=None
+):
     x = x.bfloat16().contiguous()
-    y = GroupedBase.apply(x, ends, layer.master)
+    y = GroupedBase.apply(x, ends, layer.master, packed)
     if layer.rows != y.shape[1]:
         y = y[:, : layer.rows]
     if layer.rank:
@@ -259,7 +282,14 @@ def projection(layer, x, ends, segmented=False, layout=None, fp32_grad=False):
             from inkling_tile_epilogue import TiledProjection
 
             return TiledProjection.apply(
-                y, x, layer.a, layer.b, *layout, layer.factor, fp32_grad
+                y,
+                x,
+                layer.a,
+                layer.b,
+                *layout[:4],
+                layer.factor,
+                fp32_grad,
+                *layout[4:],
             )
         if layout is not None:
             delta = tiled_adapter(layer, x, layout, fp32_grad)
@@ -340,36 +370,46 @@ class CappedSwiGLU(torch.autograd.Function):
         return activation_op(x, dy, *ctx.caps), None, None
 
 
+def inverse_permutation(order):
+    restore = torch.empty_like(order)
+    restore.scatter_(0, order, torch.arange(order.numel(), device=order.device))
+    return restore
+
+
 def routed(experts, x, indices, weights):
     groups, order = indices.flatten().sort(stable=True)
     # searchsorted has fixed output size, so the host never reads an expert count.
     ids = torch.arange(experts.count, device=x.device, dtype=groups.dtype)
     ends = torch.searchsorted(groups, ids, right=True, out_int32=True)
     routed_x = x.index_select(0, order // indices.size(1))
-    layout = (
-        adapter_tiles(
-            groups,
-            ends,
-            trim=experts.tiled_adapter
-            in (
+    layout = None
+    fp32_grad = False if experts.tiled_adapter == "bf16" else experts.tiled_adapter
+    if experts.tiled_adapter and (experts.up.rank or experts.down.rank):
+        if fp32_grad == "pointer-layout":
+            from inkling_pointer import pointer_layout
+
+            layout = pointer_layout(ends, groups.numel())
+        else:
+            trim = fp32_grad in (
                 "epilogue-trim",
                 "direct",
                 "tile-sum",
                 "serial",
                 "pointer",
                 "pointer-grad",
-            ),
-        )
-        if experts.tiled_adapter and (experts.up.rank or experts.down.rank)
-        else None
-    )
-    fp32_grad = False if experts.tiled_adapter == "bf16" else experts.tiled_adapter
-    if layout is not None and fp32_grad in TILE_EPILOGUES:
-        from inkling_tile_epilogue import tile_sources
+                "pointer-meta",
+            )
+            layout = adapter_tiles(groups, ends, trim=trim)
+            if fp32_grad in TILE_EPILOGUES:
+                from inkling_tile_epilogue import tile_sources
 
-        layout = (*layout, tile_sources(*layout))
+                layout = (*layout, tile_sources(*layout))
+    restore, packed = None, None
+    if experts.pack_routed_input and indices.size(1) == 8:
+        restore = inverse_permutation(order)
+        packed = token_operands(x.unsqueeze(0), restore=restore)
     pair = projection(
-        experts.up, routed_x, ends, experts.segmented_adapter, layout, fp32_grad
+        experts.up, routed_x, ends, experts.segmented_adapter, layout, fp32_grad, packed
     )
     if experts.fused_swiglu:
         kernel = CappedSwiGLU
@@ -393,12 +433,14 @@ def routed(experts, x, indices, weights):
     values = projection(
         experts.down, active, ends, experts.segmented_adapter, layout, fp32_grad
     )
-    restore = torch.empty_like(order)
-    restore.scatter_(0, order, torch.arange(order.numel(), device=x.device))
-    if experts.fused_combine == "ordered" and indices.size(1) == 8:
+    if restore is None:
+        restore = inverse_permutation(order)
+    if experts.fused_combine in ("ordered", "ordered-dx") and indices.size(1) == 8:
         from inkling_combine import OrderedCombine
 
-        return OrderedCombine.apply(values, restore, weights, x.dtype)
+        return OrderedCombine.apply(
+            values, restore, weights, x.dtype, experts.fused_combine == "ordered-dx"
+        )
     if experts.fused_combine is True:
         from inkling_combine import Combine
 

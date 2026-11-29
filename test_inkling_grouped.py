@@ -72,6 +72,81 @@ class GroupedTest(unittest.TestCase):
                 ((a.float() - b.float()).norm() / b.float().norm()).item(), 0.0005
             )
 
+    def test_fused_head_loss(self):
+        from inkling_head_loss import CompactSoftcappedLoss, SoftcappedLoss
+
+        torch.manual_seed(599)
+        for width in (257, 200058):
+            for dtype in (torch.float32, torch.bfloat16):
+                logits = (torch.randn(9, width + 6, dtype=dtype, device="cuda") * 8)[
+                    :, :width
+                ].requires_grad_()
+                labels = torch.randint(width, (9,), device="cuda")
+                labels[0] = -100
+                scale = 30.0
+                ref = torch.nn.functional.cross_entropy(
+                    (logits.float() / scale).tanh() * scale, labels, reduction="sum"
+                )
+                for loss_fn in (
+                    (SoftcappedLoss, CompactSoftcappedLoss)
+                    if dtype == torch.bfloat16
+                    else (SoftcappedLoss,)
+                ):
+                    got = loss_fn.apply(logits, labels, scale)
+                    for gain in (0.00048828125, 0.7):
+                        dy = torch.tensor(gain, device="cuda")
+                        actual = torch.autograd.grad(
+                            got, logits, dy, retain_graph=True
+                        )[0]
+                        expected = torch.autograd.grad(
+                            ref, logits, dy, retain_graph=True
+                        )[0]
+                        with self.subTest(
+                            implementation=loss_fn.__name__,
+                            width=width,
+                            dtype=dtype,
+                            gain=gain,
+                        ):
+                            torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+                    torch.testing.assert_close(got, ref, rtol=0, atol=0)
+
+    def test_compact_head_across_streams(self):
+        from inkling_head_loss import CompactSoftcappedLoss, head_table
+
+        logits = torch.randn(
+            8, 257, device="cuda", dtype=torch.bfloat16, requires_grad=True
+        )
+        labels = torch.arange(8, device="cuda")
+        cap = 31.0
+        main = torch.cuda.current_stream()
+        producer = torch.cuda.Stream()
+        with torch.cuda.stream(producer):
+            head_table(logits.device, cap)
+        actual = CompactSoftcappedLoss.apply(logits, labels, cap)
+        expected = torch.nn.functional.cross_entropy(
+            (logits.float() / cap).tanh() * cap, labels, reduction="sum"
+        )
+        for a, b in zip(
+            (actual, *torch.autograd.grad(actual, logits)),
+            (expected, *torch.autograd.grad(expected, logits)),
+            strict=True,
+        ):
+            torch.testing.assert_close(a, b, rtol=0, atol=0)
+        main.synchronize()
+
+    def test_routed_token_pack(self):
+        from inkling_weights import token_operands
+
+        torch.manual_seed(639)
+        for n, k in ((1, 64), (19, 128), (73, 2304)):
+            x = torch.randn(1, n, k, device="cuda", dtype=torch.bfloat16)
+            order = torch.randperm(n * 8, device="cuda")
+            restore = torch.argsort(order)
+            a, g = token_operands(x, restore=restore)
+            b, h = token_operands(x[:, order // 8])
+            for actual, expected in zip((*a, g), (*b, h), strict=True):
+                torch.testing.assert_close(actual, expected, atol=0, rtol=0)
+
     def test_chunked_loss(self):
         torch.manual_seed(182)
         emb = torch.nn.Embedding(31, 16, device="cuda")

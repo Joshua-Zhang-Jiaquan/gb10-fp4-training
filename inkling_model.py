@@ -24,6 +24,8 @@ TILE_EPILOGUES = frozenset(
         "serial",
         "pointer",
         "pointer-grad",
+        "pointer-meta",
+        "pointer-layout",
         "device",
     )
 )
@@ -84,9 +86,12 @@ class InklingExperts(nn.Module):
         self.count = old.num_experts
         self.indexed_decode = True
         combine_mode = os.environ.get("INKLING_FUSED_COMBINE", "0")
-        if combine_mode not in ("0", "1", "ordered"):
-            raise ValueError("INKLING_FUSED_COMBINE must be 0, 1 or ordered")
-        self.fused_combine = {"0": False, "1": True, "ordered": "ordered"}[combine_mode]
+        if combine_mode not in ("0", "1", "ordered", "ordered-dx"):
+            raise ValueError(
+                "INKLING_FUSED_COMBINE must be 0, 1, ordered or ordered-dx"
+            )
+        self.fused_combine = {"0": False, "1": True}.get(combine_mode, combine_mode)
+        self.pack_routed_input = os.getenv("INKLING_PACK_ROUTED_INPUT", "0") == "1"
         self.grouped_products = os.environ.get("INKLING_GROUPED_EXPERTS", "0") == "1"
         activation_mode = os.environ.get("INKLING_FUSED_SWIGLU", "0")
         if activation_mode not in (
@@ -390,7 +395,22 @@ def load_packed(path):
         convert_linears(model)
         convert_rest(model, manifest["dtypes"])
     mmap_load = os.getenv("INKLING_MMAP_LOAD", "0") == "1"
-    for name, mod in checkpoint_groups(model):
+    groups = list(checkpoint_groups(model))
+    prefetch = os.getenv("INKLING_PREFETCH_SHARD", "0") == "1"
+    if prefetch and not hasattr(os, "posix_fadvise"):
+        raise ValueError("shard read-ahead requires POSIX file advice")
+    for i, (name, mod) in enumerate(groups):
+        if prefetch and i + 1 < len(groups):
+            # Queue the beginning of the next shard while loading the current one.
+            # Bounded hints use the page cache and allocate no second Python tensor.
+            with (path / f"{groups[i + 1][0]}.pt").open("rb") as upcoming:
+                fd = upcoming.fileno()
+                length = min(os.fstat(fd).st_size, 64 << 20)
+                chunk = 2 << 20
+                for offset in range(0, length, chunk):
+                    os.posix_fadvise(
+                        fd, offset, min(chunk, length - offset), os.POSIX_FADV_WILLNEED
+                    )
         state = torch.load(
             path / f"{name}.pt", weights_only=True, map_location="cuda", mmap=mmap_load
         )
@@ -438,11 +458,14 @@ def load_packed(path):
         from inkling_residual import set_joined_residual
 
         set_joined_residual(model, model.joined_residual)
-    model.message_mix = os.getenv("INKLING_MESSAGE_MIX", "0") == "1"
+    message_mode = os.getenv("INKLING_MESSAGE_MIX", "0")
+    if message_mode not in ("0", "1", "derivative", "edges"):
+        raise ValueError("expected INKLING_MESSAGE_MIX=0, 1, derivative or edges")
+    model.message_mix = {"0": False, "1": True}.get(message_mode, message_mode)
     if model.message_mix:
         from inkling_message import set_message_mix
 
-        set_message_mix(model, True)
+        set_message_mix(model, model.message_mix)
     return model.eval(), manifest["dtypes"]
 
 

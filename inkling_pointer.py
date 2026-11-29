@@ -66,7 +66,131 @@ def launch(ap, bp, cp, ta, tb, m, n, k, lda, ldb, ldc, output_type):
         raise RuntimeError(f"cuBLAS pointer-array GEMM returned status {rc}")
 
 
-def contract_rows(x, weight, owners, source, tile):
+@triton.jit
+def _tile_ends(Ends, Bounds, E: tl.constexpr, Tile: tl.constexpr, Block: tl.constexpr):
+    e = tl.arange(0, Block)
+    stop = tl.load(Ends + e, e < E, 0)
+    start = tl.load(Ends + e - 1, (e > 0) & (e < E), 0)
+    count = (stop - start + Tile - 1) // Tile
+    tl.store(Bounds + 1 + e, tl.cumsum(count, axis=0), e < E)
+    tl.store(Bounds, 0)
+
+
+@triton.jit
+def _route_tiles(
+    Ends,
+    Bounds,
+    Owners,
+    Slots,
+    Source,
+    E: tl.constexpr,
+    Steps: tl.constexpr,
+    Tile: tl.constexpr,
+):
+    tile = tl.program_id(0)
+    lo, hi = 0, E
+    for _ in tl.static_range(Steps):
+        mid = (lo + hi) // 2
+        end = tl.load(Bounds + mid + 1, mid < E, 2147483647)
+        lo = tl.where(end <= tile, mid + 1, lo)
+        hi = tl.where(end <= tile, hi, mid)
+    owner = lo
+    tl.store(Owners + tile, owner)
+    first = tl.load(Ends + owner - 1, owner > 0, 0)
+    end = tl.load(Ends + owner)
+    row = first + (tile - tl.load(Bounds + owner)) * Tile + tl.arange(0, Tile)
+    slot = tile * Tile + tl.arange(0, Tile)
+    tl.store(Source + slot, tl.where(row < end, row, -1))
+    tl.store(Slots + row, slot, row < end)
+
+
+def pointer_layout(ends, rows, tile=128):
+    """Build both directions of the row map and reusable expert tile boundaries."""
+    experts = ends.numel()
+    bounds = ends.new_empty(experts + 1)
+    with torch.cuda.device(ends.device):
+        _tile_ends[(1,)](ends, bounds, experts, tile, triton.next_power_of_2(experts))
+        # A trimmed grid requires one scalar read, shared by both projections.
+        capacity = int(bounds[-1])
+        owners = ends.new_empty(capacity, dtype=torch.long)
+        slots = ends.new_empty(rows, dtype=torch.long)
+        source = ends.new_empty(capacity * tile)
+        if capacity:
+            _route_tiles[(capacity,)](
+                ends, bounds, owners, slots, source, experts, experts.bit_length(), tile
+            )
+    return owners, slots, tile, source, bounds
+
+
+@triton.jit
+def _make_pointers(
+    X,
+    Edge,
+    Other,
+    Out,
+    Source,
+    Owners,
+    Ptrs,
+    N,
+    Rows,
+    TailStart,
+    Tile: tl.constexpr,
+    Width: tl.constexpr,
+    Rank: tl.constexpr,
+    Gradient: tl.constexpr,
+    Block: tl.constexpr,
+):
+    tile = tl.program_id(0) * Block + tl.arange(0, Block)
+    valid = tile < N
+    owner = tl.load(Owners + tile, valid, 0).to(tl.int64)
+    first = tl.maximum(tl.load(Source + tile * Tile, valid, 0), 0).to(tl.int64)
+    idx = tile.to(tl.int64)
+    if Gradient:
+        incomplete = tl.load(Source + tile * Tile + Tile - 1, valid, -1) < 0
+        wide = tl.where(
+            incomplete,
+            (Edge + owner * Tile * Width).to(tl.int64),
+            (X + first * Width).to(tl.int64),
+        )
+        other = Other + idx * Tile * Rank
+        output = Out + idx * Width * Rank
+    else:
+        wide = tl.where(
+            first + Tile <= Rows,
+            (X + first * Width).to(tl.int64),
+            (Edge + (first - TailStart) * Width).to(tl.int64),
+        )
+        other = Other + owner * Width * Rank
+        output = Out + idx * Tile * Rank
+    tl.store(Ptrs + idx, wide, valid)
+    tl.store(Ptrs + N + idx, other.to(tl.int64), valid)
+    tl.store(Ptrs + 2 * N + idx, output.to(tl.int64), valid)
+
+
+def make_pointers(x, edge, other, out, source, owners, tile, rank, gradient):
+    n = owners.numel()
+    pointers = owners.new_empty((3, n), dtype=torch.int64)
+    _make_pointers[(triton.cdiv(n, 128),)](
+        x,
+        edge,
+        other,
+        out,
+        source,
+        owners,
+        pointers,
+        n,
+        x.size(0),
+        max(0, x.size(0) - tile),
+        tile,
+        x.size(1),
+        rank,
+        gradient,
+        128,
+    )
+    return pointers.unbind(0)
+
+
+def contract_rows(x, weight, owners, source, tile, *, fused_pointers=False):
     # x is compact [row,width]. weight is [expert,rank,width] or its strided view.
     width, rank = x.size(1), weight.size(1)
     transposed = weight.stride(2) == 1
@@ -86,24 +210,29 @@ def contract_rows(x, weight, owners, source, tile):
     if not owners.numel():
         return out
     with torch.cuda.device(x.device):
-        first = source[:, 0].long().clamp_min_(0)
         rows = x.size(0)
         # Rows past an expert's end have independent outputs and are discarded.
         # Protect the final partial tile from reading beyond the allocation.
         tail_start = max(0, rows - tile)
         tail = F.pad(x[tail_start:], (0, 0, 0, tile - 1))
-        row_bytes = width * x.element_size()
-        xp = torch.where(
-            first + tile <= rows,
-            x.data_ptr() + first * row_bytes,
-            tail.data_ptr() + (first - tail_start) * row_bytes,
-        )
-        wp = weight.data_ptr() + owners.long() * (
-            weight.stride(0) * weight.element_size()
-        )
-        yp = out.data_ptr() + torch.arange(owners.numel(), device=x.device) * (
-            tile * rank * out.element_size()
-        )
+        if fused_pointers:
+            xp, wp, yp = make_pointers(
+                x, tail, weight, out, source, owners, tile, rank, False
+            )
+        else:
+            first = source[:, 0].long().clamp_min_(0)
+            row_bytes = width * x.element_size()
+            xp = torch.where(
+                first + tile <= rows,
+                x.data_ptr() + first * row_bytes,
+                tail.data_ptr() + (first - tail_start) * row_bytes,
+            )
+            wp = weight.data_ptr() + owners.long() * (
+                weight.stride(0) * weight.element_size()
+            )
+            yp = out.data_ptr() + torch.arange(owners.numel(), device=x.device) * (
+                tile * rank * out.element_size()
+            )
         launch(
             wp,
             xp,
@@ -151,7 +280,9 @@ def _boundary_tiles(
             tl.store(Edges + expert.to(tl.int64) * Tile * Width + i, value, valid)
 
 
-def weight_gradient(wide, narrow, owners, source, bounds, transposed):
+def weight_gradient(
+    wide, narrow, owners, source, bounds, transposed, *, fused_pointers=False
+):
     """Compute each 128-row FP32 partial with exact zero padding at expert boundaries."""
     from inkling_tile_epilogue import tile_gradient
 
@@ -164,16 +295,21 @@ def weight_gradient(wide, narrow, owners, source, bounds, transposed):
         _boundary_tiles[(edges.size(0), triton.cdiv(tile * width, 2048))](
             wide, source, bounds, edges, tile, width, 2048
         )
-        rows = source.view(tiles, tile)
-        row_bytes = width * wide.element_size()
-        wp = torch.where(
-            rows[:, -1] < 0,
-            edges.data_ptr() + owners.long() * (tile * row_bytes),
-            wide.data_ptr() + rows[:, 0].long() * row_bytes,
-        )
-        ids = torch.arange(tiles, device=wide.device)
-        nptr = narrow.data_ptr() + ids * (tile * rank * narrow.element_size())
-        pp = partial.data_ptr() + ids * (width * rank * partial.element_size())
+        if fused_pointers:
+            wp, nptr, pp = make_pointers(
+                wide, edges, narrow, partial, source, owners, tile, rank, True
+            )
+        else:
+            rows = source.view(tiles, tile)
+            row_bytes = width * wide.element_size()
+            wp = torch.where(
+                rows[:, -1] < 0,
+                edges.data_ptr() + owners.long() * (tile * row_bytes),
+                wide.data_ptr() + rows[:, 0].long() * row_bytes,
+            )
+            ids = torch.arange(tiles, device=wide.device)
+            nptr = narrow.data_ptr() + ids * (tile * rank * narrow.element_size())
+            pp = partial.data_ptr() + ids * (width * rank * partial.element_size())
         if transposed:
             launch(wp, nptr, pp, False, True, width, rank, tile, width, rank, width, 0)
         else:

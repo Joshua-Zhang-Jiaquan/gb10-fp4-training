@@ -73,14 +73,16 @@ class RouteTests(unittest.TestCase):
                     .sum(1)
                     .to(dtype)
                 )
-                actual = OrderedCombine.apply(x, restore, w, dtype)
                 dy = torch.randn(h, n, device=x.device, dtype=dtype).T
-                for a, b in zip(
-                    (ref, *torch.autograd.grad(ref, (x, w), dy)),
-                    (actual, *torch.autograd.grad(actual, (x, w), dy)),
-                    strict=True,
-                ):
-                    torch.testing.assert_close(a, b, rtol=0, atol=0)
+                expected = ref, *torch.autograd.grad(ref, (x, w), dy)
+                for direct in (False, True):
+                    actual = OrderedCombine.apply(x, restore, w, dtype, direct)
+                    for a, b in zip(
+                        expected,
+                        (actual, *torch.autograd.grad(actual, (x, w), dy)),
+                        strict=True,
+                    ):
+                        torch.testing.assert_close(a, b, rtol=0, atol=0)
 
     def test_tiled_projection(self):
         torch.manual_seed(863)
@@ -108,6 +110,7 @@ class RouteTests(unittest.TestCase):
             (2.0, trimmed, "serial"),
             (2.0, trimmed, "pointer"),
             (0.7, trimmed, "pointer-grad"),
+            (0.7, trimmed, "pointer-meta"),
         ):
             actual = TiledProjection.apply(
                 base,
@@ -128,6 +131,28 @@ class RouteTests(unittest.TestCase):
                 strict=True,
             ):
                 torch.testing.assert_close(i, j, rtol=0, atol=0)
+
+    def test_pointer_layout(self):
+        from inkling_pointer import pointer_layout
+
+        for counts in ([0], [127], [0, 257, 0, 128, 47, 0], [2, 0, 0, 0]):
+            ends = torch.tensor(counts, device="cuda", dtype=torch.int32).cumsum(
+                0, dtype=torch.int32
+            )
+            groups = torch.arange(len(counts), device="cuda").repeat_interleave(
+                torch.tensor(counts, device="cuda")
+            )
+            owners, slots, tile = adapter_tiles(groups, ends, trim=True)
+            expected_bounds = torch.searchsorted(
+                owners, torch.arange(len(counts) + 1, device="cuda"), out_int32=True
+            )
+            got = pointer_layout(ends, groups.numel())
+            for a, b in zip(
+                (got[0], got[1], got[3], got[4]),
+                (owners, slots, tile_sources(owners, slots, tile), expected_bounds),
+                strict=True,
+            ):
+                torch.testing.assert_close(a, b, rtol=0, atol=0)
 
     def test_pointer_gradient_isolates_partial_experts(self):
         from inkling_pointer import weight_gradient
@@ -152,9 +177,20 @@ class RouteTests(unittest.TestCase):
             expected = tile_gradient(
                 torch.bmm(lhs, rhs, out_dtype=torch.float32), bounds
             )
-            actual = weight_gradient(rows, narrow, owners, source, bounds, transpose)
-            torch.testing.assert_close(actual, expected, rtol=0, atol=0, equal_nan=True)
-            self.assertTrue(torch.isfinite(actual[1]).all())
+            for fused in (False, True):
+                actual = weight_gradient(
+                    rows,
+                    narrow,
+                    owners,
+                    source,
+                    bounds,
+                    transpose,
+                    fused_pointers=fused,
+                )
+                torch.testing.assert_close(
+                    actual, expected, rtol=0, atol=0, equal_nan=True
+                )
+                self.assertTrue(torch.isfinite(actual[1]).all())
 
 
 if __name__ == "__main__":

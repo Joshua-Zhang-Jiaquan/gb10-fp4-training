@@ -155,8 +155,9 @@ extern "C" int pack(const void* x,void* q,void* scales,const void* g,
 // One CTA per token makes the outer scale independent of the batch, expert
 // load and future positions. Each worker selects the lower-MAE E4M3 block
 // scale produced by mapping the maximum of its 16 values to four or six.
+template<int routes>
 __global__ void pack_token_46(const __nv_bfloat16* x, uint8_t* payload,
-                             uint8_t* scales, float* outer, int cols) {
+                             uint8_t* scales, float* outer, int cols, const int64_t* restore) {
     constexpr int threads = 128;
     __shared__ float maxima[threads];
     const int tid = threadIdx.x, row = blockIdx.x;
@@ -172,7 +173,13 @@ __global__ void pack_token_46(const __nv_bfloat16* x, uint8_t* payload,
         __syncthreads();
     }
     const float g = fmaxf(maxima[0], 1.e-20f) / 2688.f;
-    if (tid == 0) outer[row] = g;
+    size_t dest[routes];
+    #pragma unroll
+    for (int route = 0; route < routes; ++route) {
+        if constexpr (routes == 1) dest[route] = row;
+        else dest[route] = restore[size_t(row) * routes + route];
+        if (tid == 0 && dest[route] < size_t(gridDim.x) * routes) outer[dest[route]] = g;
+    }
     for (int block = tid; block < cols / 16; block += threads) {
         float values[16], amax = 0.f;
         #pragma unroll
@@ -204,18 +211,33 @@ __global__ void pack_token_46(const __nv_bfloat16* x, uint8_t* payload,
                 for (int j = 0; j < 8; ++j) best_codes[j] = codes[j];
             }
         }
-        const size_t pos = offset/16 + block;
-        scales[pos] = best_scale;
         #pragma unroll
-        for (int j = 0; j < 8; ++j) payload[8*pos+j] = best_codes[j];
+        for (int route = 0; route < routes; ++route) {
+            if constexpr (routes > 1)
+                if (dest[route] >= size_t(gridDim.x) * routes) continue;
+            const size_t pos = dest[route] * (cols/16) + block;
+            scales[pos] = best_scale;
+            #pragma unroll
+            for (int j = 0; j < 8; ++j) payload[8*pos+j] = best_codes[j];
+        }
     }
 }
 
 extern "C" int pack_tokens(const void* x, void* q, void* s, void* g,
                            int rows, int cols, cudaStream_t stream) {
     if (rows <= 0 || cols <= 0 || cols % 16) return cudaErrorInvalidValue;
-    pack_token_46<<<rows, 128, 0, stream>>>(
+    pack_token_46<1><<<rows, 128, 0, stream>>>(
         static_cast<const __nv_bfloat16*>(x), static_cast<uint8_t*>(q),
-        static_cast<uint8_t*>(s), static_cast<float*>(g), cols);
+        static_cast<uint8_t*>(s), static_cast<float*>(g), cols, nullptr);
+    return cudaGetLastError();
+}
+
+extern "C" int pack_routed_tokens(const void* x, void* q, void* s, void* g,
+                                  const int64_t* restore, int rows, int cols,
+                                  cudaStream_t stream) {
+    if (!restore || rows <= 0 || cols <= 0 || cols % 16) return cudaErrorInvalidValue;
+    pack_token_46<8><<<rows, 128, 0, stream>>>(
+        static_cast<const __nv_bfloat16*>(x), static_cast<uint8_t*>(q),
+        static_cast<uint8_t*>(s), static_cast<float*>(g), cols, restore);
     return cudaGetLastError();
 }

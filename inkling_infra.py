@@ -50,6 +50,8 @@ def worker(args):
     row = {
         "load": args.worker,
         "elapsed_s": seconds,
+        "prefetch_next_shard": args.packed
+        and os.getenv("INKLING_PREFETCH_SHARD", "0") == "1",
         "mmap_load": args.packed and os.getenv("INKLING_MMAP_LOAD", "0") == "1",
         "sentinel_logits_sha256": hashlib.sha256(
             logits.float().cpu().numpy().tobytes()

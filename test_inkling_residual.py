@@ -77,17 +77,20 @@ class ResidualTests(unittest.TestCase):
             ref = gate(hidden, message)
             dy = torch.randn_like(ref)
             expected = torch.autograd.grad(ref, (hidden, message), dy)
-            set_message_mix(gate, True)
-            out = gate(hidden, message)
-            actual = torch.autograd.grad(out, (hidden, message), dy)
-            for name, a, b in zip(
-                ("out", "hidden", "message"),
-                (out, *actual),
-                (ref, *expected),
-                strict=True,
-            ):
-                with self.subTest(name=name, contiguous=message.is_contiguous()):
-                    torch.testing.assert_close(a, b, rtol=0, atol=0)
+            for mode in (True, "derivative", "edges"):
+                set_message_mix(gate, mode)
+                out = gate(hidden, message)
+                actual = torch.autograd.grad(out, (hidden, message), dy)
+                for name, a, b in zip(
+                    ("out", "hidden", "message"),
+                    (out, *actual),
+                    (ref, *expected),
+                    strict=True,
+                ):
+                    with self.subTest(
+                        mode=mode, name=name, contiguous=message.is_contiguous()
+                    ):
+                        torch.testing.assert_close(a, b, rtol=0, atol=0)
 
     def test_stack_and_attention(self):
         torch.manual_seed(718)

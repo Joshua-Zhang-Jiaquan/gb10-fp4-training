@@ -10,9 +10,43 @@ import numpy as np
 import torch
 
 from inkling_eval import benchmark_inference
+from inkling_timings import replay_checks
 
 
 class BenchmarkResume(TestCase):
+    def test_replay_compares_losses_and_document_identity(self):
+        with TemporaryDirectory() as tmp:
+            folders = [Path(tmp) / name for name in ("before", "after")]
+            dev = {
+                "split": "dev",
+                "documents": [{"doc": 4, "n": 8, "nll_sum": 12.0}],
+                "nats_per_target": 1.5,
+                "prompts": [],
+                "sample_sha256": "a",
+            }
+            for i, folder in enumerate(folders):
+                (folder / "live").mkdir(parents=True)
+                (folder / "updates.jsonl").write_text(
+                    json.dumps({"stage": "update", "step": 1, "loss": 2.0 + i})
+                )
+                (folder / "bench-state.json").write_text(
+                    json.dumps(
+                        {
+                            "parameter_and_optimizer_sha256": str(i),
+                            "cuda_rng_sha256": "same",
+                        }
+                    )
+                )
+                (folder / "live/dev.json").write_text(json.dumps(dev))
+            checks = replay_checks(*folders)
+            self.assertEqual(checks["first_different_update_loss"], 1)
+            self.assertFalse(checks["adapters_and_optimizer_equal"])
+            self.assertTrue(checks["document_losses_equal"])
+            dev["documents"][0]["doc"] = 5
+            (folders[1] / "live/dev.json").write_text(json.dumps(dev))
+            with self.assertRaisesRegex(ValueError, "documents"):
+                replay_checks(*folders)
+
     def test_kernel_change_invalidates_truncated_run(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp)

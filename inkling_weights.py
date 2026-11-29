@@ -134,19 +134,47 @@ def unpack_value(q, s, g, dtype):
     return out
 
 
-def token_operands(x):
+@cache
+def routed_pack_kernel():
+    fn = ctypes.CDLL(
+        str(Path(__file__).parent / "build/libnvfp4.so")
+    ).pack_routed_tokens
+    fn.argtypes = [ctypes.c_void_p] * 5 + [ctypes.c_int] * 2 + [ctypes.c_void_p]
+    fn.restype = ctypes.c_int
+    return fn
+
+
+def token_operands(x, *, restore=None):
     x = x.bfloat16().contiguous()
     e, m, k = x.shape
     if not x.is_cuda or k % 16 or not e * m:
         raise ValueError("expected nonempty CUDA token rows, width divisible by 16")
-    q = x.new_empty(e, m, k // 2, dtype=torch.uint8)
-    s = x.new_empty(e, m, k // 16, dtype=torch.uint8)
-    outer = x.new_empty(e, m, 1, dtype=torch.float32)
+    out_rows = m
+    if restore is not None:
+        if (
+            e != 1
+            or restore.shape != (m * 8,)
+            or restore.device != x.device
+            or restore.dtype != torch.int64
+            or not restore.is_contiguous()
+        ):
+            raise ValueError(
+                "expected a contiguous eight-way inverse routing permutation"
+            )
+        out_rows *= 8
+    q = x.new_empty(e, out_rows, k // 2, dtype=torch.uint8)
+    s = x.new_empty(e, out_rows, k // 16, dtype=torch.uint8)
+    outer = x.new_empty(e, out_rows, 1, dtype=torch.float32)
     with torch.cuda.device(x.device):
         stream = torch.cuda.current_stream()
-        rc = _pack_tokens(
-            *(v.data_ptr() for v in (x, q, s, outer)), e * m, k, stream.cuda_stream
-        )
+        pointers = (x.data_ptr(), q.data_ptr(), s.data_ptr(), outer.data_ptr())
+        if restore is None:
+            rc = _pack_tokens(*pointers, e * m, k, stream.cuda_stream)
+        else:
+            rc = routed_pack_kernel()(
+                *pointers, restore.data_ptr(), m, k, stream.cuda_stream
+            )
+            restore.record_stream(stream)
         if rc:
             raise RuntimeError(f"per-token NVFP4 pack returned CUDA status {rc}")
         x.record_stream(stream)
