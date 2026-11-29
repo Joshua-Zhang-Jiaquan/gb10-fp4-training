@@ -7,11 +7,13 @@ import json
 import os
 import resource
 import time
+from contextlib import nullcontext
 from pathlib import Path
 
 import numpy as np
 import torch
 from torch.nn import functional as F
+from torch.nn.utils.parametrize import cached
 from torch.utils.checkpoint import checkpoint
 from transformers import AutoTokenizer
 
@@ -34,7 +36,7 @@ from inkling_model import (
     save_packed,
 )
 from inkling_weights import USE_FUSED_ROW_SCALE, USE_FUSED_UNPACK, InklingProjection
-from native import trace_launches
+from native import current_trace, summarize_trace, trace_launches
 
 
 def clock():
@@ -139,6 +141,12 @@ def prepare(args, tokenizer):
     )
 
 
+def checkpoint_trace_contexts():
+    records = current_trace()
+    replay = trace_launches(records) if records is not None else nullcontext()
+    return nullcontext(), replay
+
+
 def chunked_training_loss(model, ids, targets, chunk_rows):
     hidden = model.model(input_ids=ids, use_cache=False).last_hidden_state.flatten(0, 1)
 
@@ -147,7 +155,13 @@ def chunked_training_loss(model, ids, targets, chunk_rows):
         return F.cross_entropy(logits, labels, reduction="sum")
 
     losses = [
-        checkpoint(block_loss, block, labels, use_reentrant=False)
+        checkpoint(
+            block_loss,
+            block,
+            labels,
+            use_reentrant=False,
+            context_fn=checkpoint_trace_contexts,
+        )
         for block, labels in zip(
             hidden.split(chunk_rows), targets.split(chunk_rows), strict=True
         )
@@ -270,7 +284,10 @@ def train(args, tokenizer):
     add_adapters(model)
     if args.checkpointing:
         model.gradient_checkpointing_enable(
-            gradient_checkpointing_kwargs={"use_reentrant": False}
+            gradient_checkpointing_kwargs={
+                "use_reentrant": False,
+                "context_fn": checkpoint_trace_contexts,
+            }
         )
         if args.checkpoint_every > 1:
             for index, layer in enumerate(model.model.layers):
@@ -317,8 +334,12 @@ def train(args, tokenizer):
         identity["checkpoint_every"] = args.checkpoint_every
     if args.loss_chunk_rows:
         identity["loss_chunk_rows"] = args.loss_chunk_rows
+    if args.cache_controls:
+        identity["cache_controls"] = True
     experts = model.model.layers[0].mlp.experts
     if experts.grouped_products and args.compute == "native":
+        if experts.tiled_adapter:
+            identity["tiled_adapter"] = experts.tiled_adapter
         if experts.fused_combine:
             identity["fused_combine"] = True
         identity.update(
@@ -328,16 +349,24 @@ def train(args, tokenizer):
         )
     snapshot_path = args.out / "resume.pt"
     first = (args.round - 1) * args.steps * per_update
+
+    def step_loss(step, optimizer):
+        # Inkling's registered parametrizations are frozen packed controls.
+        # The LoRA parameters are ordinary Parameters. Discard decoded
+        # controls after each update, before any save, merge or evaluation.
+        with cached() if args.cache_controls else nullcontext():
+            return one_update(
+                model,
+                optimizer,
+                rows,
+                first + step * per_update,
+                args.microbatch,
+                args.loss_chunk_rows,
+            )
+
     if args.action == "verify":
         step = restore(args.out / "parity-step1.pt", model, opt, identity)
-        loss = one_update(
-            model,
-            opt,
-            rows,
-            first + step * per_update,
-            args.microbatch,
-            args.loss_chunk_rows,
-        )
+        loss = step_loss(step, opt)
         measured = update_signature(model, opt, loss)
         expected = json.loads((args.out / "parity-step2.json").read_text())
         save_json(
@@ -384,26 +413,9 @@ def train(args, tokenizer):
     torch.cuda.reset_peak_memory_stats()
     for step in range(start, args.stop_after or args.steps):
         t = clock()
-        if step == 1:
-            with trace_launches() as events:
-                loss = one_update(
-                    model,
-                    opt,
-                    rows,
-                    first + step * per_update,
-                    args.microbatch,
-                    args.loss_chunk_rows,
-                )
-        else:
-            events = []
-            loss = one_update(
-                model,
-                opt,
-                rows,
-                first + step * per_update,
-                args.microbatch,
-                args.loss_chunk_rows,
-            )
+        events = []
+        with trace_launches(events) if step == 1 else nullcontext():
+            loss = step_loss(step, opt)
         elapsed = clock() - t
         if not torch.isfinite(loss):
             raise FloatingPointError(f"nonfinite training loss at update {step + 1}")
@@ -423,9 +435,10 @@ def train(args, tokenizer):
             traced=bool(events),
         )
         if events:
+            records = [dict(**info, ms=a.elapsed_time(b)) for a, b, info in events]
+            save_json(args.out / "training-trace.json", records)
             save_json(
-                args.out / "training-trace.json",
-                [dict(**info, ms=a.elapsed_time(b)) for a, b, info in events],
+                args.out / "training-native-summary.json", summarize_trace(records)
             )
         if args.action == "train" and args.round == 1 and step == 0:
             snapshot(args.out / "parity-step1.pt", model, opt, 1, identity)
@@ -534,6 +547,11 @@ if __name__ == "__main__":
         help="completed round to replay under a different merge scale policy",
     )
     parser.add_argument("--checkpointing", action="store_true")
+    parser.add_argument(
+        "--cache-controls",
+        action="store_true",
+        help="cache frozen, decoded parametrized controls for one update",
+    )
     parser.add_argument(
         "--loss-chunk-rows",
         type=int,

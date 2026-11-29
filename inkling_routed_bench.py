@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 from inkling_adapter import SegmentedLinear
-from inkling_grouped import product
+from inkling_grouped import adapter_tiles, product, tiled_adapter
 from inkling_model import add_adapters, load_packed
 from inkling_weights import token_operands
 
@@ -72,14 +72,19 @@ def benchmark(args):
     out["base_dx"] = measure(
         lambda: product(dy, ends, layer.master, True), args.repeats
     )
-    for backend in ("torch_grouped", "segmented"):
+    tiles = adapter_tiles(ids, ends)
+    for backend in ("torch_grouped", "segmented", "tiled_bmm", "tiled_fp32"):
 
         def linear(values, w, backend=backend):
             if backend == "segmented":
                 return SegmentedLinear.apply(values, w, ends)
             return torch._grouped_mm(values, w.transpose(1, 2), offs=ends)
 
-        def adapter():
+        def adapter(backend=backend):
+            if backend.startswith("tiled"):
+                return tiled_adapter(
+                    layer, inputs, tiles, fp32_grad=backend == "tiled_fp32"
+                )
             return linear(linear(inputs, layer.a), layer.b)
 
         def adapter_grad():
@@ -87,6 +92,7 @@ def benchmark(args):
 
         expert.grouped_products = True
         expert.segmented_adapter = backend == "segmented"
+        expert.tiled_adapter = {"tiled_bmm": "bf16", "tiled_fp32": "fp32"}.get(backend)
 
         def expert_grad():
             tokens = x.detach().requires_grad_()

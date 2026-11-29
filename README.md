@@ -6,6 +6,8 @@ Inkling's fixed three-pass text backbone stores all 26,070,385,152 learned value
 
 The subsequent Inkling kernel audit measured **63.03 predicted tokens/s** in a five-update replay with compact expert activation and fused row scaling, with all replay losses and final training state matching the controls. [Kernel audit and related implementations](results/inkling/KERNEL-AUDIT.md)
 
+The optional SM121a grouped FP4 kernel raised a matched training replay from **66.70 to 80.57 predicted tokens/s** and reduced time to first token by **2.23–3.11×** on the standalone checkpoint. The audit includes full-update traces, fixed-weight parity, gradient comparisons and a second experiment batching the BF16 LoRA products. [Grouped kernel audit and reproduction](results/inkling/ACTIVE-ROWS.md)
+
 ## Granite results on RTX Spark N1X
 
 Both runs used Granite 3.1 3B-A800M Base, 786,432 WikiText-103 training targets and 4,096 fixed held-out targets. Native NVFP4 reached **1.65× the steady-state training throughput** of the matched BF16 control. BF16 finished with lower held-out loss by **0.2404 nats/token**.

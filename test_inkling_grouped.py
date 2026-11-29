@@ -6,13 +6,53 @@ from types import SimpleNamespace
 import torch
 
 from inkling_combine import Combine
-from inkling_grouped import CappedSwiGLU, projection, weight_scales
-from inkling_train import chunked_training_loss
+from inkling_grouped import CappedSwiGLU, adapter_tiles, projection, weight_scales
+from inkling_train import checkpoint_trace_contexts, chunked_training_loss
 from inkling_weights import InklingProjection, RowMaster
-from native import trace_launches
+from native import current_trace, summarize_trace, trace_launches
 
 
 class GroupedTest(unittest.TestCase):
+    def test_adapter_tiles(self):
+        for counts in ([0, 1, 0, 127], [129, 0, 257, 0], [0, 512], [1, 1, 1]):
+            counts = torch.tensor(counts)
+            groups = torch.arange(len(counts)).repeat_interleave(counts)
+            ends = counts.cumsum(0, dtype=torch.int32)
+            owners, slots, tile = adapter_tiles(groups, ends)
+            self.assertTrue(torch.equal(owners[slots // tile], groups))
+            self.assertEqual(slots.unique().numel(), groups.numel())
+            self.assertTrue(torch.all(slots >= 0))
+            self.assertTrue(torch.all(slots < owners.numel() * tile))
+
+    def test_trace_counts_active_rows_once(self):
+        events = [
+            {"kernel": "padded", "m": 5, "experts": 2, "k": 16, "n": 12, "ms": 2.0},
+            {
+                "kernel": "active",
+                "assignments": 7,
+                "experts": 2,
+                "k": 16,
+                "n": 12,
+                "ms": 1.0,
+            },
+        ]
+        summary = summarize_trace(events)
+        self.assertEqual(summary["padded"]["submitted_flops"], 2 * 10 * 16 * 12)
+        self.assertEqual(summary["active"]["submitted_flops"], 2 * 7 * 16 * 12)
+
+    def test_checkpoint_trace_across_backward(self):
+        def block(x):
+            current_trace().append("block")
+            return x.sin().cos()
+
+        x = torch.tensor(1.25, requires_grad=True)
+        with trace_launches() as calls:
+            y = torch.utils.checkpoint.checkpoint(
+                block, x, use_reentrant=False, context_fn=checkpoint_trace_contexts
+            )
+        y.backward()
+        self.assertEqual(calls, ["block", "block"])
+
     def test_weighted_route(self):
         torch.manual_seed(623)
         v = torch.randn(
@@ -82,16 +122,28 @@ class GroupedTest(unittest.TestCase):
             dy = torch.randn_like(ref)
             params = (x, layer.a, layer.b)
             grads = torch.autograd.grad(ref, params, dy)
-            for segmented in (False, True):
+            sorted_groups = torch.arange(
+                len(counts), device=x.device
+            ).repeat_interleave(torch.tensor(counts, device=x.device))
+            tiles = adapter_tiles(sorted_groups, ends)
+            for segmented, layout, fp32_grad in (
+                (False, None, False),
+                (True, None, False),
+                (False, tiles, False),
+                (False, tiles, True),
+            ):
                 with trace_launches() as trace:
-                    val = projection(layer, x, ends, segmented)
+                    val = projection(layer, x, ends, segmented, layout, fp32_grad)
                 actual = torch.autograd.grad(val, params, dy)
                 self.assertEqual([v["transpose"] for _, _, v in trace], [False, True])
                 for a, b in zip((val, *actual), (ref, *grads), strict=True):
                     error = (a.float() - b.float()).norm() / b.float().norm().clamp_min(
                         1e-20
                     )
-                    self.assertLess(error.item(), 0.003)
+                    self.assertLess(
+                        error.item(),
+                        0.006 if layout is not None and not fp32_grad else 0.003,
+                    )
                 self.assertTrue(
                     torch.equal(
                         actual[-1][counts.index(0)], torch.zeros_like(actual[-1][0])

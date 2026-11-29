@@ -267,6 +267,7 @@ def inference_implementation(model, backend):
             fused_combine=[m.fused_combine for m in experts],
             fused_swiglu=[m.fused_swiglu for m in experts],
             segmented_adapter=[m.segmented_adapter for m in experts],
+            tiled_adapter=[m.tiled_adapter for m in experts],
         )
         files = [
             "native.py",

@@ -74,6 +74,12 @@ class InklingExperts(nn.Module):
         self.grouped_products = os.environ.get("INKLING_GROUPED_EXPERTS", "0") == "1"
         self.fused_swiglu = os.environ.get("INKLING_FUSED_SWIGLU", "0") == "1"
         self.segmented_adapter = os.environ.get("INKLING_SEGMENTED_ADAPTER", "0") == "1"
+        tile_mode = os.environ.get("INKLING_TILED_ADAPTER", "0")
+        if tile_mode not in ("0", "1", "fp32"):
+            raise ValueError("INKLING_TILED_ADAPTER must be 0, 1 or fp32")
+        self.tiled_adapter = {"0": None, "1": "bf16", "fp32": "fp32"}[tile_mode]
+        if self.tiled_adapter and self.segmented_adapter:
+            raise ValueError("select one grouped LoRA backend")
         self.compact_activation = (
             os.environ.get("INKLING_COMPACT_EXPERT_ACTIVATION", "0") == "1"
         )

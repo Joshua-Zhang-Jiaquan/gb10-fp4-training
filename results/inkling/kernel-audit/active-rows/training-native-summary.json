@@ -1,0 +1,23 @@
+{
+  "workload": "second full update, microbatch 4, layer checkpointing, grouped FP4, PyTorch grouped adapters, per-update cached controls",
+  "trace_step_seconds": 44.00648553300016,
+  "native_wrappers": {
+    "cutlass_sm121a": {
+      "calls": 866,
+      "wrapper_ms": 340.8594227209687,
+      "submitted_flops": 19623302922240,
+      "submitted_tflops_per_second": 57.57007614926301
+    },
+    "grouped_cutlass_sm121a": {
+      "calls": 288,
+      "wrapper_ms": 1156.117825627327,
+      "submitted_flops": 37572373905408,
+      "submitted_tflops_per_second": 32.4987411080014
+    }
+  },
+  "directions_of_grouped_base": {
+    "forward_including_recomputation": 192,
+    "transpose_dx": 96
+  },
+  "sum_wrapper_seconds": 1.4969772483482957
+}

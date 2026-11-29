@@ -1,0 +1,96 @@
+{
+  "torch": {
+    "positions": 9,
+    "rel_l2": 0.0,
+    "max_abs": 0.0,
+    "fraction_identical": 1.0,
+    "top1_equal": 9,
+    "captured_counts_synthetic_rows_ms": [
+      119.13999938964844,
+      109.6447982788086,
+      115.47248077392578,
+      112.02706909179688,
+      112.74237060546875
+    ],
+    "local_rel_l2_y_dx_da_db": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "padded": {
+    "positions": 9,
+    "rel_l2": 0.0,
+    "max_abs": 0.0,
+    "fraction_identical": 1.0,
+    "top1_equal": 9,
+    "captured_counts_synthetic_rows_ms": [
+      81.3862075805664,
+      84.70809936523438,
+      78.54147338867188,
+      82.0606689453125,
+      87.20333099365234
+    ],
+    "local_rel_l2_y_dx_da_db": [
+      0.0,
+      2.7069198438312014e-08,
+      0.0,
+      0.0
+    ]
+  },
+  "32": {
+    "positions": 9,
+    "rel_l2": 0.0,
+    "max_abs": 0.0,
+    "fraction_identical": 1.0,
+    "top1_equal": 9,
+    "captured_counts_synthetic_rows_ms": [
+      28.899423599243164,
+      31.194303512573242,
+      32.87443161010742,
+      29.77680015563965,
+      29.957855224609375
+    ],
+    "local_rel_l2_y_dx_da_db": [
+      0.0,
+      2.7069198438312014e-08,
+      0.0049390001222491264,
+      0.004951864015311003
+    ]
+  },
+  "128": {
+    "positions": 9,
+    "rel_l2": 0.0,
+    "max_abs": 0.0,
+    "fraction_identical": 1.0,
+    "top1_equal": 9,
+    "captured_counts_synthetic_rows_ms": [
+      28.19455909729004,
+      30.770496368408203,
+      28.66659164428711,
+      33.81001663208008,
+      27.744415283203125
+    ],
+    "local_rel_l2_y_dx_da_db": [
+      0.0,
+      2.7069198438312014e-08,
+      0.0031579129863530397,
+      0.003179789986461401
+    ]
+  },
+  "only_swiglu": {
+    "positions": 9,
+    "rel_l2": 0.19771789014339447,
+    "max_abs": 6.851626396179199,
+    "fraction_identical": 0.008805779740214348,
+    "top1_equal": 7
+  },
+  "only_combine": {
+    "positions": 9,
+    "rel_l2": 0.197831928730011,
+    "max_abs": 6.091101169586182,
+    "fraction_identical": 0.008859097957611084,
+    "top1_equal": 9
+  }
+}

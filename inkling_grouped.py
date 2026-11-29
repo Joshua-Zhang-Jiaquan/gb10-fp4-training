@@ -56,11 +56,14 @@ def weight_scales(master, scales, transpose, stream):
 
 
 def product(x, ends, master, transpose):
+    """Multiply sorted rows. Ends are the inclusive-prefix lengths from routing."""
     bq, sb, bg = master.operands(transpose)
     e, n, half_k = bq.shape
     rows, k = x.shape
     if (
-        e > 128
+        not 1 <= e <= 128
+        or n <= 0
+        or k <= 0
         or k != half_k * 2
         or k % 64
         or n % 8
@@ -70,6 +73,14 @@ def product(x, ends, master, transpose):
         or ends.shape != (e,)
         or ends.dtype != torch.int32
         or not ends.is_contiguous()
+        or not x.is_cuda
+        or sb.shape != (e, n, k // 16)
+        or bg.shape != (e,)
+        or bq.dtype != torch.uint8
+        or sb.dtype != torch.uint8
+        or bg.dtype != torch.float32
+        or bq.data_ptr() % 16
+        or any(t.device != x.device or not t.is_contiguous() for t in (bq, sb, bg))
     ):
         raise ValueError("unsupported grouped expert operands")
     (aq, sa, _), gains = token_operands(x.unsqueeze(0))
@@ -135,13 +146,64 @@ class GroupedBase(torch.autograd.Function):
             return product(dy.contiguous(), ends, ctx.master, True), None, None
 
 
-def projection(layer, x, ends, segmented=False):
+def adapter_tiles(groups, ends, tile=128):
+    """Map sorted active assignments into fixed-size, expert-owned BMM tiles."""
+    starts = torch.nn.functional.pad(ends[:-1], (1, 0))
+    tile_counts = (ends - starts + tile - 1) // tile
+    tile_ends = tile_counts.cumsum(0, dtype=torch.int32)
+    # A device-independent upper bound avoids a host read of the final tile count.
+    capacity = groups.numel() // tile + ends.numel()
+    tile_ids = torch.arange(capacity, device=ends.device, dtype=torch.int32)
+    owners = torch.searchsorted(tile_ends, tile_ids, right=True).clamp_max(
+        ends.numel() - 1
+    )
+    row_ids = torch.arange(groups.numel(), device=ends.device)
+    slots = (tile_ends - tile_counts)[groups].long() * tile + row_ids - starts[groups]
+    return owners, slots, tile
+
+
+class TiledLinearFP32Grad(torch.autograd.Function):
+    """Accumulate each expert's weight gradient in FP32 across row tiles."""
+
+    @staticmethod
+    def forward(ctx, x, weight, owners):
+        selected = weight.index_select(0, owners)
+        ctx.save_for_backward(x, selected, owners)
+        ctx.experts = weight.size(0)
+        return torch.bmm(x, selected.transpose(1, 2))
+
+    @staticmethod
+    def backward(ctx, dy):
+        x, selected, owners = ctx.saved_tensors
+        partial = torch.bmm(dy.transpose(1, 2), x, out_dtype=torch.float32)
+        summed = partial.new_zeros((ctx.experts, *partial.shape[1:]))
+        summed.index_add_(0, owners, partial)
+        return torch.bmm(dy, selected), summed.to(selected.dtype), None
+
+
+def tiled_adapter(layer, x, layout, fp32_grad=False):
+    owners, slots, tile = layout
+    padded = x.new_zeros(owners.numel() * tile, x.size(-1))
+    padded.index_copy_(0, slots, x)
+    padded = padded.view(owners.numel(), tile, -1)
+    if fp32_grad:
+        middle = TiledLinearFP32Grad.apply(padded, layer.a, owners)
+        out = TiledLinearFP32Grad.apply(middle, layer.b, owners)
+    else:
+        middle = torch.bmm(padded, layer.a.index_select(0, owners).transpose(1, 2))
+        out = torch.bmm(middle, layer.b.index_select(0, owners).transpose(1, 2))
+    return out.flatten(0, 1).index_select(0, slots)
+
+
+def projection(layer, x, ends, segmented=False, layout=None, fp32_grad=False):
     x = x.bfloat16().contiguous()
     y = GroupedBase.apply(x, ends, layer.master)
     if layer.rows != y.shape[1]:
         y = y[:, : layer.rows]
     if layer.rank:
-        if segmented and layer.rank == 16 and layer.rows % 16 == 0:
+        if layout is not None:
+            delta = tiled_adapter(layer, x, layout, fp32_grad)
+        elif segmented and layer.rank == 16 and layer.rows % 16 == 0:
             from inkling_adapter import SegmentedLinear
 
             middle = SegmentedLinear.apply(x, layer.a, ends)
@@ -224,14 +286,24 @@ def routed(experts, x, indices, weights):
     ids = torch.arange(experts.count, device=x.device, dtype=groups.dtype)
     ends = torch.searchsorted(groups, ids, right=True, out_int32=True)
     routed_x = x.index_select(0, order // indices.size(1))
-    pair = projection(experts.up, routed_x, ends, experts.segmented_adapter)
+    layout = (
+        adapter_tiles(groups, ends)
+        if experts.tiled_adapter and (experts.up.rank or experts.down.rank)
+        else None
+    )
+    fp32_grad = experts.tiled_adapter == "fp32"
+    pair = projection(
+        experts.up, routed_x, ends, experts.segmented_adapter, layout, fp32_grad
+    )
     if experts.fused_swiglu:
         active = CappedSwiGLU.apply(
             pair, experts.act_fn.gate_softcap.softcap, experts.act_fn.up_softcap.softcap
         )
     else:
         active = experts.act_fn(*pair.chunk(2, -1))
-    values = projection(experts.down, active, ends, experts.segmented_adapter)
+    values = projection(
+        experts.down, active, ends, experts.segmented_adapter, layout, fp32_grad
+    )
     restore = torch.empty_like(order)
     restore.scatter_(0, order, torch.arange(order.numel(), device=x.device))
     if experts.fused_combine:

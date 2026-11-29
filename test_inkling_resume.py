@@ -24,6 +24,7 @@ from test_inkling import reduced_model
 
 
 def worker(path, resumed):
+    torch.use_deterministic_algorithms(True)
     net, _ = load_packed(path / "packed")
     torch.manual_seed(128)
     add_adapters(net)
