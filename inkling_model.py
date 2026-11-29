@@ -441,8 +441,10 @@ def load_packed(path):
 
         set_fused_rms(model, model.fused_rms)
     sink_mode = os.getenv("INKLING_FUSED_SINK", "0")
-    if sink_mode not in ("0", "1", "ordered", "efficient"):
-        raise ValueError("INKLING_FUSED_SINK must be 0, 1, ordered or efficient")
+    if sink_mode not in ("0", "1", "ordered", "ordered-kv", "efficient"):
+        raise ValueError(
+            "INKLING_FUSED_SINK must be 0, 1, ordered, ordered-kv or efficient"
+        )
     model.fused_sink = {"0": False, "1": True}.get(sink_mode, sink_mode)
     if model.fused_sink:
         from inkling_sink import set_sink_attention

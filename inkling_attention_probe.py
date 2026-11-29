@@ -14,38 +14,13 @@ from transformers.models.inkling2_loop import modeling_inkling2_loop as inkling
 
 from inkling_eval import load_live_adapters
 from inkling_model import load_packed
-from inkling_sink import SinkSoftmax, sdpa_with_sink, set_sink_attention
-
-
-def grouped_head_product(left, shared, transposed):
-    batch, heads, queries, width = left.shape
-    kv_heads = shared.size(1)
-    a = left.reshape(batch * kv_heads, heads // kv_heads * queries, width)
-    b = shared.flatten(0, 1)
-    out = torch.bmm(a, b.mT if transposed else b)
-    return out.reshape(batch, heads, queries, out.size(-1))
-
-
-class PerHeadGradient(torch.autograd.Function):
-    """Share K/V reads while retaining the per-query-head BF16 weight gradients."""
-
-    @staticmethod
-    def forward(ctx, left, shared, transposed):
-        ctx.save_for_backward(left, shared)
-        ctx.transposed = transposed
-        return grouped_head_product(left, shared, transposed)
-
-    @staticmethod
-    def backward(ctx, dy):
-        left, shared = ctx.saved_tensors
-        dl = grouped_head_product(dy, shared, not ctx.transposed)
-        per_head = (
-            torch.matmul(dy.mT, left) if ctx.transposed else torch.matmul(left.mT, dy)
-        )
-        ds = per_head.reshape(
-            shared.shape[0], shared.shape[1], -1, *shared.shape[-2:]
-        ).sum(2)
-        return dl, ds, None
+from inkling_sink import (
+    PerHeadGradient,
+    SinkSoftmax,
+    grouped_head_product,
+    sdpa_with_sink,
+    set_sink_attention,
+)
 
 
 def capture(args):

@@ -186,6 +186,37 @@ def sdpa_with_sink(module, query, key, value, mask, bias, sink, scale, backend):
     return out.transpose(1, 2).contiguous()
 
 
+def grouped_head_product(left, shared, transposed):
+    batch, heads, queries, width = left.shape
+    kv_heads = shared.size(1)
+    a = left.reshape(batch * kv_heads, heads // kv_heads * queries, width)
+    b = shared.flatten(0, 1)
+    out = torch.bmm(a, b.mT if transposed else b)
+    return out.reshape(batch, heads, queries, out.size(-1))
+
+
+class PerHeadGradient(torch.autograd.Function):
+    """Share K/V reads while retaining the per-query-head BF16 weight gradients."""
+
+    @staticmethod
+    def forward(ctx, left, shared, transposed):
+        ctx.save_for_backward(left, shared)
+        ctx.transposed = transposed
+        return grouped_head_product(left, shared, transposed)
+
+    @staticmethod
+    def backward(ctx, dy):
+        left, shared = ctx.saved_tensors
+        dl = grouped_head_product(dy, shared, not ctx.transposed)
+        per_head = (
+            torch.matmul(dy.mT, left) if ctx.transposed else torch.matmul(left.mT, dy)
+        )
+        ds = per_head.reshape(
+            shared.shape[0], shared.shape[1], -1, *shared.shape[-2:]
+        ).sum(2)
+        return dl, ds, None
+
+
 def sink_attention(
     module,
     query,
@@ -254,9 +285,20 @@ def sink_attention(
             scaling,
             SDPBackend.EFFICIENT_ATTENTION,
         ), None
-    k = inkling.repeat_kv(key, module.num_key_value_groups)
-    v = inkling.repeat_kv(value, module.num_key_value_groups)
-    scores = torch.matmul(query, k.transpose(2, 3))
+    shared_kv = (
+        getattr(module, "_sink_shared_kv", False)
+        and module.training
+        and torch.is_grad_enabled()
+        and isinstance(module, inkling.Inkling2LoopSlidingAttention)
+        and query.shape[1:] == (24, 512, 128)
+        and key.shape[1:] == (8, 512, 128)
+        and value.shape == key.shape
+    )
+    if shared_kv:
+        scores = PerHeadGradient.apply(query, key, True)
+    else:
+        k = inkling.repeat_kv(key, module.num_key_value_groups)
+        scores = torch.matmul(query, k.transpose(2, 3))
     prob = SinkSoftmax.apply(
         scores,
         position_bias,
@@ -266,7 +308,12 @@ def sink_attention(
         getattr(module, "_sink_ordered", False),
     )
     prob = torch.nn.functional.dropout(prob, p=dropout, training=module.training)
-    return torch.matmul(prob, v).transpose(1, 2).contiguous(), prob
+    if shared_kv:
+        context = PerHeadGradient.apply(prob, value, False)
+    else:
+        v = inkling.repeat_kv(value, module.num_key_value_groups)
+        context = torch.matmul(prob, v)
+    return context.transpose(1, 2).contiguous(), prob
 
 
 def set_sink_attention(model, enabled):
@@ -279,7 +326,8 @@ def set_sink_attention(model, enabled):
             (inkling.Inkling2LoopSlidingAttention, inkling.Inkling2LoopFullAttention),
         ):
             module._sink_efficient = enabled == "efficient"
-            module._sink_ordered = enabled == "ordered"
+            module._sink_ordered = enabled in ("ordered", "ordered-kv")
+            module._sink_shared_kv = enabled == "ordered-kv"
             if enabled and not hasattr(module, "_sink_config"):
                 module._sink_config = module.config
                 module.config = copy(module.config)
