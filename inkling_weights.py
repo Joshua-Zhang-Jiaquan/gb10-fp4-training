@@ -202,6 +202,19 @@ class RowMaster(nn.Module):
         self.__dict__.pop("_grouped_layouts", None)
         self.__dict__.pop("_transpose_ready", None)
 
+    def __getstate__(self):
+        # CUDA events and stream-local layouts belong to this instance. Rebuild
+        # them lazily in a copied or deserialized master from its packed values.
+        state = super().__getstate__()
+        state.pop("_grouped_layouts", None)
+        state.pop("_transpose_ready", None)
+        state["_buffers"] = {
+            **state["_buffers"],
+            "transpose_codes": None,
+            "transpose_scales": None,
+        }
+        return state
+
     def _apply(self, fn, recurse=True):
         self._clear_derived()
         return super()._apply(fn, recurse=recurse)

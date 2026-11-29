@@ -147,13 +147,14 @@ class GroupedBase(torch.autograd.Function):
             return product(dy.contiguous(), ends, ctx.master, True), None, None
 
 
-def adapter_tiles(groups, ends, tile=128):
+def adapter_tiles(groups, ends, tile=128, *, trim=False):
     """Map sorted active assignments into fixed-size, expert-owned BMM tiles."""
     starts = torch.nn.functional.pad(ends[:-1], (1, 0))
     tile_counts = (ends - starts + tile - 1) // tile
     tile_ends = tile_counts.cumsum(0, dtype=torch.int32)
-    # A device-independent upper bound avoids a host read of the final tile count.
-    capacity = groups.numel() // tile + ends.numel()
+    # The static bound permits capture. The trimmed variant pays one host sync
+    # per layer to avoid scheduling unused tiles in all subsequent products.
+    capacity = int(tile_ends[-1]) if trim else groups.numel() // tile + ends.numel()
     tile_ids = torch.arange(capacity, device=ends.device, dtype=torch.int32)
     owners = torch.searchsorted(tile_ends, tile_ids, right=True).clamp_max(
         ends.numel() - 1
@@ -242,6 +243,10 @@ def projection(layer, x, ends, segmented=False, layout=None, fp32_grad=False):
     if layer.rows != y.shape[1]:
         y = y[:, : layer.rows]
     if layer.rank:
+        if fp32_grad == "epilogue":
+            from inkling_tile_epilogue import TiledProjection
+
+            return TiledProjection.apply(y, x, layer.a, layer.b, *layout, layer.factor)
         if layout is not None:
             delta = tiled_adapter(layer, x, layout, fp32_grad)
         elif segmented and layer.rank == 16 and layer.rows % 16 == 0:
@@ -328,13 +333,21 @@ def routed(experts, x, indices, weights):
     ends = torch.searchsorted(groups, ids, right=True, out_int32=True)
     routed_x = x.index_select(0, order // indices.size(1))
     layout = (
-        adapter_tiles(groups, ends)
+        adapter_tiles(groups, ends, trim=experts.tiled_adapter == "epilogue-trim")
         if experts.tiled_adapter and (experts.up.rank or experts.down.rank)
         else None
     )
     fp32_grad = (
-        experts.tiled_adapter if experts.tiled_adapter in ("fp32", "compact") else False
+        experts.tiled_adapter
+        if experts.tiled_adapter in ("fp32", "compact", "epilogue", "epilogue-trim")
+        else False
     )
+    if fp32_grad == "epilogue-trim":
+        fp32_grad = "epilogue"
+    if layout is not None and fp32_grad == "epilogue":
+        from inkling_tile_epilogue import tile_sources
+
+        layout = (*layout, tile_sources(*layout))
     pair = projection(
         experts.up, routed_x, ends, experts.segmented_adapter, layout, fp32_grad
     )
@@ -362,7 +375,11 @@ def routed(experts, x, indices, weights):
     )
     restore = torch.empty_like(order)
     restore.scatter_(0, order, torch.arange(order.numel(), device=x.device))
-    if experts.fused_combine:
+    if experts.fused_combine == "ordered" and indices.size(1) == 8:
+        from inkling_combine import OrderedCombine
+
+        return OrderedCombine.apply(values, restore, weights, x.dtype)
+    if experts.fused_combine is True:
         from inkling_combine import Combine
 
         return Combine.apply(values, restore, weights, x.dtype)

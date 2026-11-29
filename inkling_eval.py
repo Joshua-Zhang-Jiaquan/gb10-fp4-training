@@ -280,8 +280,10 @@ def inference_implementation(model, backend):
             settings["fast_relative_bias"] = True
             files.append("inkling_relative.py")
         if getattr(model, "fused_rms", False):
-            settings["fused_rms"] = True
+            settings["fused_rms"] = model.fused_rms
             files.append("inkling_rms.py")
+            if model.fused_rms in ("ordered", "ordered-edges"):
+                files.append("build/libinkling_ordered_rms.so")
         if any(
             m.grouped_products
             and m.fused_swiglu in ("lookup", "lookup-scalar", "lookup-replay")
@@ -292,6 +294,11 @@ def inference_implementation(model, backend):
             files += ["cutlass_backend.py", "build/libcutlass_fp4.so"]
         if any(m.grouped_products for m in experts):
             files += ["inkling_grouped.py", "build/libinkling_grouped.so"]
+        if any(
+            m.grouped_products and m.tiled_adapter in ("epilogue", "epilogue-trim")
+            for m in experts
+        ):
+            files.append("inkling_tile_epilogue.py")
         if any(m.grouped_products and m.segmented_adapter for m in experts):
             files.append("inkling_adapter.py")
         if any(m.grouped_products and m.fused_combine for m in experts):

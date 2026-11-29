@@ -1,0 +1,16 @@
+{
+  "mode": "ordered top-eight routing, compact LoRA, no checkpointing",
+  "completed_updates": 1,
+  "allocator_error": "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 90.00 MiB. GPU 0 has a total capacity of 110.48 GiB of which 22.61 GiB is free. 84.00 GiB allowed; Of the allocated memory 79.49 GiB is allocated by PyTorch, and 1.01 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)",
+  "first_update": {
+    "stage": "update",
+    "step": 1,
+    "loss": 2.648512840270996,
+    "seconds": 21.746412884999984,
+    "predicted_tokens_s": 94.17645157526869,
+    "peak_cuda_allocated_bytes": 73473878528,
+    "peak_cuda_reserved_bytes": 85664464896,
+    "process_peak_host_rss_bytes": 2566422528,
+    "traced": false
+  }
+}

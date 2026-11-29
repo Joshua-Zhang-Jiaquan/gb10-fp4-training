@@ -1,5 +1,7 @@
 # Kernel and infrastructure audit on RTX Spark N1X
 
+The [routing and normalization measurements](ROUTING.md) cover the top-eight reduction, expert LoRA padding and output, residual-only checkpointing, normalization gradient order and standalone inference.
+
 The [full-step and initialization measurements](ELEMENTWISE.md) cover activation packing and scaling, capped SwiGLU gradients, compact LoRA storage, residual checkpointing and the native transposed-master kernel. The [backward kernel audit](BACKWARD.md) covers relative-position and convolution gradients.
 
 The [follow-up experiments on active expert rows](ACTIVE-ROWS.md) include an integrated SM121a grouped training kernel, BF16 adapter forward and backward, matched development results and a full-update profile.

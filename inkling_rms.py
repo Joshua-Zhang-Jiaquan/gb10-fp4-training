@@ -1,6 +1,8 @@
 """Fused row normalization for Inkling's frozen weighted and unweighted RMS norms."""
 
-from functools import wraps
+import ctypes
+from functools import cache, wraps
+from pathlib import Path
 
 import torch
 import triton
@@ -122,7 +124,95 @@ class FrozenRMS(torch.autograd.Function):
         return dx, None, None
 
 
-def wrapped(module):
+@cache
+def ordered_kernel():
+    fn = ctypes.CDLL(
+        str(Path(__file__).parent / "build/libinkling_ordered_rms.so")
+    ).inkling_ordered_rms
+    fn.argtypes = (
+        [ctypes.c_void_p] * 5
+        + [ctypes.c_int] * 2
+        + [ctypes.c_float, ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+    )
+    fn.restype = ctypes.c_int
+    return fn
+
+
+def launch_ordered(x, w, dy, inverse, eps, *, inverse_only=False):
+    out = None if inverse_only else torch.empty_like(x)
+    with torch.cuda.device(x.device):
+        stream = torch.cuda.current_stream()
+        operands = (x, w, dy, inverse, out)
+        rc = ordered_kernel()(
+            *(v.data_ptr() if v is not None else None for v in operands),
+            inverse.numel(),
+            x.size(-1),
+            eps,
+            x.dtype == torch.bfloat16,
+            w is not None and w.dtype == torch.bfloat16,
+            stream.cuda_stream,
+        )
+        if rc:
+            raise RuntimeError(f"ordered RMS returned CUDA status {rc}")
+        for v in operands:
+            if v is not None:
+                v.record_stream(stream)
+    return out
+
+
+class OrderedInverseRMS(torch.autograd.Function):
+    """Leave the direct activation and inverse-scale paths as distinct autograd edges."""
+
+    @staticmethod
+    def forward(ctx, x, eps):
+        inverse = x.new_empty((*x.shape[:-1], 1))
+        launch_ordered(x, None, None, inverse, eps, inverse_only=True)
+        ctx.save_for_backward(x, inverse)
+        return inverse
+
+    @staticmethod
+    def backward(ctx, d_inverse):
+        x, inverse = ctx.saved_tensors
+        correction = ((-0.5 * d_inverse) * inverse.pow(3)) / x.size(-1)
+        return (2.0 * x).mul_(correction), None
+
+
+class OrderedRMS(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x, w, eps):
+        if not x.ndim or not x.numel():
+            raise ValueError("expected nonempty RMS rows")
+        rows = x.numel() // x.size(-1)
+        if (
+            not x.is_cuda
+            or not x.is_contiguous()
+            or x.dtype not in (torch.bfloat16, torch.float32)
+            or rows < 16
+            or x.size(-1) % 128
+            or x.size(-1) > 4096
+            or x.numel() >= (1 << 29)
+        ):
+            raise ValueError("unsupported contiguous RMS reduction geometry")
+        if w is not None and (
+            w.device != x.device
+            or not w.is_contiguous()
+            or w.requires_grad
+            or w.shape != (x.size(-1),)
+            or w.dtype not in (torch.bfloat16, torch.float32)
+        ):
+            raise ValueError("expected a frozen RMS weight on the input device")
+        inverse = x.new_empty(rows, dtype=torch.float32)
+        y = launch_ordered(x, w, None, inverse, eps)
+        ctx.save_for_backward(x, w, inverse)
+        return y
+
+    @staticmethod
+    def backward(ctx, dy):
+        x, w, inverse = ctx.saved_tensors
+        return launch_ordered(x, w, dy.contiguous(), inverse, 0.0), None, None
+
+
+def wrapped(module, mode):
     original = module.forward
     weighted = isinstance(module, Inkling2LoopRMSNorm)
     eps = module.variance_epsilon if weighted else module.eps
@@ -147,6 +237,23 @@ def wrapped(module):
             or w.dtype not in (torch.float32, torch.bfloat16)
         ):
             return original(x)
+        if mode in ("ordered", "ordered-edges"):
+            h = x.size(-1)
+            if (
+                not x.is_contiguous()
+                or h % 128
+                or h > 4096
+                or x.numel() // h < 16
+                or x.numel() >= (1 << 29)
+            ):
+                return original(x)
+            if mode == "ordered-edges":
+                xf = x.float()
+                result = xf * OrderedInverseRMS.apply(xf, eps)
+                if w is not None:
+                    result = w * result
+                return result.to(x.dtype)
+            return OrderedRMS.apply(x, w, eps)
         return FrozenRMS.apply(x, w, eps)
 
     return forward
@@ -155,10 +262,10 @@ def wrapped(module):
 def set_fused_rms(model, enabled):
     for module in model.modules():
         if isinstance(module, (Inkling2LoopRMSNorm, Inkling2LoopUnweightedRMSNorm)):
-            if enabled and not hasattr(module, "_rms_original"):
-                module._rms_original = module.forward
-                module.forward = wrapped(module)
-            elif not enabled and hasattr(module, "_rms_original"):
+            if hasattr(module, "_rms_original"):
                 module.forward = module._rms_original
                 del module._rms_original
+            if enabled:
+                module._rms_original = module.forward
+                module.forward = wrapped(module, enabled)
     model.fused_rms = enabled

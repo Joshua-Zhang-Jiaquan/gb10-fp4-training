@@ -14,10 +14,19 @@ from inkling_model import InklingExperts, load_packed
 
 
 def select(model, enabled, feature="indexed"):
-    if feature == "rms":
+    if feature == "routing-rms":
+        select(model, enabled, "ordered-edges")
+        select(model, enabled, "routing")
+        return
+    if feature in ("rms", "ordered-rms", "ordered-edges"):
         from inkling_rms import set_fused_rms
 
-        set_fused_rms(model, enabled)
+        mode = {
+            "rms": True,
+            "ordered-rms": "ordered",
+            "ordered-edges": "ordered-edges",
+        }[feature]
+        set_fused_rms(model, mode if enabled else False)
         return
     if feature == "relative":
         from inkling_relative import set_relative_bias
@@ -26,7 +35,14 @@ def select(model, enabled, feature="indexed"):
         return
     for layer in model.modules():
         if isinstance(layer, InklingExperts):
-            if feature in ("lookup", "lookup-scalar", "lookup-replay"):
+            if feature == "routing":
+                if not layer.grouped_products:
+                    raise ValueError(
+                        "routing comparison requires INKLING_GROUPED_EXPERTS=1"
+                    )
+                layer.tiled_adapter = "epilogue" if enabled else "compact"
+                layer.fused_combine = "ordered" if enabled else False
+            elif feature in ("lookup", "lookup-scalar", "lookup-replay"):
                 if not layer.grouped_products:
                     raise ValueError(
                         "lookup comparison requires INKLING_GROUPED_EXPERTS=1 for both runs"
@@ -86,6 +102,11 @@ def compare(args):
     if args.parity_only:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(checks, indent=2) + "\n")
+        if (
+            args.feature in ("routing", "ordered-rms", "ordered-edges", "routing-rms")
+            and not checks["identical_logits"]
+        ):
+            raise RuntimeError(f"{args.feature} changed sampled logits")
         if not checks["all_top1_equal"] or checks["relative_l2"] > 0.01:
             raise RuntimeError(f"{args.feature} changed sampled logits")
         return
@@ -141,6 +162,10 @@ if __name__ == "__main__":
             "grouped",
             "relative",
             "rms",
+            "ordered-rms",
+            "ordered-edges",
+            "routing",
+            "routing-rms",
             "lookup",
             "lookup-scalar",
             "lookup-replay",

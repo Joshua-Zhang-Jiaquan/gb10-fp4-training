@@ -6,6 +6,108 @@ import triton.language as tl
 
 
 @triton.jit
+def _weighted(V, Restore, W, token, route: tl.constexpr, col, h: tl.constexpr):
+    row = tl.load(Restore + token * 8 + route)
+    v = tl.load(V + row * h + col, col < h, other=0).to(tl.float32)
+    w = tl.load(W + token * 8 + route).to(tl.float32)
+    return tl.inline_asm_elementwise(
+        "mul.rn.f32 $0, $1, $2;", "=f,f,f", [v, w], tl.float32, is_pure=True, pack=1
+    )
+
+
+@triton.jit
+def _add_rn(a, b):
+    return tl.inline_asm_elementwise(
+        "add.rn.f32 $0, $1, $2;", "=f,f,f", [a, b], tl.float32, is_pure=True, pack=1
+    )
+
+
+@triton.jit
+def _combine_eight(V, Restore, W, Out, H: tl.constexpr, B: tl.constexpr):
+    token = tl.program_id(0)
+    col = tl.program_id(1) * B + tl.arange(0, B)
+    # Match ATen's four accumulators for a contiguous [tokens, 8, hidden] sum(1).
+    result = tl.full((B,), 0, tl.float32)
+    for j in tl.static_range(4):
+        first = _weighted(V, Restore, W, token, j, col, H)
+        second = _weighted(V, Restore, W, token, j + 4, col, H)
+        result = _add_rn(result, _add_rn(first, second))
+    tl.store(Out + token * H + col, result, col < H)
+
+
+@triton.jit
+def _combine_grad_parts(V, Restore, W, Dy, Dv, Parts, H: tl.constexpr, B: tl.constexpr):
+    assignment = tl.program_id(0)
+    col = tl.program_id(1) * B + tl.arange(0, B)
+    row = tl.load(Restore + assignment)
+    g = tl.load(Dy + (assignment // 8) * H + col, col < H, other=0).to(tl.float32)
+    val = tl.load(V + row * H + col, col < H, other=0).to(tl.float32)
+    gain = tl.load(W + assignment).to(tl.float32)
+    tl.store(Dv + row * H + col, g * gain, col < H)
+    tl.store(Parts + assignment * H + col, g * val, col < H)
+
+
+class OrderedCombine(torch.autograd.Function):
+    """Read sorted expert outputs directly and retain ATen's routing gradient reduction."""
+
+    @staticmethod
+    def forward(ctx, values, restore, weights, output_dtype):
+        n, top = weights.shape
+        h = values.size(1)
+        if (
+            top != 8
+            or not n
+            or not h
+            or values.shape[0] != n * top
+            or restore.shape != (n * top,)
+        ):
+            raise ValueError("expected eight sorted assignments per token")
+        if (
+            not values.is_cuda
+            or values.dtype != torch.bfloat16
+            or restore.dtype != torch.long
+            or weights.dtype not in (torch.float32, torch.bfloat16)
+            or values.device != weights.device
+            or values.device != restore.device
+        ):
+            raise ValueError(
+                "expected colocated CUDA BF16 outputs, routing weights and int64 inverse permutation"
+            )
+        values, restore, weights = (
+            values.contiguous(),
+            restore.contiguous(),
+            weights.contiguous(),
+        )
+        out = values.new_empty((n, h), dtype=output_dtype)
+        with torch.cuda.device(values.device):
+            _combine_eight[(n, triton.cdiv(h, 128))](
+                values, restore, weights, out, h, 128, enable_fp_fusion=False
+            )
+        ctx.save_for_backward(values, restore, weights)
+        return out
+
+    @staticmethod
+    def backward(ctx, dy):
+        values, restore, weights = ctx.saved_tensors
+        rows, h = values.shape
+        dv = torch.empty_like(values)
+        parts = values.new_empty((rows, h), dtype=torch.float32)
+        with torch.cuda.device(values.device):
+            _combine_grad_parts[(rows, triton.cdiv(h, 128))](
+                values,
+                restore,
+                weights,
+                dy.contiguous(),
+                dv,
+                parts,
+                h,
+                128,
+                enable_fp_fusion=False,
+            )
+        return dv, None, parts.sum(-1).reshape_as(weights).to(weights.dtype), None
+
+
+@triton.jit
 def _combine(V, Restore, W, Out, H: tl.constexpr, TOP: tl.constexpr, B: tl.constexpr):
     token = tl.program_id(0)
     col = tl.program_id(1) * B + tl.arange(0, B)

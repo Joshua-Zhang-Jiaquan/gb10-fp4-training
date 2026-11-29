@@ -1,0 +1,206 @@
+{
+  "layer": 0,
+  "inputs": {
+    "query": {
+      "shape": [
+        4,
+        24,
+        512,
+        128
+      ],
+      "dtype": "torch.bfloat16"
+    },
+    "key": {
+      "shape": [
+        4,
+        8,
+        512,
+        128
+      ],
+      "dtype": "torch.bfloat16"
+    },
+    "value": {
+      "shape": [
+        4,
+        8,
+        512,
+        128
+      ],
+      "dtype": "torch.bfloat16"
+    },
+    "bias": {
+      "shape": [
+        4,
+        24,
+        512,
+        512
+      ],
+      "dtype": "torch.bfloat16"
+    },
+    "sink": {
+      "shape": [
+        4,
+        24,
+        512,
+        1
+      ],
+      "dtype": "torch.bfloat16"
+    }
+  },
+  "results": {
+    "eager": {
+      "comparison": {
+        "output": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "query": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "key": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "value": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "bias": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "sink": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "forward_backward_ms": [
+        35.18489456176758,
+        38.04377746582031,
+        32.867584228515625,
+        31.544960021972656,
+        33.21702575683594,
+        29.34000015258789,
+        32.64940643310547
+      ],
+      "median_ms": 32.867584228515625
+    },
+    "MATH": {
+      "comparison": {
+        "output": {
+          "exact": false,
+          "max_abs": 0.09375,
+          "relative_l2": 0.002964441431686282
+        },
+        "query": {
+          "exact": false,
+          "max_abs": 0.09375,
+          "relative_l2": 0.006355246063321829
+        },
+        "key": {
+          "exact": false,
+          "max_abs": 0.0625,
+          "relative_l2": 0.008344665169715881
+        },
+        "value": {
+          "exact": false,
+          "max_abs": 0.15625,
+          "relative_l2": 0.0074369353242218494
+        },
+        "bias": {
+          "exact": false,
+          "max_abs": 0.109375,
+          "relative_l2": 0.007210202980786562
+        },
+        "sink": {
+          "exact": false,
+          "max_abs": 0.109375,
+          "relative_l2": 0.003978053107857704
+        }
+      },
+      "forward_backward_ms": [
+        32.7154541015625,
+        39.62441635131836,
+        35.00864028930664,
+        39.24911880493164,
+        40.753055572509766,
+        41.32032012939453,
+        33.828800201416016
+      ],
+      "median_ms": 39.24911880493164
+    },
+    "EFFICIENT_ATTENTION": {
+      "comparison": {
+        "output": {
+          "exact": false,
+          "max_abs": 0.09375,
+          "relative_l2": 0.002999581629410386
+        },
+        "query": {
+          "exact": false,
+          "max_abs": 0.125,
+          "relative_l2": 0.008664066903293133
+        },
+        "key": {
+          "exact": false,
+          "max_abs": 0.1171875,
+          "relative_l2": 0.009603682905435562
+        },
+        "value": {
+          "exact": false,
+          "max_abs": 0.15625,
+          "relative_l2": 0.00750678451731801
+        },
+        "bias": {
+          "exact": false,
+          "max_abs": 0.125,
+          "relative_l2": 0.008420724421739578
+        },
+        "sink": {
+          "exact": false,
+          "max_abs": 0.125,
+          "relative_l2": 0.004686595406383276
+        }
+      },
+      "forward_backward_ms": [
+        21.381439208984375,
+        19.258655548095703,
+        21.792896270751953,
+        14.678208351135254,
+        20.864416122436523,
+        23.199520111083984,
+        23.40380859375
+      ],
+      "median_ms": 21.381439208984375
+    },
+    "FLASH_ATTENTION": {
+      "unsupported": "No available kernel. Aborting execution.",
+      "diagnostics": [
+        "Memory efficient kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:986.)",
+        "Memory Efficient attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:552.)",
+        "Flash attention kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:988.)",
+        "Flash Attention does not support non-null attn_mask. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:262.)",
+        "cuDNN attention kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:990.)",
+        "cuDNN attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:706.)"
+      ]
+    },
+    "CUDNN_ATTENTION": {
+      "unsupported": "No available kernel. Aborting execution.",
+      "diagnostics": [
+        "Memory efficient kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:986.)",
+        "Memory Efficient attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:552.)",
+        "Flash attention kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:988.)",
+        "Flash attention has been runtime disabled. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/sdp_utils_cpp.h:540.)",
+        "cuDNN attention kernel not used because: (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:990.)",
+        "cuDNN SDPA is not deterministic. (Triggered internally at /pytorch/aten/src/ATen/native/transformers/cuda/sdp_utils.cpp:718.)"
+      ]
+    }
+  }
+}

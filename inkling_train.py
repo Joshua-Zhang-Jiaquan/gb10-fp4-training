@@ -154,17 +154,18 @@ def checkpoint_trace_contexts():
 
 
 def checkpoint_training_regions(model, policy="all"):
-    """Replay gates and residual mixers, optionally including the sparse expert block."""
+    """Choose which residual, message gate and expert activations to recompute."""
     from transformers.models.inkling2_loop import modeling_inkling2_loop as inkling
 
     regions = (
-        inkling.Inkling2LoopMessageGate,
         inkling.Inkling2LoopBlockAttentionResidual,
         inkling.Inkling2LoopMessageAttentionResidual,
     )
+    if policy in (True, "all", "mixers"):
+        regions += (inkling.Inkling2LoopMessageGate,)
     if policy == "all" or policy is True:
         regions += (inkling.Inkling2LoopSparseMoeBlock,)
-    elif policy != "mixers":
+    elif policy not in ("mixers", "residuals"):
         raise ValueError("unknown regional checkpoint policy")
 
     def wrap(module):
@@ -395,7 +396,7 @@ def train(args, tokenizer):
     if model.fast_relative_bias:
         identity["fast_relative_bias"] = True
     if model.fused_rms:
-        identity["fused_rms"] = True
+        identity["fused_rms"] = model.fused_rms
     if USE_NATIVE_TRANSPOSE and args.compute == "native":
         identity["native_transpose"] = True
     if short_conv_dx:
@@ -405,7 +406,7 @@ def train(args, tokenizer):
         if experts.tiled_adapter:
             identity["tiled_adapter"] = experts.tiled_adapter
         if experts.fused_combine:
-            identity["fused_combine"] = True
+            identity["fused_combine"] = experts.fused_combine
         identity.update(
             grouped_products=True,
             fused_swiglu=experts.fused_swiglu,
@@ -616,8 +617,8 @@ if __name__ == "__main__":
         nargs="?",
         const="all",
         default=False,
-        choices=("all", "mixers"),
-        help="checkpoint message gates and residual mixing; omit the value to include the MoE",
+        choices=("all", "mixers", "residuals"),
+        help="residuals checkpoints residual mixing, mixers also checkpoints message gates, and all includes the MoE",
     )
     parser.add_argument(
         "--cache-controls",

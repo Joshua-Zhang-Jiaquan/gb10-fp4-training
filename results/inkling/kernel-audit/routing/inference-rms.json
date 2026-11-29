@@ -1,0 +1,89 @@
+{
+  "batch": 1,
+  "prompt_tokens": 512,
+  "feature": "routing-rms",
+  "new_tokens": 32,
+  "checkpoint_manifest_sha256": "719c99146dd8ed7b888aa7f7fcd0d5301757753267854b047f4e84f290f13611",
+  "prompt_ids_sha256": "911e92a23fe55485623f4b6fc9e28c55eb39dcbf6317b88d3f1aad0e5341d237",
+  "correctness": {
+    "max_abs": 0.0,
+    "relative_l2": 0.0,
+    "all_top1_equal": true,
+    "identical_logits": true,
+    "positions_per_sequence": 9,
+    "logits_compared": 1800522
+  },
+  "trials": [
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 32,
+      "ttft_s": 1.1744574589999957,
+      "prefill_tokens_s": 435.9459732461897,
+      "decode_tokens_s": 3.080751004991984,
+      "end_to_end_s": 11.236938961000078,
+      "routing-rms": false,
+      "repeat": 1
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 32,
+      "ttft_s": 1.0523394120000376,
+      "prefill_tokens_s": 486.535041985087,
+      "decode_tokens_s": 3.3077464904758176,
+      "end_to_end_s": 10.424278915000059,
+      "routing-rms": true,
+      "repeat": 1
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 32,
+      "ttft_s": 1.0441779440000118,
+      "prefill_tokens_s": 490.3378805710478,
+      "decode_tokens_s": 3.2491053339277998,
+      "end_to_end_s": 10.585265970999899,
+      "routing-rms": true,
+      "repeat": 2
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 32,
+      "ttft_s": 1.1665568640000856,
+      "prefill_tokens_s": 438.8984504744746,
+      "decode_tokens_s": 3.24124190731511,
+      "end_to_end_s": 10.73079208199988,
+      "routing-rms": false,
+      "repeat": 2
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 32,
+      "ttft_s": 1.1538176349999958,
+      "prefill_tokens_s": 443.74430106539484,
+      "decode_tokens_s": 3.253870890987055,
+      "end_to_end_s": 10.680931966999879,
+      "routing-rms": false,
+      "repeat": 3
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 32,
+      "ttft_s": 1.0607954550000613,
+      "prefill_tokens_s": 482.65666824521827,
+      "decode_tokens_s": 3.1294437350223006,
+      "end_to_end_s": 10.966709293000122,
+      "routing-rms": true,
+      "repeat": 3
+    }
+  ],
+  "median_decode_tokens_s": {
+    "eager": 3.24124190731511,
+    "routing-rms": 3.2491053339277998
+  },
+  "median_decode_speedup": 1.0024260536046208
+}

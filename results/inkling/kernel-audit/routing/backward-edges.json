@@ -1,0 +1,903 @@
+{
+  "instrumented_backward_seconds": 10.341217784000037,
+  "loss": 2.5705318450927734,
+  "nodes": [
+    {
+      "name": "TiledProjectionBackward",
+      "calls": 96,
+      "sum_ms": 1816.707326889038,
+      "max_ms": 27.301664352416992
+    },
+    {
+      "name": "BmmBackward0",
+      "calls": 912,
+      "sum_ms": 1395.4772800803185,
+      "max_ms": 12.580672264099121
+    },
+    {
+      "name": "MulBackward0",
+      "calls": 1832,
+      "sum_ms": 1240.282015238423,
+      "max_ms": 7.147168159484863
+    },
+    {
+      "name": "ToCopyBackward0",
+      "calls": 1684,
+      "sum_ms": 736.5163831114769,
+      "max_ms": 5.199999809265137
+    },
+    {
+      "name": "GroupedBaseBackward",
+      "calls": 96,
+      "sum_ms": 590.0144989490509,
+      "max_ms": 10.49459171295166
+    },
+    {
+      "name": "OrderedInverseRMSBackward",
+      "calls": 352,
+      "sum_ms": 324.2753917425871,
+      "max_ms": 5.956992149353027
+    },
+    {
+      "name": "OrderedCombineBackward",
+      "calls": 48,
+      "sum_ms": 320.86476707458496,
+      "max_ms": 10.591168403625488
+    },
+    {
+      "name": "SoftmaxBackward0",
+      "calls": 168,
+      "sum_ms": 264.9479356817901,
+      "max_ms": 8.238431930541992
+    },
+    {
+      "name": "TokenProductBackward",
+      "calls": 291,
+      "sum_ms": 261.6502091437578,
+      "max_ms": 18.955583572387695
+    },
+    {
+      "name": "NllLossBackward0",
+      "calls": 8,
+      "sum_ms": 219.8140468597412,
+      "max_ms": 31.944000244140625
+    },
+    {
+      "name": "SliceBackward0",
+      "calls": 74,
+      "sum_ms": 209.96793615072966,
+      "max_ms": 10.01574420928955
+    },
+    {
+      "name": "MmBackward0",
+      "calls": 447,
+      "sum_ms": 198.76652795821428,
+      "max_ms": 4.877823829650879
+    },
+    {
+      "name": "UnsafeViewBackward0",
+      "calls": 1455,
+      "sum_ms": 177.54672005504835,
+      "max_ms": 6.359360218048096
+    },
+    {
+      "name": "IndexSelectBackward0",
+      "calls": 48,
+      "sum_ms": 136.35846304893494,
+      "max_ms": 7.5200958251953125
+    },
+    {
+      "name": "TanhBackward0",
+      "calls": 200,
+      "sum_ms": 135.12079952657223,
+      "max_ms": 5.886271953582764
+    },
+    {
+      "name": "PowBackward0",
+      "calls": 160,
+      "sum_ms": 131.4674556851387,
+      "max_ms": 2.2001919746398926
+    },
+    {
+      "name": "RelativeBiasBackward",
+      "calls": 48,
+      "sum_ms": 116.01916801929474,
+      "max_ms": 7.177855968475342
+    },
+    {
+      "name": "ScalarLookupSwiGLUBackward",
+      "calls": 48,
+      "sum_ms": 110.10140860080719,
+      "max_ms": 6.212672233581543
+    },
+    {
+      "name": "DivBackward0",
+      "calls": 249,
+      "sum_ms": 72.32095993123949,
+      "max_ms": 4.414527893066406
+    },
+    {
+      "name": "LinalgVectorNormBackward0",
+      "calls": 144,
+      "sum_ms": 68.85600012540817,
+      "max_ms": 2.456576108932495
+    },
+    {
+      "name": "LogSoftmaxBackward0",
+      "calls": 8,
+      "sum_ms": 67.11772775650024,
+      "max_ms": 8.774016380310059
+    },
+    {
+      "name": "GatherBackward0",
+      "calls": 48,
+      "sum_ms": 59.88364818692207,
+      "max_ms": 5.347968101501465
+    },
+    {
+      "name": "FrozenCausalConvBackward",
+      "calls": 176,
+      "sum_ms": 55.70537610352039,
+      "max_ms": 0.9795200228691101
+    },
+    {
+      "name": "UnbindBackward0",
+      "calls": 120,
+      "sum_ms": 55.090944066643715,
+      "max_ms": 2.5189120769500732
+    },
+    {
+      "name": "TransposeBackward0",
+      "calls": 1303,
+      "sum_ms": 47.79999968159245,
+      "max_ms": 4.161759853363037
+    },
+    {
+      "name": "CatBackward0",
+      "calls": 278,
+      "sum_ms": 36.37596787701477,
+      "max_ms": 1.9169600009918213
+    },
+    {
+      "name": "SigmoidBackward0",
+      "calls": 96,
+      "sum_ms": 29.5517120747827,
+      "max_ms": 1.428447961807251
+    },
+    {
+      "name": "MeanBackward1",
+      "calls": 160,
+      "sum_ms": 27.770719999447465,
+      "max_ms": 1.4497920274734497
+    },
+    {
+      "name": "ViewBackward0",
+      "calls": 2302,
+      "sum_ms": 25.41011215239996,
+      "max_ms": 1.0750399827957153
+    },
+    {
+      "name": "RsubBackward1",
+      "calls": 96,
+      "sum_ms": 23.44508794695139,
+      "max_ms": 1.6711679697036743
+    },
+    {
+      "name": "AddBackward0",
+      "calls": 1128,
+      "sum_ms": 23.008703881700058,
+      "max_ms": 0.7125759720802307
+    },
+    {
+      "name": "FlipBackward0",
+      "calls": 16,
+      "sum_ms": 13.760320127010345,
+      "max_ms": 2.2990400791168213
+    },
+    {
+      "name": "UnfoldBackward0",
+      "calls": 16,
+      "sum_ms": 11.745088130235672,
+      "max_ms": 1.9863040447235107
+    },
+    {
+      "name": "ExpandBackward0",
+      "calls": 1795,
+      "sum_ms": 8.844767989474349,
+      "max_ms": 0.532480001449585
+    },
+    {
+      "name": "ReciprocalBackward0",
+      "calls": 144,
+      "sum_ms": 5.7252160254865885,
+      "max_ms": 0.5992000102996826
+    },
+    {
+      "name": "ClampBackward1",
+      "calls": 144,
+      "sum_ms": 5.399071985855699,
+      "max_ms": 0.2973119914531708
+    },
+    {
+      "name": "torch::autograd::AccumulateGrad",
+      "calls": 384,
+      "sum_ms": 4.887232012086315,
+      "max_ms": 0.42294400930404663
+    },
+    {
+      "name": "RsqrtBackward0",
+      "calls": 160,
+      "sum_ms": 2.070272005163133,
+      "max_ms": 0.2423039972782135
+    },
+    {
+      "name": "ConstantPadNdBackward0",
+      "calls": 16,
+      "sum_ms": 2.042623955756426,
+      "max_ms": 0.4796159863471985
+    },
+    {
+      "name": "SumBackward1",
+      "calls": 64,
+      "sum_ms": 1.9390720368537586,
+      "max_ms": 1.4059840440750122
+    },
+    {
+      "name": "CloneBackward0",
+      "calls": 224,
+      "sum_ms": 1.8961279937939253,
+      "max_ms": 0.8428159952163696
+    },
+    {
+      "name": "UnsqueezeBackward0",
+      "calls": 277,
+      "sum_ms": 1.273311999393627,
+      "max_ms": 0.4397119879722595
+    },
+    {
+      "name": "ReshapeAliasBackward0",
+      "calls": 768,
+      "sum_ms": 1.218303981644567,
+      "max_ms": 0.5172479748725891
+    },
+    {
+      "name": "AliasBackward0",
+      "calls": 283,
+      "sum_ms": 0.8939199988089968,
+      "max_ms": 0.08899199962615967
+    },
+    {
+      "name": "SplitBackward0",
+      "calls": 1,
+      "sum_ms": 0.06697600334882736,
+      "max_ms": 0.06697600334882736
+    },
+    {
+      "name": "SumBackward0",
+      "calls": 1,
+      "sum_ms": 0.0011520000407472253,
+      "max_ms": 0.0011520000407472253
+    },
+    {
+      "name": "StackBackward0",
+      "calls": 1,
+      "sum_ms": 0.001088000019080937,
+      "max_ms": 0.001088000019080937
+    }
+  ],
+  "by_forward_module": {
+    "outside measured modules": {
+      "DivBackward0": {
+        "calls": 1,
+        "sum_ms": 0.00559999980032444
+      },
+      "SumBackward0": {
+        "calls": 1,
+        "sum_ms": 0.0011520000407472253
+      },
+      "StackBackward0": {
+        "calls": 1,
+        "sum_ms": 0.001088000019080937
+      },
+      "NllLossBackward0": {
+        "calls": 8,
+        "sum_ms": 219.8140468597412
+      },
+      "LogSoftmaxBackward0": {
+        "calls": 8,
+        "sum_ms": 67.11772775650024
+      },
+      "ToCopyBackward0": {
+        "calls": 316,
+        "sum_ms": 150.2614084482193
+      },
+      "SplitBackward0": {
+        "calls": 1,
+        "sum_ms": 0.06697600334882736
+      },
+      "ViewBackward0": {
+        "calls": 97,
+        "sum_ms": 0.07273600096232258
+      },
+      "MulBackward0": {
+        "calls": 304,
+        "sum_ms": 178.54774345457554
+      },
+      "OrderedInverseRMSBackward": {
+        "calls": 140,
+        "sum_ms": 59.961183831095695
+      },
+      "AddBackward0": {
+        "calls": 100,
+        "sum_ms": 14.074111936351983
+      },
+      "torch::autograd::AccumulateGrad": {
+        "calls": 384,
+        "sum_ms": 4.887232012086315
+      },
+      "RsqrtBackward0": {
+        "calls": 12,
+        "sum_ms": 0.10684800148010254
+      },
+      "MeanBackward1": {
+        "calls": 12,
+        "sum_ms": 0.7945599965751171
+      },
+      "PowBackward0": {
+        "calls": 12,
+        "sum_ms": 11.402751982212067
+      },
+      "CatBackward0": {
+        "calls": 14,
+        "sum_ms": 0.01123200001893565
+      },
+      "UnsqueezeBackward0": {
+        "calls": 14,
+        "sum_ms": 0.008768000028794631
+      },
+      "UnbindBackward0": {
+        "calls": 24,
+        "sum_ms": 26.473567962646484
+      },
+      "SliceBackward0": {
+        "calls": 2,
+        "sum_ms": 1.3405439853668213
+      }
+    },
+    "logit_softcap": {
+      "MulBackward0": {
+        "calls": 8,
+        "sum_ms": 28.1560959815979
+      },
+      "TanhBackward0": {
+        "calls": 8,
+        "sum_ms": 44.59052753448486
+      },
+      "DivBackward0": {
+        "calls": 8,
+        "sum_ms": 28.307583808898926
+      }
+    },
+    "lm_head": {
+      "ReshapeAliasBackward0": {
+        "calls": 8,
+        "sum_ms": 0.004160000040428713
+      },
+      "SliceBackward0": {
+        "calls": 8,
+        "sum_ms": 29.851648330688477
+      },
+      "TokenProductBackward": {
+        "calls": 8,
+        "sum_ms": 128.2796812057495
+      },
+      "ViewBackward0": {
+        "calls": 8,
+        "sum_ms": 0.004576000093948096
+      }
+    },
+    "Inkling2LoopBlockAttentionResidual": {
+      "UnbindBackward0": {
+        "calls": 96,
+        "sum_ms": 28.61737610399723
+      },
+      "TransposeBackward0": {
+        "calls": 288,
+        "sum_ms": 0.18115200227475725
+      },
+      "UnsafeViewBackward0": {
+        "calls": 192,
+        "sum_ms": 0.4530240026069805
+      },
+      "BmmBackward0": {
+        "calls": 192,
+        "sum_ms": 658.1174080371857
+      },
+      "ViewBackward0": {
+        "calls": 192,
+        "sum_ms": 0.2979839936015196
+      },
+      "ExpandBackward0": {
+        "calls": 288,
+        "sum_ms": 0.1782080005214084
+      },
+      "SoftmaxBackward0": {
+        "calls": 96,
+        "sum_ms": 25.26166385039687
+      },
+      "MulBackward0": {
+        "calls": 192,
+        "sum_ms": 313.0469441129826
+      },
+      "ReshapeAliasBackward0": {
+        "calls": 96,
+        "sum_ms": 0.07164800146711059
+      },
+      "OrderedInverseRMSBackward": {
+        "calls": 96,
+        "sum_ms": 193.2140161395073
+      },
+      "ToCopyBackward0": {
+        "calls": 48,
+        "sum_ms": 52.75283172726631
+      },
+      "CatBackward0": {
+        "calls": 96,
+        "sum_ms": 36.24038387477049
+      },
+      "UnsqueezeBackward0": {
+        "calls": 96,
+        "sum_ms": 0.0728960002597887
+      },
+      "CloneBackward0": {
+        "calls": 8,
+        "sum_ms": 0.0040000000153668225
+      }
+    },
+    "Inkling2LoopShortConvolution": {
+      "ToCopyBackward0": {
+        "calls": 352,
+        "sum_ms": 95.18358412757516
+      },
+      "DivBackward0": {
+        "calls": 176,
+        "sum_ms": 32.5357120744884
+      },
+      "AddBackward0": {
+        "calls": 176,
+        "sum_ms": 0.6858879940700717
+      },
+      "FrozenCausalConvBackward": {
+        "calls": 176,
+        "sum_ms": 55.70537610352039
+      }
+    },
+    "InklingExperts": {
+      "OrderedCombineBackward": {
+        "calls": 48,
+        "sum_ms": 320.86476707458496
+      },
+      "TiledProjectionBackward": {
+        "calls": 96,
+        "sum_ms": 1816.707326889038
+      },
+      "GroupedBaseBackward": {
+        "calls": 96,
+        "sum_ms": 590.0144989490509
+      },
+      "ScalarLookupSwiGLUBackward": {
+        "calls": 48,
+        "sum_ms": 110.10140860080719
+      },
+      "IndexSelectBackward0": {
+        "calls": 48,
+        "sum_ms": 136.35846304893494
+      }
+    },
+    "Inkling2LoopTopKRouter": {
+      "MulBackward0": {
+        "calls": 48,
+        "sum_ms": 0.3737600015010685
+      },
+      "DivBackward0": {
+        "calls": 48,
+        "sum_ms": 10.699328046292067
+      },
+      "AddBackward0": {
+        "calls": 48,
+        "sum_ms": 0.2677119960426353
+      },
+      "SumBackward1": {
+        "calls": 48,
+        "sum_ms": 0.46700799465179443
+      },
+      "GatherBackward0": {
+        "calls": 48,
+        "sum_ms": 59.88364818692207
+      },
+      "SigmoidBackward0": {
+        "calls": 48,
+        "sum_ms": 0.8745279996655881
+      },
+      "MmBackward0": {
+        "calls": 48,
+        "sum_ms": 22.11484795808792
+      },
+      "ViewBackward0": {
+        "calls": 48,
+        "sum_ms": 0.037536000716499984
+      },
+      "ToCopyBackward0": {
+        "calls": 48,
+        "sum_ms": 26.27091194689274
+      }
+    },
+    "Inkling2LoopFullAttention": {
+      "ViewBackward0": {
+        "calls": 264,
+        "sum_ms": 2.9888639820273966
+      },
+      "AddBackward0": {
+        "calls": 88,
+        "sum_ms": 0.12508800032082945
+      },
+      "MulBackward0": {
+        "calls": 152,
+        "sum_ms": 52.2572158719413
+      },
+      "UnsafeViewBackward0": {
+        "calls": 152,
+        "sum_ms": 33.220384105457924
+      },
+      "BmmBackward0": {
+        "calls": 112,
+        "sum_ms": 85.77417556941509
+      },
+      "ReshapeAliasBackward0": {
+        "calls": 104,
+        "sum_ms": 0.09913600087747909
+      },
+      "ExpandBackward0": {
+        "calls": 240,
+        "sum_ms": 1.1588479967613239
+      },
+      "TransposeBackward0": {
+        "calls": 152,
+        "sum_ms": 10.278975988534512
+      },
+      "AliasBackward0": {
+        "calls": 48,
+        "sum_ms": 0.2327680004236754
+      },
+      "TokenProductBackward": {
+        "calls": 48,
+        "sum_ms": 22.738272219896317
+      },
+      "ToCopyBackward0": {
+        "calls": 136,
+        "sum_ms": 61.13779200799763
+      },
+      "SigmoidBackward0": {
+        "calls": 8,
+        "sum_ms": 4.296960026025772
+      },
+      "CloneBackward0": {
+        "calls": 32,
+        "sum_ms": 0.019072000141022727
+      },
+      "SliceBackward0": {
+        "calls": 8,
+        "sum_ms": 27.796575784683228
+      },
+      "SoftmaxBackward0": {
+        "calls": 8,
+        "sum_ms": 40.05788779258728
+      },
+      "CatBackward0": {
+        "calls": 8,
+        "sum_ms": 0.004895999998552725
+      },
+      "UnsqueezeBackward0": {
+        "calls": 24,
+        "sum_ms": 0.01996800024062395
+      },
+      "MmBackward0": {
+        "calls": 16,
+        "sum_ms": 17.89820808172226
+      },
+      "RelativeBiasBackward": {
+        "calls": 8,
+        "sum_ms": 18.913919806480408
+      },
+      "ClampBackward1": {
+        "calls": 24,
+        "sum_ms": 0.873312009498477
+      },
+      "ReciprocalBackward0": {
+        "calls": 24,
+        "sum_ms": 1.795872007496655
+      },
+      "LinalgVectorNormBackward0": {
+        "calls": 24,
+        "sum_ms": 10.57248006388545
+      },
+      "OrderedInverseRMSBackward": {
+        "calls": 8,
+        "sum_ms": 1.5537919849157333
+      }
+    },
+    "Inkling2LoopDynamicShortConvolution": {
+      "ToCopyBackward0": {
+        "calls": 48,
+        "sum_ms": 2.0997120146639645
+      },
+      "DivBackward0": {
+        "calls": 16,
+        "sum_ms": 0.7727360017597675
+      },
+      "AddBackward0": {
+        "calls": 32,
+        "sum_ms": 5.424639959644992
+      },
+      "ViewBackward0": {
+        "calls": 48,
+        "sum_ms": 0.04585600001155399
+      },
+      "SumBackward1": {
+        "calls": 16,
+        "sum_ms": 1.4720640422019642
+      },
+      "MulBackward0": {
+        "calls": 16,
+        "sum_ms": 15.188799917697906
+      },
+      "ReshapeAliasBackward0": {
+        "calls": 16,
+        "sum_ms": 0.013216000312240794
+      },
+      "TransposeBackward0": {
+        "calls": 32,
+        "sum_ms": 0.8077439987682737
+      },
+      "FlipBackward0": {
+        "calls": 16,
+        "sum_ms": 13.760320127010345
+      },
+      "UnfoldBackward0": {
+        "calls": 16,
+        "sum_ms": 11.745088130235672
+      },
+      "SliceBackward0": {
+        "calls": 16,
+        "sum_ms": 1.572448007762432
+      },
+      "ConstantPadNdBackward0": {
+        "calls": 16,
+        "sum_ms": 2.042623955756426
+      },
+      "UnsafeViewBackward0": {
+        "calls": 16,
+        "sum_ms": 0.009311999951023608
+      },
+      "MmBackward0": {
+        "calls": 16,
+        "sum_ms": 4.432992085814476
+      }
+    },
+    "Inkling2LoopSlidingAttention": {
+      "ViewBackward0": {
+        "calls": 1309,
+        "sum_ms": 21.68553617570433
+      },
+      "AddBackward0": {
+        "calls": 480,
+        "sum_ms": 2.282783994683996
+      },
+      "MulBackward0": {
+        "calls": 680,
+        "sum_ms": 230.0126718399115
+      },
+      "UnsafeViewBackward0": {
+        "calls": 759,
+        "sum_ms": 143.49254394427408
+      },
+      "BmmBackward0": {
+        "calls": 560,
+        "sum_ms": 432.5912970453501
+      },
+      "ReshapeAliasBackward0": {
+        "calls": 520,
+        "sum_ms": 1.0150079787999857
+      },
+      "ExpandBackward0": {
+        "calls": 1195,
+        "sum_ms": 7.466271992045222
+      },
+      "TransposeBackward0": {
+        "calls": 759,
+        "sum_ms": 36.259519684972474
+      },
+      "AliasBackward0": {
+        "calls": 235,
+        "sum_ms": 0.6611519983853213
+      },
+      "TokenProductBackward": {
+        "calls": 235,
+        "sum_ms": 110.63225571811199
+      },
+      "ToCopyBackward0": {
+        "calls": 520,
+        "sum_ms": 251.28278296161443
+      },
+      "SigmoidBackward0": {
+        "calls": 40,
+        "sum_ms": 24.38022404909134
+      },
+      "CloneBackward0": {
+        "calls": 160,
+        "sum_ms": 1.8547519936109893
+      },
+      "SliceBackward0": {
+        "calls": 40,
+        "sum_ms": 149.4067200422287
+      },
+      "SoftmaxBackward0": {
+        "calls": 40,
+        "sum_ms": 195.45382404327393
+      },
+      "CatBackward0": {
+        "calls": 40,
+        "sum_ms": 0.02710400038631633
+      },
+      "UnsqueezeBackward0": {
+        "calls": 119,
+        "sum_ms": 1.1529279988899361
+      },
+      "MmBackward0": {
+        "calls": 79,
+        "sum_ms": 63.36384028196335
+      },
+      "RelativeBiasBackward": {
+        "calls": 40,
+        "sum_ms": 97.10524821281433
+      },
+      "ClampBackward1": {
+        "calls": 120,
+        "sum_ms": 4.525759976357222
+      },
+      "ReciprocalBackward0": {
+        "calls": 120,
+        "sum_ms": 3.9293440179899335
+      },
+      "LinalgVectorNormBackward0": {
+        "calls": 120,
+        "sum_ms": 58.28352006152272
+      },
+      "RsqrtBackward0": {
+        "calls": 40,
+        "sum_ms": 0.47622400242835283
+      },
+      "MeanBackward1": {
+        "calls": 40,
+        "sum_ms": 7.919103967025876
+      },
+      "PowBackward0": {
+        "calls": 40,
+        "sum_ms": 7.844223976135254
+      }
+    },
+    "Inkling2LoopMessageGate": {
+      "AddBackward0": {
+        "calls": 204,
+        "sum_ms": 0.14848000058555044
+      },
+      "MulBackward0": {
+        "calls": 384,
+        "sum_ms": 379.1826883852482
+      },
+      "RsubBackward1": {
+        "calls": 96,
+        "sum_ms": 23.44508794695139
+      },
+      "TanhBackward0": {
+        "calls": 192,
+        "sum_ms": 90.53027199208736
+      },
+      "UnsafeViewBackward0": {
+        "calls": 288,
+        "sum_ms": 0.26211200217949226
+      },
+      "MmBackward0": {
+        "calls": 288,
+        "sum_ms": 90.95663955062628
+      },
+      "ViewBackward0": {
+        "calls": 288,
+        "sum_ms": 0.249247999250656
+      },
+      "ToCopyBackward0": {
+        "calls": 192,
+        "sum_ms": 81.01043197931722
+      },
+      "CatBackward0": {
+        "calls": 96,
+        "sum_ms": 0.07564800168620422
+      },
+      "RsqrtBackward0": {
+        "calls": 108,
+        "sum_ms": 1.4872000012546778
+      },
+      "MeanBackward1": {
+        "calls": 108,
+        "sum_ms": 19.057056035846472
+      },
+      "PowBackward0": {
+        "calls": 108,
+        "sum_ms": 112.22047972679138
+      },
+      "OrderedInverseRMSBackward": {
+        "calls": 84,
+        "sum_ms": 44.5256639868021
+      }
+    },
+    "Inkling2LoopMessageAttentionResidual": {
+      "TransposeBackward0": {
+        "calls": 72,
+        "sum_ms": 0.27260800704243593
+      },
+      "CloneBackward0": {
+        "calls": 24,
+        "sum_ms": 0.01830400002654642
+      },
+      "UnsafeViewBackward0": {
+        "calls": 48,
+        "sum_ms": 0.10934400057885796
+      },
+      "BmmBackward0": {
+        "calls": 48,
+        "sum_ms": 218.99439942836761
+      },
+      "ViewBackward0": {
+        "calls": 48,
+        "sum_ms": 0.027776000031735748
+      },
+      "ExpandBackward0": {
+        "calls": 72,
+        "sum_ms": 0.041440000146394596
+      },
+      "SoftmaxBackward0": {
+        "calls": 24,
+        "sum_ms": 4.174559995532036
+      },
+      "MulBackward0": {
+        "calls": 48,
+        "sum_ms": 43.51609567296691
+      },
+      "ReshapeAliasBackward0": {
+        "calls": 24,
+        "sum_ms": 0.015136000147322193
+      },
+      "OrderedInverseRMSBackward": {
+        "calls": 24,
+        "sum_ms": 25.020735800266266
+      },
+      "ToCopyBackward0": {
+        "calls": 24,
+        "sum_ms": 16.516927897930145
+      },
+      "CatBackward0": {
+        "calls": 24,
+        "sum_ms": 0.01670400015427731
+      },
+      "UnsqueezeBackward0": {
+        "calls": 24,
+        "sum_ms": 0.018751999974483624
+      }
+    }
+  },
+  "short_conv": {
+    "calls": 176,
+    "saved_tensor_access_ms": 1.2308159773238003,
+    "dx_allocation_and_launch_ms": 53.817311983555555
+  }
+}

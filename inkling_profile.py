@@ -31,6 +31,7 @@ def projection_intervals(enabled):
         if enabled:
             import inkling_grouped as grouped
             import inkling_weights as weights
+            from inkling_tile_epilogue import TiledProjection
 
             def instrument(module, symbol, label):
                 original = getattr(module, symbol)
@@ -56,10 +57,48 @@ def projection_intervals(enabled):
                 grouped, "tiled_adapter", "adapter_forward_including_rematerialization"
             )
             instrument(grouped, "tiled_weight_grad", "adapter_weight_gradient")
+            instrument(TiledProjection, "apply", "tiled_projection_including_base_add")
         yield samples
 
 
-def backward_nodes(loss):
+@contextmanager
+def backward_owners(model):
+    """Map initial graph sequence numbers to the innermost measured forward module."""
+    owners = {}
+    families = {
+        "InklingExperts",
+        "Inkling2LoopTopKRouter",
+        "Inkling2LoopMessageGate",
+        "Inkling2LoopMessageAttentionResidual",
+        "Inkling2LoopBlockAttentionResidual",
+        "Inkling2LoopSlidingAttention",
+        "Inkling2LoopFullAttention",
+        "Inkling2LoopShortConvolution",
+        "Inkling2LoopDynamicShortConvolution",
+    }
+
+    def install(stack, module, family):
+        starts = []
+
+        def begin(*_):
+            starts.append(torch.autograd._get_sequence_nr())
+
+        def end(*_):
+            for sequence in range(starts.pop(), torch.autograd._get_sequence_nr()):
+                owners.setdefault(sequence, family)
+
+        stack.callback(module.register_forward_pre_hook(begin).remove)
+        stack.callback(module.register_forward_hook(end, always_call=True).remove)
+
+    with ExitStack() as stack:
+        for name, module in model.named_modules():
+            family = type(module).__name__.removeprefix("Parametrized")
+            if family in families or name in ("lm_head", "logit_softcap"):
+                install(stack, module, family if family in families else name)
+        yield owners
+
+
+def backward_nodes(loss, owners):
     """Measure initial forward-graph autograd nodes, including any recomputation they trigger."""
     times = defaultdict(list)
     starts = {}
@@ -82,7 +121,14 @@ def backward_nodes(loss):
         def end(*_, node=node):
             event = torch.cuda.Event(enable_timing=True)
             event.record()
-            pairs.append((node.name(), starts.pop(node), event))
+            pairs.append(
+                (
+                    owners.get(node._sequence_nr(), "outside measured modules"),
+                    node.name(),
+                    starts.pop(node),
+                    event,
+                )
+            )
 
         handles.extend((node.register_prehook(begin), node.register_hook(end)))
     torch.cuda.synchronize()
@@ -94,8 +140,11 @@ def backward_nodes(loss):
     finally:
         for handle in handles:
             handle.remove()
-    for name, first, last in pairs:
-        times[name].append(first.elapsed_time(last))
+    modules = defaultdict(lambda: defaultdict(list))
+    for family, name, first, last in pairs:
+        elapsed = first.elapsed_time(last)
+        times[name].append(elapsed)
+        modules[family][name].append(elapsed)
     rows = [
         {"name": name, "calls": len(v), "sum_ms": sum(v), "max_ms": max(v)}
         for name, v in times.items()
@@ -104,6 +153,13 @@ def backward_nodes(loss):
         "instrumented_backward_seconds": seconds,
         "loss": loss.item(),
         "nodes": sorted(rows, key=lambda row: -row["sum_ms"]),
+        "by_forward_module": {
+            family: {
+                name: {"calls": len(items), "sum_ms": sum(items)}
+                for name, items in costs.items()
+            }
+            for family, costs in modules.items()
+        },
     }
 
 
@@ -173,8 +229,9 @@ def capture_update(
 
             capture = measure_saved_weight_access()
         with capture as samples:
-            loss = objective(forward())
-            report = backward_nodes(loss)
+            with backward_owners(net) as owners:
+                loss = objective(forward())
+            report = backward_nodes(loss, owners)
         if samples is not None:
             report["short_conv"] = {
                 "calls": len(samples),
@@ -436,7 +493,7 @@ if __name__ == "__main__":
         nargs="?",
         const="all",
         default=False,
-        choices=("all", "mixers"),
+        choices=("all", "mixers", "residuals"),
     )
     p.add_argument(
         "--projection-phases",

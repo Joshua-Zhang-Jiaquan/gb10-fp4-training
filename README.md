@@ -12,6 +12,8 @@ The relative-position backward kernel and revised checkpoint policy reached **91
 
 A scalar lookup for capped SwiGLU, smaller saved LoRA activations and checkpointing the residual mixers and message gates reached **111.61 predicted tokens/s** at **70.99 GiB**, up from **92.46** in the fresh control. All five update losses and final adapter, optimizer and RNG hashes matched. A native kernel built all 193 transposed FP4 projection operands in **1.84 s**, down from **46.04 s**, with identical payload and scale bytes. [Step profile, quality comparisons and reproduction](results/inkling/ELEMENTWISE.md)
 
+Ordered routing, trimmed expert LoRA tiles, selective checkpointing and an inverse RMS kernel reached **133.99 predicted tokens/s** at **72.84 GiB**, or **2.13×** the original 63.03 baseline. The fresh control reached **111.42 tokens/s**. All five training losses, final state hashes and development outputs matched. On the standalone checkpoint, ordered routing raised median batch-one prefill from 429 to 470 tokens/s with identical sampled logits. [Routing and normalization measurements](results/inkling/ROUTING.md)
+
 ## Granite results on RTX Spark N1X
 
 Both runs used Granite 3.1 3B-A800M Base, 786,432 WikiText-103 training targets and 4,096 fixed held-out targets. Native NVFP4 reached **1.65× the steady-state training throughput** of the matched BF16 control. BF16 finished with lower held-out loss by **0.2404 nats/token**.

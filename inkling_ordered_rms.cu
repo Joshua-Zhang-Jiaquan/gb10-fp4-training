@@ -1,0 +1,87 @@
+#include <cuda_bf16.h>
+#include <cuda_runtime.h>
+
+// Match the pinned ATen FP32 innermost contiguous reduction for >=16 rows
+// and widths divisible by 128, up to 4096. A lane visits four interleaved
+// columns per iteration. A warp then reduces its lane sums in descending order.
+template <class T, class W, bool backward>
+__global__ void ordered_rms(const T* x, const W* weight, const T* dy,
+                            float* inverse, T* out, int rows, int h,
+                            float eps, float mean_factor) {
+    const int row = blockIdx.x * 4 + threadIdx.x / 32;
+    if (row >= rows) return;
+    const int lane = threadIdx.x % 32;
+    const size_t start = size_t(row) * h;
+    float parts[4] = {};
+    for (int k = lane * 4; k < h; k += 128) {
+        #pragma unroll
+        for (int j = 0; j < 4; ++j) {
+            const float val = float(x[start + k + j]);
+            float term;
+            if constexpr (backward) {
+                float d = float(dy[start + k + j]);
+                if (weight) d = __fmul_rn(d, float(weight[k + j]));
+                term = __fmul_rn(val, d);
+            } else {
+                term = __fmul_rn(val, val);
+            }
+            parts[j] = __fadd_rn(parts[j], term);
+        }
+    }
+    float total = __fadd_rn(__fadd_rn(__fadd_rn(parts[0], parts[1]), parts[2]), parts[3]);
+    #pragma unroll
+    for (int delta = 16; delta; delta /= 2)
+        total = __fadd_rn(total, __shfl_down_sync(0xffffffffu, total, delta));
+    total = __shfl_sync(0xffffffffu, total, 0);
+    float scale, correction = 0;
+    if constexpr (backward) {
+        scale = inverse[row];
+        const float cube = __fmul_rn(__fmul_rn(scale, scale), scale);
+        correction = __fmul_rn(__fmul_rn(__fmul_rn(-0.5f, total), cube), 1.f / h);
+    } else {
+        scale = rsqrtf(__fadd_rn(__fmul_rn(total, mean_factor), eps));
+        if (lane == 0) inverse[row] = scale;
+        if (!out) return;
+    }
+    for (int k = lane; k < h; k += 32) {
+        const float val = float(x[start + k]);
+        float result;
+        if constexpr (backward) {
+            float d = float(dy[start + k]);
+            if (weight) d = __fmul_rn(d, float(weight[k]));
+            result = __fadd_rn(__fmul_rn(d, scale), __fmul_rn(__fmul_rn(2.f, val), correction));
+        } else {
+            result = __fmul_rn(val, scale);
+            if (weight) result = __fmul_rn(result, float(weight[k]));
+        }
+        out[start + k] = T(result);
+    }
+}
+
+template <class T, class W>
+static void launch_rms(const T* x, const W* weight, const T* dy, float* inv, T* out,
+                       int rows, int h, float eps, cudaStream_t stream) {
+    const int blocks = (rows + 3) / 4;
+    const float factor = float(rows) / float(size_t(rows) * h);
+    if (dy) ordered_rms<T, W, true><<<blocks, 128, 0, stream>>>(x, weight, dy, inv, out, rows, h, eps, factor);
+    else ordered_rms<T, W, false><<<blocks, 128, 0, stream>>>(x, weight, dy, inv, out, rows, h, eps, factor);
+}
+
+template <class T>
+static void dispatch_rms(const void* x, const void* weight, const void* dy, float* inv,
+                         void* out, int rows, int h, float eps, bool bf_weight, cudaStream_t stream) {
+    if (bf_weight)
+        launch_rms(static_cast<const T*>(x), static_cast<const __nv_bfloat16*>(weight),
+                   static_cast<const T*>(dy), inv, static_cast<T*>(out), rows, h, eps, stream);
+    else
+        launch_rms(static_cast<const T*>(x), static_cast<const float*>(weight),
+                   static_cast<const T*>(dy), inv, static_cast<T*>(out), rows, h, eps, stream);
+}
+
+extern "C" int inkling_ordered_rms(const void* x, const void* w, const void* dy, float* inv,
+                                   void* out, int rows, int h, float eps, int bf_x, int bf_w, cudaStream_t stream) {
+    if (rows < 16 || h <= 0 || h > 4096 || h % 128) return cudaErrorInvalidValue;
+    if (bf_x) dispatch_rms<__nv_bfloat16>(x, w, dy, inv, out, rows, h, eps, bf_w, stream);
+    else dispatch_rms<float>(x, w, dy, inv, out, rows, h, eps, bf_w, stream);
+    return cudaGetLastError();
+}

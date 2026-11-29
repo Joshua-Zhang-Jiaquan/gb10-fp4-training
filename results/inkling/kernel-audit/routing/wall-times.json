@@ -1,0 +1,42 @@
+{
+  "route-control": {
+    "five_updates_and_development_s": 178.933547816,
+    "process_peak_host_rss_bytes": 2579943424,
+    "first_update_s": 22.569218068999987
+  },
+  "scalar-mixers": {
+    "five_updates_and_development_s": 178.53984072099956,
+    "process_peak_host_rss_bytes": 2620555264,
+    "first_update_s": 22.637504329000876
+  },
+  "ordered-mixers": {
+    "five_updates_and_development_s": 174.031138813,
+    "process_peak_host_rss_bytes": 2712289280,
+    "first_update_s": 22.432113028000003
+  },
+  "epilogue-mixers": {
+    "five_updates_and_development_s": 166.332194152,
+    "process_peak_host_rss_bytes": 2713219072,
+    "first_update_s": 21.32134212899996
+  },
+  "epilogue-residuals": {
+    "five_updates_and_development_s": 164.40822535399997,
+    "process_peak_host_rss_bytes": 2596990976,
+    "first_update_s": 21.417650679000005
+  },
+  "ordered-rms-mixers": {
+    "five_updates_and_development_s": 160.95288211900004,
+    "process_peak_host_rss_bytes": 2671509504,
+    "first_update_s": 20.03601501600008
+  },
+  "edges-residuals": {
+    "five_updates_and_development_s": 159.52997858699996,
+    "process_peak_host_rss_bytes": 2587631616,
+    "first_update_s": 20.407810434999988
+  },
+  "trimmed-edges": {
+    "five_updates_and_development_s": 154.69146452300004,
+    "process_peak_host_rss_bytes": 2570674176,
+    "first_update_s": 19.968129152000074
+  }
+}

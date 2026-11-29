@@ -70,7 +70,10 @@ class InklingExperts(nn.Module):
         self.act_fn = old.act_fn
         self.count = old.num_experts
         self.indexed_decode = True
-        self.fused_combine = os.environ.get("INKLING_FUSED_COMBINE", "0") == "1"
+        combine_mode = os.environ.get("INKLING_FUSED_COMBINE", "0")
+        if combine_mode not in ("0", "1", "ordered"):
+            raise ValueError("INKLING_FUSED_COMBINE must be 0, 1 or ordered")
+        self.fused_combine = {"0": False, "1": True, "ordered": "ordered"}[combine_mode]
         self.grouped_products = os.environ.get("INKLING_GROUPED_EXPERTS", "0") == "1"
         activation_mode = os.environ.get("INKLING_FUSED_SWIGLU", "0")
         if activation_mode not in (
@@ -88,13 +91,17 @@ class InklingExperts(nn.Module):
         )
         self.segmented_adapter = os.environ.get("INKLING_SEGMENTED_ADAPTER", "0") == "1"
         tile_mode = os.environ.get("INKLING_TILED_ADAPTER", "0")
-        if tile_mode not in ("0", "1", "fp32", "compact"):
-            raise ValueError("INKLING_TILED_ADAPTER must be 0, 1, fp32 or compact")
+        if tile_mode not in ("0", "1", "fp32", "compact", "epilogue", "epilogue-trim"):
+            raise ValueError(
+                "INKLING_TILED_ADAPTER must be 0, 1, fp32, compact, epilogue or epilogue-trim"
+            )
         self.tiled_adapter = {
             "0": None,
             "1": "bf16",
             "fp32": "fp32",
             "compact": "compact",
+            "epilogue": "epilogue",
+            "epilogue-trim": "epilogue-trim",
         }[tile_mode]
         if self.tiled_adapter and self.segmented_adapter:
             raise ValueError("select one grouped LoRA backend")
@@ -393,11 +400,14 @@ def load_packed(path):
         from inkling_relative import set_relative_bias
 
         set_relative_bias(model, True)
-    model.fused_rms = os.getenv("INKLING_FUSED_RMS") == "1"
+    rms_mode = os.getenv("INKLING_FUSED_RMS", "0")
+    if rms_mode not in ("0", "1", "ordered", "ordered-edges"):
+        raise ValueError("INKLING_FUSED_RMS must be 0, 1, ordered or ordered-edges")
+    model.fused_rms = {"0": False, "1": True}.get(rms_mode, rms_mode)
     if model.fused_rms:
         from inkling_rms import set_fused_rms
 
-        set_fused_rms(model, True)
+        set_fused_rms(model, model.fused_rms)
     return model.eval(), manifest["dtypes"]
 
 

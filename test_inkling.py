@@ -81,6 +81,8 @@ def native_projection():
     )
     native.b.data[0].normal_(0, 0.1)
     before = copy.deepcopy(native)
+    assert native.master.transpose_codes is not None
+    assert before.master.transpose_codes is None
     generator = torch.Generator(device="cuda").manual_seed(324)
     count, active = master.merge(native.a, native.b, native.factor, generator)
     assert active == [0] and count.item() > 0
