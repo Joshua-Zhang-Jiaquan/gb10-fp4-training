@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -19,15 +20,27 @@ from inkling_model import (
     load_packed,
     save_packed,
 )
-from inkling_train import one_update, restore, snapshot
+from inkling_train import checkpoint_training_regions, one_update, restore, snapshot
 from test_inkling import reduced_model
 
 
-def worker(path, resumed):
+def worker(path, resumed, regions=False, checkpoint_every=0, loss_chunk_rows=0):
     torch.use_deterministic_algorithms(True)
     net, _ = load_packed(path / "packed")
     torch.manual_seed(128)
     add_adapters(net)
+    if regions:
+        checkpoint_training_regions(net)
+    elif checkpoint_every:
+        net.gradient_checkpointing_enable(
+            gradient_checkpointing_kwargs={"use_reentrant": False}
+        )
+        for i, layer in enumerate(net.model.layers):
+            layer.gradient_checkpointing = i % checkpoint_every == 0
+    if os.getenv("INKLING_SHORT_CONV_DX") == "1":
+        from inkling_short_conv import enable_short_conv_dx
+
+        enable_short_conv_dx(net)
     net.train()
     opt = torch.optim.AdamW(
         [p for p in net.parameters() if p.requires_grad], lr=1e-4, fused=True
@@ -37,9 +50,9 @@ def worker(path, resumed):
     if resumed:
         assert restore(path / "step1.pt", net, opt, identity) == 1
     else:
-        one_update(net, opt, data, 0, 2)
+        one_update(net, opt, data, 0, 2, loss_chunk_rows)
         snapshot(path / "step1.pt", net, opt, 1, identity)
-    loss = one_update(net, opt, data, 4, 2)
+    loss = one_update(net, opt, data, 4, 2, loss_chunk_rows)
     target = path / ("resumed.pt" if resumed else "uninterrupted.pt")
     snapshot(target, net, opt, 2, identity)
     print("next loss", loss.item(), flush=True)
@@ -59,7 +72,7 @@ def compare(a, b):
         assert a == b
 
 
-def main(model_dir, out):
+def main(model_dir, out, regions=False, checkpoint_every=0, loss_chunk_rows=0):
     with TemporaryDirectory() as folder:
         root = Path(folder)
         net = reduced_model(model_dir)
@@ -76,8 +89,19 @@ def main(model_dir, out):
         )
         torch.cuda.empty_cache()
         for mode in ("first", "resume"):
+            command = [sys.executable, __file__, "--worker", mode, "--dir", str(root)]
+            if regions:
+                command.append("--checkpoint-regions")
+            command.extend(
+                (
+                    "--checkpoint-every",
+                    str(checkpoint_every),
+                    "--loss-chunk-rows",
+                    str(loss_chunk_rows),
+                )
+            )
             subprocess.run(
-                [sys.executable, __file__, "--worker", mode, "--dir", str(root)],
+                command,
                 check=True,
             )
         a, b = [
@@ -88,6 +112,9 @@ def main(model_dir, out):
         report = {
             "fixture": "24 physical layers, 3 passes, reduced width, 4 experts",
             "fresh_process": True,
+            "checkpoint_regions": regions,
+            "checkpoint_every": checkpoint_every,
+            "loss_chunk_rows": loss_chunk_rows,
             "update_positions": 2048,
             "optimizer_step": a["step"],
             "exact_adapter_tensors": len(a["adapters"]),
@@ -102,9 +129,24 @@ if __name__ == "__main__":
     p.add_argument("--model", type=Path)
     p.add_argument("--out", type=Path)
     p.add_argument("--worker", choices=("first", "resume"))
+    p.add_argument("--checkpoint-regions", action="store_true")
+    p.add_argument("--checkpoint-every", type=int, default=0)
+    p.add_argument("--loss-chunk-rows", type=int, default=0)
     p.add_argument("--dir", type=Path)
     args = p.parse_args()
     if args.worker:
-        worker(args.dir, args.worker == "resume")
+        worker(
+            args.dir,
+            args.worker == "resume",
+            args.checkpoint_regions,
+            args.checkpoint_every,
+            args.loss_chunk_rows,
+        )
     else:
-        main(args.model, args.out)
+        main(
+            args.model,
+            args.out,
+            args.checkpoint_regions,
+            args.checkpoint_every,
+            args.loss_chunk_rows,
+        )

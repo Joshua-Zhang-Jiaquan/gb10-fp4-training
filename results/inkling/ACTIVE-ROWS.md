@@ -18,6 +18,8 @@ Grouped FP4 improved the first comparison by 1.21×. The segmented experiment ra
 
 ## Where the time goes
 
+A subsequent per-node backward trace located the relative-position gather cost. A dedicated inverse lookup reproduced the five-update training state and raised the tiled-adapter control from 61.43 to 80.86 predicted tokens/s. [Backward kernels and checkpoint experiments](BACKWARD.md)
+
 A synchronized 2,048-position grouped update spent 6.22 s in forward, 19.40 s in backward including recomputation, 37 ms in cross-entropy and 28 ms in the optimizer. Experts consumed 3.86 s of forward and 3.92 s during checkpoint recomputation. Sliding attention consumed 0.77 s of forward, block attention residuals 0.43 s and message gating 0.36 s. The module intervals are inclusive. The cross-entropy timing excludes the vocabulary head and its softcap. These event measurements do not provide hardware occupancy or achieved FP4 FLOP/s. [Full-update CUDA event breakdown](kernel-audit/active-rows/components.json)
 
 We captured the first visit to physical layer 11 on four real training sequences. Its gate/up projection handled 16,384 routed assignments. A second, same-process test measured each backend on the same rows, generated upstream gradient and nonzero adapter weights. Intervals include both adapter products where applicable. Five measured CUDA event intervals followed a warmup for each operation. [All samples, route counts and shapes](kernel-audit/active-rows/real-adapter.json)

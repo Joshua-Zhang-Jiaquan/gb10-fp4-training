@@ -1,0 +1,17 @@
+{
+  "relative-conv-half": {
+    "completed_updates": 1,
+    "settings": {
+      "cuda_budget_gib": 84.0,
+      "microbatch": 4,
+      "checkpointing": true,
+      "checkpoint_every": 2
+    },
+    "detail": "CUDA out of memory. Tried to allocate 1.53 GiB. GPU 0 has a total capacity of 110.48 GiB of which 21.34 GiB is free. 84.00 GiB allowed; Of the allocated memory 80.76 GiB is allocated by PyTorch, and 1.01 GiB is reserved by PyTorch but unallocated",
+    "source_frame": [
+      "  File \"/root/inkling-deps/5.24.1/transformers/models/inkling2_loop/modeling_inkling2_loop.py\", line 757, in forward",
+      "    return torch.tanh(hidden_states / self.softcap) * self.softcap",
+      "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+    ]
+  }
+}

@@ -7,6 +7,7 @@ import os
 import shutil
 import time
 from collections import defaultdict
+from contextlib import nullcontext
 from pathlib import Path
 
 import numpy as np
@@ -20,9 +21,59 @@ from inkling_weights import USE_FUSED_ROW_SCALE, USE_FUSED_UNPACK
 from native import summarize_trace, trace_launches
 
 
-def capture_update(model_dir, data, out, checkpoint_every):
+def backward_nodes(loss):
+    """Measure initial forward-graph autograd nodes, including any recomputation they trigger."""
+    times = defaultdict(list)
+    starts = {}
+    pairs = []
+    handles = []
+    seen = set()
+    stack = [loss.grad_fn]
+    while stack:
+        node = stack.pop()
+        if node in seen:
+            continue
+        seen.add(node)
+        stack.extend(parent for parent, _ in node.next_functions if parent is not None)
+
+        def begin(_, node=node):
+            event = torch.cuda.Event(enable_timing=True)
+            event.record()
+            starts[node] = event
+
+        def end(*_, node=node):
+            event = torch.cuda.Event(enable_timing=True)
+            event.record()
+            pairs.append((node.name(), starts.pop(node), event))
+
+        handles.extend((node.register_prehook(begin), node.register_hook(end)))
+    torch.cuda.synchronize()
+    t0 = time.perf_counter()
+    try:
+        loss.backward()
+        torch.cuda.synchronize()
+        seconds = time.perf_counter() - t0
+    finally:
+        for handle in handles:
+            handle.remove()
+    for name, first, last in pairs:
+        times[name].append(first.elapsed_time(last))
+    rows = [
+        {"name": name, "calls": len(v), "sum_ms": sum(v), "max_ms": max(v)}
+        for name, v in times.items()
+    ]
+    return {
+        "instrumented_backward_seconds": seconds,
+        "loss": loss.item(),
+        "nodes": sorted(rows, key=lambda row: -row["sum_ms"]),
+    }
+
+
+def capture_update(
+    model_dir, data, out, checkpoint_every, nodes=False, checkpoint_regions=False
+):
     """Profile a warmed 4×512 update with module intervals inside each phase."""
-    from inkling_train import one_update
+    from inkling_train import checkpoint_training_regions, one_update
 
     out.mkdir(parents=True, exist_ok=True)
     if budget := os.getenv("INKLING_CUDA_BUDGET_GIB"):
@@ -30,9 +81,16 @@ def capture_update(model_dir, data, out, checkpoint_every):
         torch.cuda.set_per_process_memory_fraction(float(budget) * 2**30 / total)
     torch.use_deterministic_algorithms(True)
     net, _ = load_packed(model_dir)
+    short_conv_dx = os.getenv("INKLING_SHORT_CONV_DX") == "1"
+    if short_conv_dx:
+        from inkling_short_conv import enable_short_conv_dx
+
+        enable_short_conv_dx(net)
     torch.manual_seed(20261129)
     add_adapters(net)
-    if checkpoint_every:
+    if checkpoint_regions:
+        checkpoint_training_regions(net)
+    elif checkpoint_every:
         net.gradient_checkpointing_enable(
             gradient_checkpointing_kwargs={"use_reentrant": False}
         )
@@ -47,6 +105,32 @@ def capture_update(model_dir, data, out, checkpoint_every):
         raise ValueError("expected at least eight 513-token training rows")
     one_update(net, opt, rows, 0, 4)
     torch.cuda.synchronize()
+    inputs = torch.tensor(rows[4:8], device="cuda", dtype=torch.long)
+    if nodes:
+        opt.zero_grad(set_to_none=True)
+        capture = nullcontext()
+        if short_conv_dx:
+            from inkling_short_conv import measure_saved_weight_access
+
+            capture = measure_saved_weight_access()
+        with capture as samples:
+            logits = net(inputs[:, :-1].contiguous(), use_cache=False).logits
+            loss = F.cross_entropy(
+                logits.flatten(0, 1).float(), inputs[:, 1:].reshape(-1)
+            )
+            report = backward_nodes(loss)
+        if samples is not None:
+            report["short_conv"] = {
+                "calls": len(samples),
+                "saved_tensor_access_ms": sum(
+                    first.elapsed_time(ready) for first, ready, _ in samples
+                ),
+                "dx_allocation_and_launch_ms": sum(
+                    ready.elapsed_time(last) for _, ready, last in samples
+                ),
+            }
+        (out / "nodes.json").write_text(json.dumps(report, indent=2) + "\n")
+        return
     events = []
     tracked = {
         "InklingExperts",
@@ -85,7 +169,6 @@ def capture_update(model_dir, data, out, checkpoint_every):
             instrument(module, name)
         elif cls in tracked:
             instrument(module, cls)
-    inputs = torch.tensor(rows[4:8], device="cuda", dtype=torch.long)
     opt.zero_grad(set_to_none=True)
     start = mark()
     logits = net(inputs[:, :-1].contiguous(), use_cache=False).logits
@@ -108,6 +191,9 @@ def capture_update(model_dir, data, out, checkpoint_every):
     expert = net.model.layers[0].mlp.experts
     result = {
         "checkpoint_every": checkpoint_every,
+        "checkpoint_regions": checkpoint_regions,
+        "fast_relative_bias": net.fast_relative_bias,
+        "short_conv_dx": short_conv_dx,
         "predicted_positions": 2048,
         "grouped_products": expert.grouped_products,
         "segmented_adapter": expert.segmented_adapter,
@@ -276,7 +362,8 @@ def capture(action, model_dir, data, out, cuda_events=False):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=("train", "inference", "update"))
+    p.add_argument("action", choices=("train", "inference", "update", "backward"))
+    p.add_argument("--checkpoint-regions", action="store_true")
     p.add_argument(
         "--checkpoint-every",
         type=int,
@@ -291,11 +378,24 @@ if __name__ == "__main__":
         help="measure operator stream intervals independently of CUPTI kernel activity",
     )
     args = p.parse_args()
-    if args.action == "update":
+    if args.checkpoint_regions and (
+        args.action not in ("update", "backward") or args.checkpoint_every != 1
+    ):
+        p.error(
+            "--checkpoint-regions requires an update or backward profile and checkpoint stride one"
+        )
+    if args.action in ("update", "backward"):
         if args.checkpoint_every < 0 or args.cuda_events:
             p.error(
                 "update uses CUDA stream events and requires a nonnegative checkpoint stride"
             )
-        capture_update(args.model, args.data, args.out, args.checkpoint_every)
+        capture_update(
+            args.model,
+            args.data,
+            args.out,
+            args.checkpoint_every,
+            nodes=args.action == "backward",
+            checkpoint_regions=args.checkpoint_regions,
+        )
     else:
         capture(args.action, args.model, args.data, args.out, args.cuda_events)

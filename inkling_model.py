@@ -370,6 +370,11 @@ def load_packed(path):
     ]
     if missing:
         raise RuntimeError(f"uninitialized runtime state: {missing}")
+    model.fast_relative_bias = os.environ.get("INKLING_RELATIVE_BIAS") == "1"
+    if model.fast_relative_bias:
+        from inkling_relative import set_relative_bias
+
+        set_relative_bias(model, True)
     return model.eval(), manifest["dtypes"]
 
 

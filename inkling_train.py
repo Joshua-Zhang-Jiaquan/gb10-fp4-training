@@ -8,6 +8,7 @@ import os
 import resource
 import time
 from contextlib import nullcontext
+from functools import wraps
 from pathlib import Path
 
 import numpy as np
@@ -147,6 +148,39 @@ def checkpoint_trace_contexts():
     return nullcontext(), replay
 
 
+def checkpoint_training_regions(model):
+    """Replay experts, message gates and residual mixing, retaining attention activations."""
+    from transformers.models.inkling2_loop import modeling_inkling2_loop as inkling
+
+    regions = (
+        inkling.Inkling2LoopSparseMoeBlock,
+        inkling.Inkling2LoopMessageGate,
+        inkling.Inkling2LoopBlockAttentionResidual,
+        inkling.Inkling2LoopMessageAttentionResidual,
+    )
+
+    def wrap(module):
+        original = module.forward
+
+        @wraps(original)
+        def forward(*args, **kwargs):
+            if module.training and torch.is_grad_enabled():
+                return checkpoint(
+                    original,
+                    *args,
+                    use_reentrant=False,
+                    context_fn=checkpoint_trace_contexts,
+                    **kwargs,
+                )
+            return original(*args, **kwargs)
+
+        return forward
+
+    for module in model.modules():
+        if isinstance(module, regions):
+            module.forward = wrap(module)
+
+
 def chunked_training_loss(model, ids, targets, chunk_rows):
     hidden = model.model(input_ids=ids, use_cache=False).last_hidden_state.flatten(0, 1)
 
@@ -276,13 +310,20 @@ def train(args, tokenizer):
     timing = args.out / "updates.jsonl"
     t = clock()
     model, dtypes = load_packed(args.model)
+    short_conv_dx = os.environ.get("INKLING_SHORT_CONV_DX") == "1"
+    if short_conv_dx:
+        from inkling_short_conv import enable_short_conv_dx
+
+        enable_short_conv_dx(model)
     compact = compact_for_training(args)
     for layer in model.model.layers:
         layer.mlp.experts.compact_activation = compact
     load_s = clock() - t
     torch.manual_seed(args.seed + args.round)
     add_adapters(model)
-    if args.checkpointing:
+    if args.checkpoint_regions:
+        checkpoint_training_regions(model)
+    elif args.checkpointing:
         model.gradient_checkpointing_enable(
             gradient_checkpointing_kwargs={
                 "use_reentrant": False,
@@ -332,10 +373,16 @@ def train(args, tokenizer):
         identity["compact_expert_activation"] = True
     if args.checkpointing and args.checkpoint_every > 1:
         identity["checkpoint_every"] = args.checkpoint_every
+    if args.checkpoint_regions:
+        identity["checkpoint_regions"] = True
     if args.loss_chunk_rows:
         identity["loss_chunk_rows"] = args.loss_chunk_rows
     if args.cache_controls:
         identity["cache_controls"] = True
+    if model.fast_relative_bias:
+        identity["fast_relative_bias"] = True
+    if short_conv_dx:
+        identity["short_conv_dx"] = True
     experts = model.model.layers[0].mlp.experts
     if experts.grouped_products and args.compute == "native":
         if experts.tiled_adapter:
@@ -548,6 +595,11 @@ if __name__ == "__main__":
     )
     parser.add_argument("--checkpointing", action="store_true")
     parser.add_argument(
+        "--checkpoint-regions",
+        action="store_true",
+        help="checkpoint MoE, message gates and residual mixing within each logical layer",
+    )
+    parser.add_argument(
         "--cache-controls",
         action="store_true",
         help="cache frozen, decoded parametrized controls for one update",
@@ -575,6 +627,12 @@ if __name__ == "__main__":
         help="hash final adapters, optimizer and RNG after timed benchmark updates",
     )
     args = parser.parse_args()
+    if args.checkpoint_regions and (
+        not args.checkpointing or args.checkpoint_every != 1
+    ):
+        parser.error(
+            "--checkpoint-regions requires --checkpointing with checkpoint stride one"
+        )
     if args.loss_chunk_rows < 0:
         parser.error("--loss-chunk-rows must be nonnegative")
     if args.checkpoint_every < 1 or (

@@ -14,6 +14,11 @@ from inkling_model import InklingExperts, load_packed
 
 
 def select(model, enabled, feature="indexed"):
+    if feature == "relative":
+        from inkling_relative import set_relative_bias
+
+        set_relative_bias(model, enabled)
+        return
     for layer in model.modules():
         if isinstance(layer, InklingExperts):
             if feature == "indexed":
@@ -96,7 +101,10 @@ def compare(args):
         "prompt_ids_sha256": hashlib.sha256(prompt.cpu().numpy().tobytes()).hexdigest(),
         "correctness": checks,
         "trials": trials,
-        "median_decode_tokens_s": {"padded": speed[False], args.feature: speed[True]},
+        "median_decode_tokens_s": {
+            "eager" if args.feature == "relative" else "padded": speed[False],
+            args.feature: speed[True],
+        },
         "median_decode_speedup": speed[True] / speed[False],
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
@@ -113,7 +121,9 @@ if __name__ == "__main__":
         p.add_argument("--" + key, type=Path, required=True)
     p.add_argument("--batch", type=int, choices=(1, 2), default=1)
     p.add_argument("--repeats", type=int, default=3)
-    p.add_argument("--feature", choices=("indexed", "grouped"), default="indexed")
+    p.add_argument(
+        "--feature", choices=("indexed", "grouped", "relative"), default="indexed"
+    )
     p.add_argument("--new-tokens", type=int, default=128)
     p.add_argument("--prompt-tokens", type=int, choices=(512, 2048))
     p.add_argument(

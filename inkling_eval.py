@@ -276,6 +276,9 @@ def inference_implementation(model, backend):
             "inkling_weights.py",
             "build/libnvfp4.so",
         ]
+        if getattr(model, "fast_relative_bias", False):
+            settings["fast_relative_bias"] = True
+            files.append("inkling_relative.py")
         if native._backend in ("hybrid", "cutlass"):
             files += ["cutlass_backend.py", "build/libcutlass_fp4.so"]
         if any(m.grouped_products for m in experts):

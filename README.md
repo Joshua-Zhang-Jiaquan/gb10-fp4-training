@@ -8,6 +8,8 @@ The subsequent Inkling kernel audit measured **63.03 predicted tokens/s** in a f
 
 The optional SM121a grouped FP4 kernel raised a matched training replay from **66.70 to 80.57 predicted tokens/s** and reduced time to first token by **2.23–3.11×** on the standalone checkpoint. The audit includes full-update traces, fixed-weight parity, gradient comparisons and a second experiment batching the BF16 LoRA products. [Grouped kernel audit and reproduction](results/inkling/ACTIVE-ROWS.md)
 
+The relative-position backward kernel and revised checkpoint policy reached **91.87 predicted tokens/s** in a later five-update replay, up from **61.43** for its tiled-LoRA control. The final adapter, optimizer and RNG hashes and all development scores matched. [Backward profiles, memory use and commands](results/inkling/BACKWARD.md)
+
 ## Granite results on RTX Spark N1X
 
 Both runs used Granite 3.1 3B-A800M Base, 786,432 WikiText-103 training targets and 4,096 fixed held-out targets. Native NVFP4 reached **1.65× the steady-state training throughput** of the matched BF16 control. BF16 finished with lower held-out loss by **0.2404 nats/token**.

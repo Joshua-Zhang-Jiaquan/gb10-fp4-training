@@ -1,0 +1,11 @@
+{
+  "fixture": "24 physical layers, 3 passes, reduced width, 4 experts",
+  "fresh_process": true,
+  "checkpoint_regions": false,
+  "checkpoint_every": 2,
+  "loss_chunk_rows": 256,
+  "update_positions": 2048,
+  "optimizer_step": 2,
+  "exact_adapter_tensors": 288,
+  "optimizer_and_rng_bitwise_equal": true
+}
