@@ -18,6 +18,8 @@ Each process began with the same packed model, seeded rank-16 adapters, optimize
 | Combine all four exact changes | 201.41 | 69.11 | 1.922669 | Yes |
 | Combined configuration, fresh repeat | 200.82 | 69.11 | 1.922669 | Yes |
 
+A longer, fresh pair ran **16 updates (32,768 predicted positions)** per configuration. Across the final 14 updates the control delivered **189.52** and the selected kernels **204.61 predicted tokens/s** (+8.0%). The selected rate is **3.25×** the original baseline. Reaching 315.15 tokens/s from this longer run requires another 1.54×, taking 2,048 positions from 10.01 s to 6.50 s. Peak allocation stayed at 69.11 GiB and p95 update time fell from 10.92 to 10.10 s. Both runs produced the same 16 update losses, final adapter and optimizer state, CUDA RNG, development document losses (1.838334 nats/target), prompt records and sampled logits. [Longer replay comparison](kernel-audit/expert-wgrad/sustained.json) · [Individual update timings and losses](kernel-audit/expert-wgrad/sustained-steps.json)
+
 The tensor-core candidate changed the second update and the final training state. Its paired development loss difference was +0.002655 nats/target (95% document bootstrap interval −0.001166 to +0.006315). The interval includes zero. Its failure to reproduce the training trajectory excluded it from the selected configuration. On the earlier three complete 128-update rounds, the standalone packed checkpoint scored 1.75759 held-out nats/token versus 1.97408 before training and 1.90349 for the official release. It answered 4/8 prompts correctly versus 5/8 for the release. This audit used development data and five-update replays. [Tensor-core comparison](kernel-audit/expert-wgrad/stream.json) · [Original training rounds and held-out quality](RESULTS.md)
 
 ## Kernel findings and related work
@@ -56,6 +58,8 @@ The optional `INKLING_PIPELINED_SAVE=1` path used an additional 0.75 GiB of medi
 
 ## Reproduce
 
+To use the selected training settings in a clean shell, source [selected.env](kernel-audit/expert-wgrad/selected.env) and pass `--microbatch 4 --loss-chunk-rows 256` to the trainer. Set `INKLING_PIPELINED_SAVE=1` separately for overlapped round-end writes.
+
 Use the [pinned environment, tokenizer, data and checkpoints](../../INKLING.md). Run the following from the repository root with fresh output directories. BASE is the untrained packed checkpoint, ADAPTERS the round-one resume file, FINAL the standalone round-three checkpoint, and DATA the pinned local data directory. Keep OUT on the filesystem whose checkpoint writes you want to measure.
 
 ```bash
@@ -69,12 +73,15 @@ source results/inkling/kernel-audit/expert-traffic/selected.env
 export INKLING_FUSED_SINK=ordered-kv INKLING_GATHER_INPUT=0
 bench() {
   python inkling_train.py bench --model "$BASE" --data "$DATA" --out "$OUT/$1" \
-    --steps 5 --verify-bench-state --bench-dev --microbatch 4 --loss-chunk-rows 256
+    --steps "${2:-5}" --verify-bench-state --bench-dev --microbatch 4 --loss-chunk-rows 256
 }
 bench control
+bench long-control 16
 source results/inkling/kernel-audit/expert-wgrad/selected.env
 bench joint
 bench repeat
+bench long-selected 16
+python inkling_timings.py training "$OUT/long-control" "$OUT/long-selected" --verify-replay --out "$OUT/sustained.json"
 python inkling_timings.py training "$OUT/control" "$OUT/repeat" --verify-replay --out "$OUT/comparison.json"
 python inkling_wgrad_probe.py --out "$OUT/weight-gradients.json"
 python inkling_decode_compare.py --feature wgrad-recipe --model "$BASE" --adapters "$ADAPTERS" --data "$DATA" --out "$OUT/parity.json" --parity-only
