@@ -23,6 +23,29 @@ def current_trace():
     return _trace.get()
 
 
+def summarize_trace(records):
+    """Count logical matrix operations submitted inside timed FP4 wrappers."""
+    totals = {}
+    for record in records:
+        name = record["kernel"]
+        if "assignments" in record:
+            rows = record["assignments"]
+        else:
+            rows = record["m"] * record["experts"]
+        stats = totals.setdefault(
+            name, {"calls": 0, "wrapper_ms": 0.0, "submitted_flops": 0}
+        )
+        stats["calls"] += 1
+        stats["wrapper_ms"] += record["ms"]
+        stats["submitted_flops"] += 2 * rows * record["n"] * record["k"]
+    for stats in totals.values():
+        ms = stats["wrapper_ms"]
+        stats["submitted_tflops_per_second"] = (
+            stats["submitted_flops"] / (ms * 1e9) if ms else None
+        )
+    return totals
+
+
 @contextmanager
 def trace_launches(records=None):
     if records is None:
@@ -93,15 +116,15 @@ def gemm(a, b):
                 (
                     start,
                     end,
-                    dict(
-                        kernel="cutlass_sm121a"
+                    {
+                        "kernel": "cutlass_sm121a"
                         if use_cutlass
                         else ("grouped_nvfp4_wide" if n % 32 == 0 else "grouped_nvfp4"),
-                        experts=e,
-                        m=m,
-                        n=n,
-                        k=k,
-                    ),
+                        "experts": e,
+                        "m": m,
+                        "n": n,
+                        "k": k,
+                    },
                 )
             )
     return out

@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import time
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -176,6 +177,28 @@ def generation_trial(model, inputs, output_length):
         "decode_tokens_s": batch * (output_length - 1) / (end - first),
         "end_to_end_s": end - start,
     }
+
+
+def load_live_adapters(model, base_path, snapshot_path):
+    from inkling_model import add_adapters
+
+    # Modern training snapshots also contain Adam state. Map their storages so
+    # a live-adapter evaluation only reads the tensors it copies to the GPU.
+    saved = torch.load(
+        snapshot_path,
+        map_location="cpu",
+        weights_only=True,
+        mmap=zipfile.is_zipfile(snapshot_path),
+    )
+    if Path(saved["identity"]["base_path"]).resolve() != base_path.resolve():
+        raise ValueError("adapter state belongs to a different packed base")
+    add_adapters(model)
+    trainable = {n: p for n, p in model.named_parameters() if p.requires_grad}
+    if trainable.keys() != saved["adapters"].keys():
+        raise ValueError("incomplete adapter state")
+    with torch.no_grad():
+        for name, dest in trainable.items():
+            dest.copy_(saved["adapters"][name])
 
 
 def write_quality(model, tokenizer, data, split, out, **metadata):
@@ -361,22 +384,12 @@ def main():
     tokenizer = AutoTokenizer.from_pretrained(args.model, local_files_only=True)
     start = time.perf_counter()
     if args.packed:
-        from inkling_model import add_adapters, load_packed
+        from inkling_model import load_packed
 
         model, _ = load_packed(args.model)
         backend = "native-nvfp4"
         if args.adapters:
-            saved = torch.load(args.adapters, map_location="cpu", weights_only=True)
-            if Path(saved["identity"]["base_path"]).resolve() != args.model.resolve():
-                raise ValueError("adapter state belongs to a different packed base")
-            add_adapters(model)
-            trainable = {n: p for n, p in model.named_parameters() if p.requires_grad}
-            if trainable.keys() != saved["adapters"].keys():
-                raise ValueError("incomplete adapter state")
-            with torch.no_grad():
-                for name, dest in trainable.items():
-                    dest.copy_(saved["adapters"][name])
-            del saved
+            load_live_adapters(model, args.model, args.adapters)
             backend += "-live-lora"
     else:
         if args.adapters:

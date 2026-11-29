@@ -3,6 +3,7 @@
 import argparse
 import gzip
 import json
+import os
 import shutil
 import time
 from collections import defaultdict
@@ -16,7 +17,111 @@ from torch.profiler import ProfilerActivity, profile, supported_activities
 from inkling_eval import generation_trial
 from inkling_model import add_adapters, load_packed
 from inkling_weights import USE_FUSED_ROW_SCALE, USE_FUSED_UNPACK
-from native import trace_launches
+from native import summarize_trace, trace_launches
+
+
+def capture_update(model_dir, data, out, checkpoint_every):
+    """Profile a warmed 4×512 update with module intervals inside each phase."""
+    from inkling_train import one_update
+
+    out.mkdir(parents=True, exist_ok=True)
+    if budget := os.getenv("INKLING_CUDA_BUDGET_GIB"):
+        total = torch.cuda.get_device_properties(0).total_memory
+        torch.cuda.set_per_process_memory_fraction(float(budget) * 2**30 / total)
+    torch.use_deterministic_algorithms(True)
+    net, _ = load_packed(model_dir)
+    torch.manual_seed(20261129)
+    add_adapters(net)
+    if checkpoint_every:
+        net.gradient_checkpointing_enable(
+            gradient_checkpointing_kwargs={"use_reentrant": False}
+        )
+        for i, layer in enumerate(net.model.layers):
+            layer.gradient_checkpointing = i % checkpoint_every == 0
+    net.train()
+    opt = torch.optim.AdamW(
+        [p for p in net.parameters() if p.requires_grad], lr=1e-4, fused=True
+    )
+    rows = np.load(data / "train.npy", mmap_mode="r")
+    if rows.shape[1] != 513 or len(rows) < 8:
+        raise ValueError("expected at least eight 513-token training rows")
+    one_update(net, opt, rows, 0, 4)
+    torch.cuda.synchronize()
+    events = []
+    tracked = {
+        "InklingExperts",
+        "Inkling2LoopBlockAttentionResidual",
+        "Inkling2LoopMessageAttentionResidual",
+        "Inkling2LoopSlidingAttention",
+        "Inkling2LoopFullAttention",
+        "Inkling2LoopDynamicShortConvolution",
+        "Inkling2LoopShortConvolution",
+        "Inkling2LoopSoftcappedSwiGLU",
+        "Inkling2LoopTopKRouter",
+        "Inkling2LoopMessageGate",
+        "Inkling2LoopRMSNorm",
+    }
+
+    def mark():
+        event = torch.cuda.Event(enable_timing=True)
+        event.record()
+        return event
+
+    def instrument(module, name):
+        starts = []
+
+        def start(*_):
+            starts.append(mark())
+
+        def stop(*_):
+            events.append((name, starts.pop(), mark()))
+
+        module.register_forward_pre_hook(start)
+        module.register_forward_hook(stop, always_call=True)
+
+    for name, module in net.named_modules():
+        cls = type(module).__name__.removeprefix("Parametrized")
+        if name in ("model", "lm_head", "logit_softcap"):
+            instrument(module, name)
+        elif cls in tracked:
+            instrument(module, cls)
+    inputs = torch.tensor(rows[4:8], device="cuda", dtype=torch.long)
+    opt.zero_grad(set_to_none=True)
+    start = mark()
+    logits = net(inputs[:, :-1].contiguous(), use_cache=False).logits
+    after_forward = mark()
+    split = len(events)
+    loss = F.cross_entropy(logits.flatten(0, 1).float(), inputs[:, 1:].reshape(-1))
+    after_loss = mark()
+    loss.backward()
+    after_backward = mark()
+    opt.step()
+    end = mark()
+    end.synchronize()
+
+    def totals(items):
+        sums = defaultdict(float)
+        for name, first, last in items:
+            sums[name] += first.elapsed_time(last) / 1000
+        return dict(sorted(sums.items(), key=lambda pair: -pair[1]))
+
+    expert = net.model.layers[0].mlp.experts
+    result = {
+        "checkpoint_every": checkpoint_every,
+        "predicted_positions": 2048,
+        "grouped_products": expert.grouped_products,
+        "segmented_adapter": expert.segmented_adapter,
+        "fused_swiglu": expert.fused_swiglu,
+        "fused_combine": expert.fused_combine,
+        "forward_s": start.elapsed_time(after_forward) / 1000,
+        "ce_s": after_forward.elapsed_time(after_loss) / 1000,
+        "backward_s": after_loss.elapsed_time(after_backward) / 1000,
+        "opt_s": after_backward.elapsed_time(end) / 1000,
+        "forward_modules_inclusive_s": totals(events[:split]),
+        "checkpoint_recomputation_modules_inclusive_s": totals(events[split:]),
+        "loss": loss.item(),
+    }
+    (out / "update-components.json").write_text(json.dumps(result, indent=2) + "\n")
 
 
 def category(name):
@@ -116,6 +221,7 @@ def capture(action, model_dir, data, out, cuda_events=False):
     ):
         shutil.copyfileobj(source, dest)
     raw.unlink()
+    records = [dict(**info, ms=a.elapsed_time(b)) for a, b, info in native]
     report = {
         "action": action,
         "fused_value_unpack": USE_FUSED_UNPACK,
@@ -150,9 +256,8 @@ def capture(action, model_dir, data, out, cuda_events=False):
         "all_other_device_ms": total_device_ms - native_ms if by_kernel else None,
         "device_ms": dict(by_category),
         "device_ms_by_kernel": dict(sorted(by_kernel.items(), key=lambda t: -t[1])),
-        "native_launches": [
-            dict(**info, ms=a.elapsed_time(b)) for a, b, info in native
-        ],
+        "native_launches": records,
+        "submitted_matrix_work_by_wrapper": summarize_trace(records),
     }
     (out / f"{action}-profile.json").write_text(json.dumps(report, indent=2) + "\n")
     print(
@@ -169,7 +274,13 @@ def capture(action, model_dir, data, out, cuda_events=False):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=("train", "inference"))
+    p.add_argument("action", choices=("train", "inference", "update"))
+    p.add_argument(
+        "--checkpoint-every",
+        type=int,
+        default=1,
+        help="for update profiles, zero disables layer checkpointing",
+    )
     for key in ("model", "data", "out"):
         p.add_argument("--" + key, required=True, type=Path)
     p.add_argument(
@@ -178,4 +289,11 @@ if __name__ == "__main__":
         help="measure operator stream intervals independently of CUPTI kernel activity",
     )
     args = p.parse_args()
-    capture(args.action, args.model, args.data, args.out, args.cuda_events)
+    if args.action == "update":
+        if args.checkpoint_every < 0 or args.cuda_events:
+            p.error(
+                "update uses CUDA stream events and requires a nonnegative checkpoint stride"
+            )
+        capture_update(args.model, args.data, args.out, args.checkpoint_every)
+    else:
+        capture(args.action, args.model, args.data, args.out, args.cuda_events)

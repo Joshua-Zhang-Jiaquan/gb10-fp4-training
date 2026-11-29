@@ -9,7 +9,7 @@ from statistics import median
 import numpy as np
 import torch
 
-from inkling_eval import generation_trial
+from inkling_eval import generation_trial, load_live_adapters
 from inkling_model import InklingExperts, load_packed
 
 
@@ -39,8 +39,16 @@ def cached_logits(model, prompt, continuation):
 
 def compare(args):
     model, _ = load_packed(args.model)
+    if args.adapters:
+        load_live_adapters(model, args.model, args.adapters)
     rows = np.load(args.data / "dev.npy")
     prompt = torch.tensor(rows[: args.batch, :-1], device="cuda", dtype=torch.long)
+    if args.prompt_tokens is not None:
+        if args.prompt_tokens % prompt.size(1):
+            raise ValueError(
+                "benchmark length must be a multiple of the prepared prompt"
+            )
+        prompt = prompt.repeat(1, args.prompt_tokens // prompt.size(1))
     continuation = torch.tensor(
         rows[args.batch : 2 * args.batch, :8], device="cuda", dtype=torch.long
     )
@@ -48,7 +56,8 @@ def compare(args):
     for enabled in (False, True):
         select(model, enabled, args.feature)
         outputs[enabled] = cached_logits(model, prompt, continuation)
-        generation_trial(model, prompt, 2)
+        if not args.parity_only:
+            generation_trial(model, prompt, 2)
     a, b = outputs[False], outputs[True]
     checks = {
         "max_abs": (b - a).abs().max().item(),
@@ -58,6 +67,12 @@ def compare(args):
         "positions_per_sequence": a.size(0),
         "logits_compared": a.numel(),
     }
+    if args.parity_only:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(checks, indent=2) + "\n")
+        if not checks["all_top1_equal"] or checks["relative_l2"] > 0.01:
+            raise RuntimeError(f"{args.feature} changed sampled logits")
+        return
     for repeat in range(args.repeats):
         for enabled in (False, True) if repeat % 2 == 0 else (True, False):
             select(model, enabled, args.feature)
@@ -72,6 +87,7 @@ def compare(args):
     }
     report = {
         "batch": args.batch,
+        "prompt_tokens": prompt.shape[1],
         "feature": args.feature,
         "new_tokens": args.new_tokens,
         "checkpoint_manifest_sha256": hashlib.sha256(
@@ -99,6 +115,17 @@ if __name__ == "__main__":
     p.add_argument("--repeats", type=int, default=3)
     p.add_argument("--feature", choices=("indexed", "grouped"), default="indexed")
     p.add_argument("--new-tokens", type=int, default=128)
+    p.add_argument("--prompt-tokens", type=int, choices=(512, 2048))
+    p.add_argument(
+        "--adapters",
+        type=Path,
+        help="trained adapters belonging to the specified packed base",
+    )
+    p.add_argument(
+        "--parity-only",
+        action="store_true",
+        help="only compare logits on identical weights",
+    )
     args = p.parse_args()
     if args.repeats < 2 or args.new_tokens < 2:
         p.error("at least two timed trials and two output tokens are required")

@@ -30,11 +30,25 @@ We captured the first visit to physical layer 11 on four real training sequences
 
 In that same capture the packed gate/up base forward took 6.87 ms, its input gradient 6.83 ms, and token packing alone 0.53 ms. Segmentation cut the complete expert time by 2.64×. Further base GEMM tile tuning has less leverage on this shape than the remaining routed operations and recomputation.
 
+Counting two operations per multiply-add on the 16,384 useful 2304×2304 assignments gives 25.34 TFLOP/s for that base forward, including packing and dispatch. The compiled grouped binary contains the SM121a block-scaled E2M1 tensor instruction. Actual issued instructions, tile padding and memory traffic require hardware counters. [Grouped binary disassembly](kernel-audit/active-rows/grouped-sass.txt)
+
+The FP4 base and the BF16 adapter dispatch differently. The pinned PyTorch 2.11 CUDA grouped-BF16 operator gates its fast implementation by device architecture. Its fallback copies offsets to the CPU and dispatches a matrix product for each group. Thus keeping offsets on device in the FP4 wrapper alone does not make a live-adapter training step free of host synchronization. The Triton experiment removes this adapter overhead at a measurable numerical cost. [Pinned PyTorch dispatcher](https://github.com/pytorch/pytorch/blob/v2.11.0/aten/src/ATen/native/cuda/GroupedBlas.cpp#L623-L642) · [Pinned fallback implementation](https://github.com/pytorch/pytorch/blob/v2.11.0/aten/src/ATen/native/GroupedMMUtils.h#L113-L142)
+
 ## Correctness and quality
 
 The grouped base computes BF16 output from packed FP4 operands in forward and from the existing requantized transpose in backward. Device-produced descriptors and offsets support empty experts and keep routing counts off the host. Three projection cases reproduced the padded forward, input gradient and both adapter gradients exactly, including a 2304×2304 case. On the full model the grouped replay matched the fifth-update loss but diverged in its optimizer hash. The segmented adapter kernel accumulates in FP32 and writes BF16. The largest relative L2 difference across the tested isolated outputs and gradients was 0.000325. A fresh-process resume test on the reduced-width three-pass fixture reproduced 288 adapter tensors, optimizer state and RNG exactly. [Projection tests](kernel-audit/active-rows/grouped-smoke.json) · [Segmented tests](kernel-audit/active-rows/segmented-test.json) · [Resume verification](kernel-audit/active-rows/grouped-resume.json)
 
 After five updates, the existing control scored 1.923834 nats/token on development and the segmented run scored 1.925073. The paired difference over 30 documents and 15,360 predicted positions was +0.001239, with a 95% paired bootstrap interval of [−0.004693, +0.007116]. Both scored 5/8 prompts. The sampled vocabulary logits had a relative L2 difference of 0.1102. These results leave the experimental training trajectory distinguishable and the direction of the development loss difference unresolved. The previously selected round-three checkpoint and its held-out score belong to the earlier training implementation. [Quality comparison](kernel-audit/active-rows/training.json) · [Selected model results](RESULTS.md)
+
+**The adapter implementation changes model outputs at fixed weights.** On the untrained packed base with identical trained round-one adapters loaded, the grouped FP4 path with PyTorch adapter products matched every sampled logit on a 512-token prompt and eight subsequent cached positions. Replacing the adapter products with Triton changed two of nine top-token choices and gave 0.195 relative L2 across the sampled logits. With both activation and routing fusion also enabled the relative L2 was 0.217. These experiments stay opt-in. The development scores above include both the training trajectory and the backend used to score it. [Same-adapter measurements](kernel-audit/active-rows/same-live-state.json)
+
+## Memory, recomputation and inference
+
+Checkpointing alternate physical layers gave 56.03 tokens/s with PyTorch grouped adapters and fused SwiGLU. Enabling segmented adapters gave 80.36 tokens/s. Fusing the routing-weight multiplication, inverse permutation and reduction raised this to 84.83 tokens/s and reduced peak allocation from 73.74 to 72.06 GiB. Development loss for that last run was 1.926361, with a paired difference from the existing control of +0.002527 [−0.002784, +0.007976]. The segmented run before routing fusion had a larger paired difference of +0.004820 [+0.000617, +0.009159]. A 256-row vocabulary loss allowed the fully uncheckpointed configuration to finish its first update, but the next forward exhausted the allocator budget inside a loop message gate. [Runs, peaks and allocation failures](kernel-audit/active-rows/training.json)
+
+On the combined experimental backend, another full-update profile measured 5.42 s in forward and 18.64 s in backward including recomputation. Sliding attention and experts each accounted for about 1.38 s of forward. Message gating accounted for 0.70 s and block attention residuals 0.64 s. Optimizing the expert alone can no longer close the 6.50 s whole-update target. Capture the complete update again after changing attention, residuals or checkpoint boundaries. [Optimized update profile](kernel-audit/active-rows/optimized-update.json)
+
+On the standalone round-three checkpoint, the grouped FP4 path reproduced all 1,800,522 sampled logits in the same short cached test. Three alternating trials per backend with a 512-token prompt and 16 generated tokens reduced median time to first token from 4.23 to 1.39 s and request latency from 8.74 to 5.97 s. Median decode was 3.33 and 3.27 tokens/s respectively. Both paths used the existing indexed kernel for individual generated tokens. [Inference checks and measurements](kernel-audit/active-rows/short-inference.json)
 
 ## Infrastructure priorities and related work
 
@@ -63,5 +77,16 @@ for variant in control grouped segmented; do
   INKLING_GROUPED_EXPERTS=$grouped INKLING_SEGMENTED_ADAPTER=$segmented \
     python inkling_train.py bench --model "$BASE" --data "$DATA" --out "$OUT/$variant" \
     --steps 5 --microbatch 4 --checkpointing --verify-bench-state --bench-dev
+done
+INKLING_GROUPED_EXPERTS=1 INKLING_SEGMENTED_ADAPTER=1 INKLING_FUSED_SWIGLU=1 INKLING_FUSED_COMBINE=1 \
+  python inkling_profile.py update --model "$BASE" --data "$DATA" --out "$OUT/profile" --checkpoint-every 2
+python inkling_decode_compare.py --feature grouped --parity-only --model "$BASE" \
+  --adapters "$RUN/round-1/resume.pt" --data "$DATA" --out "$OUT/live-parity.json"
+for batch in 1 2; do
+  for length in 512 2048; do
+    python inkling_decode_compare.py --feature grouped --model "$FINAL" --data "$DATA" \
+      --batch "$batch" --prompt-tokens "$length" --new-tokens 128 --repeats 3 \
+      --out "$OUT/inference-b$batch-p$length.json"
+  done
 done
 ```

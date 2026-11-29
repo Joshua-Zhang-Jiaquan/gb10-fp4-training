@@ -1,0 +1,37 @@
+{
+  "checkpoint_every": 2,
+  "predicted_positions": 2048,
+  "grouped_products": true,
+  "segmented_adapter": true,
+  "fused_swiglu": true,
+  "fused_combine": true,
+  "forward_s": 5.41693994140625,
+  "ce_s": 0.05636163330078125,
+  "backward_s": 18.6372890625,
+  "opt_s": 0.0477564811706543,
+  "forward_modules_inclusive_s": {
+    "model": 5.257478515625,
+    "Inkling2LoopSlidingAttention": 1.3865287322998052,
+    "InklingExperts": 1.3770038414001464,
+    "Inkling2LoopMessageGate": 0.7007106239795684,
+    "Inkling2LoopBlockAttentionResidual": 0.6420394563674926,
+    "Inkling2LoopFullAttention": 0.35961088180541995,
+    "Inkling2LoopShortConvolution": 0.3255038091540336,
+    "Inkling2LoopMessageAttentionResidual": 0.15421680068969723,
+    "Inkling2LoopRMSNorm": 0.14994870385527603,
+    "logit_softcap": 0.08272640228271484,
+    "Inkling2LoopDynamicShortConvolution": 0.07351721620559692,
+    "Inkling2LoopTopKRouter": 0.058056160151958476,
+    "lm_head": 0.038435134887695316
+  },
+  "checkpoint_recomputation_modules_inclusive_s": {
+    "Inkling2LoopSlidingAttention": 0.7946295967102052,
+    "InklingExperts": 0.6887094402313232,
+    "Inkling2LoopMessageGate": 0.3374694728851318,
+    "Inkling2LoopBlockAttentionResidual": 0.29810403108596806,
+    "Inkling2LoopShortConvolution": 0.12510771213471888,
+    "Inkling2LoopRMSNorm": 0.06475023972988131,
+    "Inkling2LoopTopKRouter": 0.02959775996208191
+  },
+  "loss": 2.5651228427886963
+}
