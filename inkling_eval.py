@@ -254,7 +254,7 @@ def inference_implementation(model, backend):
     if backend and backend.startswith("native"):
         import inkling_weights
         import native
-        from inkling_model import InklingExperts
+        from inkling_model import TILE_EPILOGUES, InklingExperts
 
         experts = [m for m in model.modules() if isinstance(m, InklingExperts)]
         settings.update(
@@ -279,10 +279,13 @@ def inference_implementation(model, backend):
         if getattr(model, "fast_relative_bias", False):
             settings["fast_relative_bias"] = True
             files.append("inkling_relative.py")
+        if getattr(model, "fused_sink", False):
+            settings["fused_sink"] = True
+            files.append("inkling_sink.py")
         if getattr(model, "fused_rms", False):
             settings["fused_rms"] = model.fused_rms
             files.append("inkling_rms.py")
-            if model.fused_rms in ("ordered", "ordered-edges"):
+            if model.fused_rms in ("ordered", "ordered-edges", "ordered-apply"):
                 files.append("build/libinkling_ordered_rms.so")
         if any(
             m.grouped_products
@@ -295,11 +298,20 @@ def inference_implementation(model, backend):
         if any(m.grouped_products for m in experts):
             files += ["inkling_grouped.py", "build/libinkling_grouped.so"]
         if any(
-            m.grouped_products and m.tiled_adapter in ("epilogue", "epilogue-trim")
-            for m in experts
+            m.grouped_products and m.tiled_adapter in TILE_EPILOGUES for m in experts
         ):
             files.append("inkling_tile_epilogue.py")
-        if any(m.grouped_products and m.segmented_adapter for m in experts):
+        if any(
+            m.grouped_products and m.tiled_adapter in ("pointer", "pointer-grad")
+            for m in experts
+        ):
+            files.append("inkling_pointer.py")
+        if any(m.grouped_products and m.tiled_adapter == "device" for m in experts):
+            files.append("inkling_device_adapter.py")
+        if any(
+            m.grouped_products and (m.segmented_adapter or m.tiled_adapter == "device")
+            for m in experts
+        ):
             files.append("inkling_adapter.py")
         if any(m.grouped_products and m.fused_combine for m in experts):
             files.append("inkling_combine.py")

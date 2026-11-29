@@ -1,0 +1,43 @@
+{
+  "budget_gib": 84.0,
+  "rows_per_batch": 4,
+  "positions_per_update": 2048,
+  "updates": [
+    {
+      "step": 1,
+      "loss": 2.648512840270996
+    },
+    {
+      "step": 2,
+      "loss": 2.5705318450927734,
+      "seconds": 15.520168098
+    },
+    {
+      "step": 3,
+      "loss": 2.3559651374816895,
+      "seconds": 15.356024257000001
+    },
+    {
+      "step": 4,
+      "loss": 2.3590688705444336,
+      "seconds": 15.32108785400004
+    },
+    {
+      "step": 5,
+      "loss": 2.299084186553955,
+      "seconds": 15.404251450999993
+    }
+  ],
+  "stage": "complete",
+  "capture_s": 2.487652548000028,
+  "state": {
+    "loss": 2.299084186553955,
+    "parameter_and_optimizer_sha256": "beb88eb9c7df82da99acbe60780db465cf52fc86ae5b70931cbfe4f8bd489f37",
+    "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+  },
+  "peak_allocated_bytes": 78222582272,
+  "matches_eager": {
+    "updates": true,
+    "state": true
+  }
+}

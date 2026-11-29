@@ -7,7 +7,7 @@ import torch
 
 from inkling_combine import OrderedCombine
 from inkling_grouped import adapter_tiles, tiled_adapter
-from inkling_rms import OrderedInverseRMS, OrderedRMS
+from inkling_rms import OrderedApply, OrderedInverseRMS, OrderedRMS
 from inkling_tile_epilogue import TiledProjection, tile_sources
 
 
@@ -36,14 +36,25 @@ class RouteTests(unittest.TestCase):
                     norm = xf * torch.rsqrt(xf.square().mean(-1, keepdim=True) + 1.0e-6)
                     ref = (norm * w if w is not None else norm).to(dtype)
                     result = OrderedRMS.apply(x, w, 1.0e-6)
+                    split = OrderedApply.apply(
+                        xf, OrderedInverseRMS.apply(xf, 1.0e-6, True), w, dtype
+                    )
                     dy = torch.randn_like(result)
                     with self.subTest(
                         rows=rows, h=h, dtype=dtype, weighted=w is not None
                     ):
                         torch.testing.assert_close(result, ref, rtol=0, atol=0)
+                        torch.testing.assert_close(split, ref, rtol=0, atol=0)
+                        expected_dx = torch.autograd.grad(ref, x, dy)[0]
+                        torch.testing.assert_close(
+                            torch.autograd.grad(split, x, dy)[0],
+                            expected_dx,
+                            rtol=0,
+                            atol=0,
+                        )
                         torch.testing.assert_close(
                             torch.autograd.grad(result, x, dy)[0],
-                            torch.autograd.grad(ref, x, dy)[0],
+                            expected_dx,
                             rtol=0,
                             atol=0,
                         )
@@ -88,7 +99,16 @@ class RouteTests(unittest.TestCase):
         layer = SimpleNamespace(a=a, b=b)
         trimmed = adapter_tiles(groups, counts.cumsum(0, dtype=torch.int32), trim=True)
         self.assertLess(trimmed[0].numel(), layout[0].numel())
-        for factor, candidate_layout in ((2.0, layout), (0.7, layout), (2.0, trimmed)):
+        for factor, candidate_layout, direct in (
+            (2.0, layout, False),
+            (0.7, layout, False),
+            (2.0, trimmed, False),
+            (0.7, trimmed, "direct"),
+            (2.0, trimmed, "tile-sum"),
+            (2.0, trimmed, "serial"),
+            (2.0, trimmed, "pointer"),
+            (0.7, trimmed, "pointer-grad"),
+        ):
             actual = TiledProjection.apply(
                 base,
                 x,
@@ -97,6 +117,7 @@ class RouteTests(unittest.TestCase):
                 *candidate_layout,
                 tile_sources(*candidate_layout),
                 factor,
+                direct,
             )
             ref = base + factor * tiled_adapter(layer, x, layout, "compact")
             dy = torch.randn(256, len(groups), device="cuda", dtype=x.dtype).T
@@ -107,6 +128,33 @@ class RouteTests(unittest.TestCase):
                 strict=True,
             ):
                 torch.testing.assert_close(i, j, rtol=0, atol=0)
+
+    def test_pointer_gradient_isolates_partial_experts(self):
+        from inkling_pointer import weight_gradient
+        from inkling_tile_epilogue import pad_active_rows, tile_gradient
+
+        torch.manual_seed(98)
+        counts = torch.tensor([0, 129, 1, 128], device="cuda")
+        groups = torch.arange(len(counts), device="cuda").repeat_interleave(counts)
+        owners, slots, tile = adapter_tiles(
+            groups, counts.cumsum(0, dtype=torch.int32), trim=True
+        )
+        source = tile_sources(owners, slots, tile)
+        bounds = torch.searchsorted(
+            owners, torch.arange(5, device="cuda"), out_int32=True
+        )
+        rows = torch.randn(len(groups), 128, device="cuda", dtype=torch.bfloat16)
+        rows[129, 0] = float("nan")
+        narrow = pad_active_rows(torch.randn_like(rows[:, :16]), source, tile)
+        wide = pad_active_rows(rows, source, tile)
+        for transpose in (False, True):
+            lhs, rhs = (narrow.mT, wide) if transpose else (wide.mT, narrow)
+            expected = tile_gradient(
+                torch.bmm(lhs, rhs, out_dtype=torch.float32), bounds
+            )
+            actual = weight_gradient(rows, narrow, owners, source, bounds, transpose)
+            torch.testing.assert_close(actual, expected, rtol=0, atol=0, equal_nan=True)
+            self.assertTrue(torch.isfinite(actual[1]).all())
 
 
 if __name__ == "__main__":

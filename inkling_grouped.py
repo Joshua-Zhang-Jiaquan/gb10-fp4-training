@@ -8,6 +8,7 @@ from weakref import ref
 
 import torch
 
+from inkling_model import TILE_EPILOGUES
 from inkling_weights import scale_product, token_operands
 from native import current_trace, trace_launches
 
@@ -181,8 +182,12 @@ class TiledLinearFP32Grad(torch.autograd.Function):
         return torch.bmm(dy, selected), grad, None
 
 
-def tiled_weight_grad(dy, x, owners, experts):
+def tiled_weight_grad(dy, x, owners, experts, bounds=None):
     partial = torch.bmm(dy.transpose(1, 2), x, out_dtype=torch.float32)
+    if bounds is not None:
+        from inkling_tile_epilogue import tile_gradient
+
+        return tile_gradient(partial, bounds)
     summed = partial.new_zeros((experts, *partial.shape[1:]))
     summed.index_add_(0, owners, partial)
     return summed.to(x.dtype)
@@ -243,10 +248,19 @@ def projection(layer, x, ends, segmented=False, layout=None, fp32_grad=False):
     if layer.rows != y.shape[1]:
         y = y[:, : layer.rows]
     if layer.rank:
-        if fp32_grad == "epilogue":
+        if fp32_grad == "device" and layer.rank == 16:
+            from inkling_device_adapter import DeviceProjection
+
+            owners, _, _, source = layout
+            return DeviceProjection.apply(
+                y, x, layer.a, layer.b, ends, owners, source, layer.factor
+            )
+        if fp32_grad in TILE_EPILOGUES:
             from inkling_tile_epilogue import TiledProjection
 
-            return TiledProjection.apply(y, x, layer.a, layer.b, *layout, layer.factor)
+            return TiledProjection.apply(
+                y, x, layer.a, layer.b, *layout, layer.factor, fp32_grad
+            )
         if layout is not None:
             delta = tiled_adapter(layer, x, layout, fp32_grad)
         elif segmented and layer.rank == 16 and layer.rows % 16 == 0:
@@ -333,18 +347,24 @@ def routed(experts, x, indices, weights):
     ends = torch.searchsorted(groups, ids, right=True, out_int32=True)
     routed_x = x.index_select(0, order // indices.size(1))
     layout = (
-        adapter_tiles(groups, ends, trim=experts.tiled_adapter == "epilogue-trim")
+        adapter_tiles(
+            groups,
+            ends,
+            trim=experts.tiled_adapter
+            in (
+                "epilogue-trim",
+                "direct",
+                "tile-sum",
+                "serial",
+                "pointer",
+                "pointer-grad",
+            ),
+        )
         if experts.tiled_adapter and (experts.up.rank or experts.down.rank)
         else None
     )
-    fp32_grad = (
-        experts.tiled_adapter
-        if experts.tiled_adapter in ("fp32", "compact", "epilogue", "epilogue-trim")
-        else False
-    )
-    if fp32_grad == "epilogue-trim":
-        fp32_grad = "epilogue"
-    if layout is not None and fp32_grad == "epilogue":
+    fp32_grad = False if experts.tiled_adapter == "bf16" else experts.tiled_adapter
+    if layout is not None and fp32_grad in TILE_EPILOGUES:
         from inkling_tile_epilogue import tile_sources
 
         layout = (*layout, tile_sources(*layout))

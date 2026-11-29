@@ -164,17 +164,109 @@ class OrderedInverseRMS(torch.autograd.Function):
     """Leave the direct activation and inverse-scale paths as distinct autograd edges."""
 
     @staticmethod
-    def forward(ctx, x, eps):
+    def forward(ctx, x, eps, fuse_correction=False):
         inverse = x.new_empty((*x.shape[:-1], 1))
         launch_ordered(x, None, None, inverse, eps, inverse_only=True)
         ctx.save_for_backward(x, inverse)
+        ctx.fuse_correction = fuse_correction
         return inverse
 
     @staticmethod
     def backward(ctx, d_inverse):
         x, inverse = ctx.saved_tensors
         correction = ((-0.5 * d_inverse) * inverse.pow(3)) / x.size(-1)
-        return (2.0 * x).mul_(correction), None
+        if ctx.fuse_correction:
+            dx = torch.empty_like(x)
+            with torch.cuda.device(x.device):
+                _apply_rows[(inverse.numel(),)](
+                    x,
+                    correction.contiguous(),
+                    None,
+                    dx,
+                    x.size(-1),
+                    False,
+                    True,
+                    triton.next_power_of_2(x.size(-1)),
+                    enable_fp_fusion=False,
+                )
+            return dx, None, None
+        return ((2.0 * x).mul_(correction), None, None)[: len(ctx.needs_input_grad)]
+
+
+@triton.jit
+def _apply_rows(
+    X,
+    Gain,
+    W,
+    Y,
+    H: tl.constexpr,
+    Weighted: tl.constexpr,
+    DoubleInput: tl.constexpr,
+    B: tl.constexpr,
+):
+    row = tl.program_id(0)
+    col = tl.arange(0, B)
+    i = row * H + col
+    value = tl.load(X + i, col < H, 0).to(tl.float32)
+    if DoubleInput:
+        value *= 2.0
+    value *= tl.load(Gain + row)
+    if Weighted:
+        value *= tl.load(W + col, col < H, 0).to(tl.float32)
+    tl.store(Y + i, value, col < H)
+
+
+@cache
+def apply_dx_kernel():
+    fn = ctypes.CDLL(
+        str(Path(__file__).parent / "build/libinkling_ordered_rms.so")
+    ).inkling_ordered_apply_dx
+    fn.argtypes = [ctypes.c_void_p] * 6 + [ctypes.c_int] * 4 + [ctypes.c_void_p]
+    fn.restype = ctypes.c_int
+    return fn
+
+
+class OrderedApply(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x, inverse, w, dtype):
+        y = torch.empty_like(x, dtype=dtype)
+        with torch.cuda.device(x.device):
+            _apply_rows[(inverse.numel(),)](
+                x,
+                inverse,
+                w,
+                y,
+                x.size(-1),
+                w is not None,
+                False,
+                triton.next_power_of_2(x.size(-1)),
+                enable_fp_fusion=False,
+            )
+        ctx.save_for_backward(x, inverse, w)
+        return y
+
+    @staticmethod
+    def backward(ctx, dy):
+        x, inverse, w = ctx.saved_tensors
+        dx = torch.empty_like(x)
+        d_inverse = torch.empty_like(inverse)
+        with torch.cuda.device(x.device):
+            stream = torch.cuda.current_stream()
+            operands = (x, w, dy.contiguous(), inverse, dx, d_inverse)
+            rc = apply_dx_kernel()(
+                *(v.data_ptr() if v is not None else None for v in operands),
+                inverse.numel(),
+                x.size(-1),
+                dy.dtype == torch.bfloat16,
+                w is not None and w.dtype == torch.bfloat16,
+                stream.cuda_stream,
+            )
+            if rc:
+                raise RuntimeError(f"ordered RMS apply returned CUDA status {rc}")
+            for value in operands:
+                if value is not None:
+                    value.record_stream(stream)
+        return dx, d_inverse, None, None
 
 
 class OrderedRMS(torch.autograd.Function):
@@ -237,7 +329,7 @@ def wrapped(module, mode):
             or w.dtype not in (torch.float32, torch.bfloat16)
         ):
             return original(x)
-        if mode in ("ordered", "ordered-edges"):
+        if mode in ("ordered", "ordered-edges", "ordered-apply"):
             h = x.size(-1)
             if (
                 not x.is_contiguous()
@@ -247,6 +339,10 @@ def wrapped(module, mode):
                 or x.numel() >= (1 << 29)
             ):
                 return original(x)
+            if mode == "ordered-apply":
+                xf = x.float()
+                inverse = OrderedInverseRMS.apply(xf, eps, True)
+                return OrderedApply.apply(xf, inverse, w, x.dtype)
             if mode == "ordered-edges":
                 xf = x.float()
                 result = xf * OrderedInverseRMS.apply(xf, eps)

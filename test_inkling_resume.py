@@ -92,7 +92,7 @@ def main(model_dir, out, regions=False, checkpoint_every=0, loss_chunk_rows=0):
             command = [sys.executable, __file__, "--worker", mode, "--dir", str(root)]
             if regions:
                 command.append("--checkpoint-regions")
-                if regions in ("mixers", "residuals"):
+                if isinstance(regions, str) and regions != "all":
                     command.append(regions)
             command.extend(
                 (
@@ -125,6 +125,7 @@ def main(model_dir, out, regions=False, checkpoint_every=0, loss_chunk_rows=0):
                     "INKLING_FUSED_SWIGLU",
                     "INKLING_FUSED_COMBINE",
                     "INKLING_FUSED_RMS",
+                    "INKLING_FUSED_SINK",
                     "INKLING_FUSED_ROW_SCALE",
                     "INKLING_COMPACT_EXPERT_ACTIVATION",
                     "INKLING_SHORT_CONV_DX",
@@ -152,7 +153,14 @@ if __name__ == "__main__":
         nargs="?",
         const="all",
         default=False,
-        choices=("all", "mixers", "residuals"),
+        choices=(
+            "all",
+            "mixers",
+            "residuals",
+            "residuals-3",
+            "residuals-4",
+            "residuals-5",
+        ),
     )
     p.add_argument("--checkpoint-every", type=int, default=0)
     p.add_argument("--loss-chunk-rows", type=int, default=0)

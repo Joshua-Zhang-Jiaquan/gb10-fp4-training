@@ -14,17 +14,23 @@ from inkling_model import InklingExperts, load_packed
 
 
 def select(model, enabled, feature="indexed"):
+    if feature == "sink":
+        from inkling_sink import set_sink_attention
+
+        set_sink_attention(model, enabled)
+        return
     if feature == "routing-rms":
         select(model, enabled, "ordered-edges")
         select(model, enabled, "routing")
         return
-    if feature in ("rms", "ordered-rms", "ordered-edges"):
+    if feature in ("rms", "ordered-rms", "ordered-edges", "ordered-apply"):
         from inkling_rms import set_fused_rms
 
         mode = {
             "rms": True,
             "ordered-rms": "ordered",
             "ordered-edges": "ordered-edges",
+            "ordered-apply": "ordered-apply",
         }[feature]
         set_fused_rms(model, mode if enabled else False)
         return
@@ -35,7 +41,13 @@ def select(model, enabled, feature="indexed"):
         return
     for layer in model.modules():
         if isinstance(layer, InklingExperts):
-            if feature == "routing":
+            if feature in ("pointer", "pointer-grad"):
+                if not layer.grouped_products:
+                    raise ValueError(
+                        "pointer comparison requires grouped expert products"
+                    )
+                layer.tiled_adapter = feature if enabled else "serial"
+            elif feature == "routing":
                 if not layer.grouped_products:
                     raise ValueError(
                         "routing comparison requires INKLING_GROUPED_EXPERTS=1"
@@ -99,15 +111,25 @@ def compare(args):
         "positions_per_sequence": a.size(0),
         "logits_compared": a.numel(),
     }
-    if args.parity_only:
+    exact_required = args.feature in (
+        "pointer",
+        "pointer-grad",
+        "routing",
+        "ordered-rms",
+        "ordered-edges",
+        "ordered-apply",
+        "routing-rms",
+        "sink",
+    )
+    mismatch = (
+        (exact_required and not checks["identical_logits"])
+        or not checks["all_top1_equal"]
+        or checks["relative_l2"] > 0.01
+    )
+    if args.parity_only or mismatch:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(checks, indent=2) + "\n")
-        if (
-            args.feature in ("routing", "ordered-rms", "ordered-edges", "routing-rms")
-            and not checks["identical_logits"]
-        ):
-            raise RuntimeError(f"{args.feature} changed sampled logits")
-        if not checks["all_top1_equal"] or checks["relative_l2"] > 0.01:
+        if mismatch:
             raise RuntimeError(f"{args.feature} changed sampled logits")
         return
     for repeat in range(args.repeats):
@@ -143,10 +165,6 @@ def compare(args):
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2) + "\n")
-    if not checks["all_top1_equal"] or checks["relative_l2"] > 0.01:
-        raise RuntimeError(
-            f"{args.feature} changed the cached output beyond the comparison tolerance"
-        )
 
 
 if __name__ == "__main__":
@@ -160,10 +178,14 @@ if __name__ == "__main__":
         choices=(
             "indexed",
             "grouped",
+            "pointer",
+            "pointer-grad",
             "relative",
             "rms",
             "ordered-rms",
             "ordered-edges",
+            "ordered-apply",
+            "sink",
             "routing",
             "routing-rms",
             "lookup",

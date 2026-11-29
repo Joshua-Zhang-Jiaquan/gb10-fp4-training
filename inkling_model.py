@@ -15,6 +15,19 @@ from transformers import Inkling2LoopForCausalLM, Inkling2LoopTextConfig
 from inkling_weights import InklingProjection, RowMaster, unpack_value
 from weights import activation, decode
 
+TILE_EPILOGUES = frozenset(
+    (
+        "epilogue",
+        "epilogue-trim",
+        "direct",
+        "tile-sum",
+        "serial",
+        "pointer",
+        "pointer-grad",
+        "device",
+    )
+)
+
 
 class PackedValue(nn.Module):
     """Packed leaf for small parameters accessed directly in official model code."""
@@ -91,18 +104,9 @@ class InklingExperts(nn.Module):
         )
         self.segmented_adapter = os.environ.get("INKLING_SEGMENTED_ADAPTER", "0") == "1"
         tile_mode = os.environ.get("INKLING_TILED_ADAPTER", "0")
-        if tile_mode not in ("0", "1", "fp32", "compact", "epilogue", "epilogue-trim"):
-            raise ValueError(
-                "INKLING_TILED_ADAPTER must be 0, 1, fp32, compact, epilogue or epilogue-trim"
-            )
-        self.tiled_adapter = {
-            "0": None,
-            "1": "bf16",
-            "fp32": "fp32",
-            "compact": "compact",
-            "epilogue": "epilogue",
-            "epilogue-trim": "epilogue-trim",
-        }[tile_mode]
+        if tile_mode not in ("0", "1", "fp32", "compact", *TILE_EPILOGUES):
+            raise ValueError(f"unknown INKLING_TILED_ADAPTER setting {tile_mode!r}")
+        self.tiled_adapter = {"0": None, "1": "bf16"}.get(tile_mode, tile_mode)
         if self.tiled_adapter and self.segmented_adapter:
             raise ValueError("select one grouped LoRA backend")
         self.compact_activation = (
@@ -401,13 +405,20 @@ def load_packed(path):
 
         set_relative_bias(model, True)
     rms_mode = os.getenv("INKLING_FUSED_RMS", "0")
-    if rms_mode not in ("0", "1", "ordered", "ordered-edges"):
-        raise ValueError("INKLING_FUSED_RMS must be 0, 1, ordered or ordered-edges")
+    if rms_mode not in ("0", "1", "ordered", "ordered-edges", "ordered-apply"):
+        raise ValueError(
+            "INKLING_FUSED_RMS must be 0, 1, ordered, ordered-edges or ordered-apply"
+        )
     model.fused_rms = {"0": False, "1": True}.get(rms_mode, rms_mode)
     if model.fused_rms:
         from inkling_rms import set_fused_rms
 
         set_fused_rms(model, model.fused_rms)
+    model.fused_sink = os.getenv("INKLING_FUSED_SINK", "0") == "1"
+    if model.fused_sink:
+        from inkling_sink import set_sink_attention
+
+        set_sink_attention(model, True)
     return model.eval(), manifest["dtypes"]
 
 

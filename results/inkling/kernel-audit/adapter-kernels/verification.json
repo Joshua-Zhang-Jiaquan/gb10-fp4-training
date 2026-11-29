@@ -1,0 +1,122 @@
+{
+  "suite": [
+    "test_ordered_combine (test_inkling_route.RouteTests.test_ordered_combine) ... ok",
+    "test_ordered_rms (test_inkling_route.RouteTests.test_ordered_rms) ... ok",
+    "test_pointer_gradient_isolates_partial_experts (test_inkling_route.RouteTests.test_pointer_gradient_isolates_partial_experts) ... ok",
+    "test_shared_normalization_input (test_inkling_route.RouteTests.test_shared_normalization_input) ... ok",
+    "test_tiled_projection (test_inkling_route.RouteTests.test_tiled_projection) ... ok",
+    "test_probabilities_and_learned_gradients (test_inkling_sink.SinkTests.test_probabilities_and_learned_gradients) ... ok",
+    "test_cancelling_gate_gradient (test_inkling_elementwise.ElementwiseTests.test_cancelling_gate_gradient) ... ok",
+    "test_compact_tiled_adapter (test_inkling_elementwise.ElementwiseTests.test_compact_tiled_adapter) ... ok",
+    "test_frozen_rms (test_inkling_elementwise.ElementwiseTests.test_frozen_rms) ... ok",
+    "test_lookup (test_inkling_elementwise.ElementwiseTests.test_lookup) ... ok",
+    "test_native_transpose (test_inkling_elementwise.ElementwiseTests.test_native_transpose) ... ok",
+    "test_activation (test_inkling_grouped.GroupedTest.test_activation) ... ok",
+    "test_adapter_tiles (test_inkling_grouped.GroupedTest.test_adapter_tiles) ... ok",
+    "test_checkpoint_trace_across_backward (test_inkling_grouped.GroupedTest.test_checkpoint_trace_across_backward) ... ok",
+    "test_chunked_loss (test_inkling_grouped.GroupedTest.test_chunked_loss) ... ok",
+    "test_layout_invalidation (test_inkling_grouped.GroupedTest.test_layout_invalidation) ... ok",
+    "test_projections (test_inkling_grouped.GroupedTest.test_projections) ... ok",
+    "test_trace_counts_active_rows_once (test_inkling_grouped.GroupedTest.test_trace_counts_active_rows_once) ... ok",
+    "test_weighted_route (test_inkling_grouped.GroupedTest.test_weighted_route) ... ok",
+    "test_conv_input_gradient (test_inkling_backward.BackwardTests.test_conv_input_gradient) ... ok",
+    "test_relative_bias (test_inkling_backward.BackwardTests.test_relative_bias) ... ok",
+    "test_kernel_change_invalidates_truncated_run (test_inkling_benchmark.BenchmarkResume.test_kernel_change_invalidates_truncated_run) ... ok",
+    "Ran 22 tests in 4.550s",
+    "OK"
+  ],
+  "ordered_apply": [
+    "test_ordered_combine (test_inkling_route.RouteTests.test_ordered_combine) ... ok",
+    "test_ordered_rms (test_inkling_route.RouteTests.test_ordered_rms) ... ok",
+    "test_shared_normalization_input (test_inkling_route.RouteTests.test_shared_normalization_input) ... ok",
+    "test_tiled_projection (test_inkling_route.RouteTests.test_tiled_projection) ... ok",
+    "Ran 4 tests in 1.948s",
+    "OK"
+  ],
+  "reduced_inkling": {
+    "projection": {
+      "native_forward_rel_l2": 0.003453710349276662,
+      "native_input_grad_rel_l2": 0.003615519031882286,
+      "native_launches": 2,
+      "changed_codes": 5793,
+      "untouched_experts": 2
+    },
+    "reduced_width_loop": {
+      "shared_passes": 3,
+      "gradient_identity": {
+        "a": {
+          "rel_l2": 0.0023001946974545717,
+          "pass_grad_norm": [
+            2.959809251024126e-07,
+            6.31455986876972e-06,
+            3.068698424613103e-05
+          ]
+        },
+        "b": {
+          "rel_l2": 0.0022342195734381676,
+          "pass_grad_norm": [
+            3.253778118050832e-07,
+            8.147622793330811e-06,
+            3.107675729552284e-05
+          ]
+        }
+      },
+      "window_cache_rel_l2": 0.004776162561029196
+    },
+    "reduced_width_checkpoint": {
+      "packed_reload_max_abs": 0.0,
+      "routed_experts_with_gradient": 4
+    }
+  },
+  "granite_native": [
+    {
+      "role": "fprop",
+      "e": 2,
+      "m": 103,
+      "n": 512,
+      "k": 1536,
+      "relative_l2": 0.0016609251033514738
+    },
+    {
+      "role": "dgrad",
+      "e": 2,
+      "m": 103,
+      "n": 1536,
+      "k": 512,
+      "relative_l2": 0.0016595844645053148
+    },
+    {
+      "role": "wgrad",
+      "e": 2,
+      "m": 512,
+      "n": 1536,
+      "k": 128,
+      "relative_l2": 0.0016546412371098995
+    },
+    {
+      "role": "tail",
+      "e": 1,
+      "m": 1,
+      "n": 40,
+      "k": 64,
+      "relative_l2": 0.0013076396426185966
+    },
+    {
+      "role": "empty",
+      "e": 1,
+      "m": 0,
+      "n": 8,
+      "k": 64,
+      "relative_l2": 0
+    },
+    {
+      "role": "dW_from_routed_activations",
+      "relative_l2": 0.0016608110163360834
+    }
+  ],
+  "granite_routing": {
+    "output": 5.6387150834780186e-05,
+    "input_grad": 0.0,
+    "router_grad": 0.0
+  }
+}

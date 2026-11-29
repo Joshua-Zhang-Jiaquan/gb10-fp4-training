@@ -4,10 +4,10 @@
 // Match the pinned ATen FP32 innermost contiguous reduction for >=16 rows
 // and widths divisible by 128, up to 4096. A lane visits four interleaved
 // columns per iteration. A warp then reduces its lane sums in descending order.
-template <class T, class W, bool backward>
-__global__ void ordered_rms(const T* x, const W* weight, const T* dy,
+template <class T, class W, bool backward, class D = T, bool split = false>
+__global__ void ordered_rms(const T* x, const W* weight, const D* dy,
                             float* inverse, T* out, int rows, int h,
-                            float eps, float mean_factor) {
+                            float eps, float mean_factor, float* d_inverse = nullptr) {
     const int row = blockIdx.x * 4 + threadIdx.x / 32;
     if (row >= rows) return;
     const int lane = threadIdx.x % 32;
@@ -36,8 +36,12 @@ __global__ void ordered_rms(const T* x, const W* weight, const T* dy,
     float scale, correction = 0;
     if constexpr (backward) {
         scale = inverse[row];
-        const float cube = __fmul_rn(__fmul_rn(scale, scale), scale);
-        correction = __fmul_rn(__fmul_rn(__fmul_rn(-0.5f, total), cube), 1.f / h);
+        if constexpr (split) {
+            if (lane == 0) d_inverse[row] = total;
+        } else {
+            const float cube = __fmul_rn(__fmul_rn(scale, scale), scale);
+            correction = __fmul_rn(__fmul_rn(__fmul_rn(-0.5f, total), cube), 1.f / h);
+        }
     } else {
         scale = rsqrtf(__fadd_rn(__fmul_rn(total, mean_factor), eps));
         if (lane == 0) inverse[row] = scale;
@@ -49,7 +53,9 @@ __global__ void ordered_rms(const T* x, const W* weight, const T* dy,
         if constexpr (backward) {
             float d = float(dy[start + k]);
             if (weight) d = __fmul_rn(d, float(weight[k]));
-            result = __fadd_rn(__fmul_rn(d, scale), __fmul_rn(__fmul_rn(2.f, val), correction));
+            result = __fmul_rn(d, scale);
+            if constexpr (!split)
+                result = __fadd_rn(result, __fmul_rn(__fmul_rn(2.f, val), correction));
         } else {
             result = __fmul_rn(val, scale);
             if (weight) result = __fmul_rn(result, float(weight[k]));
@@ -83,5 +89,23 @@ extern "C" int inkling_ordered_rms(const void* x, const void* w, const void* dy,
     if (rows < 16 || h <= 0 || h > 4096 || h % 128) return cudaErrorInvalidValue;
     if (bf_x) dispatch_rms<__nv_bfloat16>(x, w, dy, inv, out, rows, h, eps, bf_w, stream);
     else dispatch_rms<float>(x, w, dy, inv, out, rows, h, eps, bf_w, stream);
+    return cudaGetLastError();
+}
+
+template <class D, class W>
+static void launch_apply_dx(const float* x, const void* w, const void* dy, float* inv,
+                            float* dx, float* d_inv, int rows, int h, cudaStream_t stream) {
+    ordered_rms<float, W, true, D, true><<<(rows + 3) / 4, 128, 0, stream>>>(
+        x, static_cast<const W*>(w), static_cast<const D*>(dy), inv, dx, rows, h, 0.f, 0.f, d_inv);
+}
+
+extern "C" int inkling_ordered_apply_dx(const float* x, const void* w, const void* dy, float* inv,
+                                        float* dx, float* d_inv, int rows, int h,
+                                        int bf_dy, int bf_w, cudaStream_t stream) {
+    if (rows < 16 || h <= 0 || h > 4096 || h % 128) return cudaErrorInvalidValue;
+    using bf = __nv_bfloat16;
+    const auto launch = bf_dy ? (bf_w ? launch_apply_dx<bf, bf> : launch_apply_dx<bf, float>)
+                              : (bf_w ? launch_apply_dx<float, bf> : launch_apply_dx<float, float>);
+    launch(x, w, dy, inv, dx, d_inv, rows, h, stream);
     return cudaGetLastError();
 }

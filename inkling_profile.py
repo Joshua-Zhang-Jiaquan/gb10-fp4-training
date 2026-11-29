@@ -31,6 +31,7 @@ def projection_intervals(enabled):
         if enabled:
             import inkling_grouped as grouped
             import inkling_weights as weights
+            from inkling_device_adapter import DeviceProjection
             from inkling_tile_epilogue import TiledProjection
 
             def instrument(module, symbol, label):
@@ -58,6 +59,9 @@ def projection_intervals(enabled):
             )
             instrument(grouped, "tiled_weight_grad", "adapter_weight_gradient")
             instrument(TiledProjection, "apply", "tiled_projection_including_base_add")
+            instrument(
+                DeviceProjection, "apply", "device_projection_including_base_add"
+            )
         yield samples
 
 
@@ -311,6 +315,7 @@ def capture_update(
         "short_conv_dx": short_conv_dx,
         "native_transpose": USE_NATIVE_TRANSPOSE,
         "fused_rms": getattr(net, "fused_rms", False),
+        "fused_sink": getattr(net, "fused_sink", False),
         "predicted_positions": 2048,
         "grouped_products": expert.grouped_products,
         "segmented_adapter": expert.segmented_adapter,
@@ -493,7 +498,14 @@ if __name__ == "__main__":
         nargs="?",
         const="all",
         default=False,
-        choices=("all", "mixers", "residuals"),
+        choices=(
+            "all",
+            "mixers",
+            "residuals",
+            "residuals-3",
+            "residuals-4",
+            "residuals-5",
+        ),
     )
     p.add_argument(
         "--projection-phases",

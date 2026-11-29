@@ -14,6 +14,8 @@ A scalar lookup for capped SwiGLU, smaller saved LoRA activations and checkpoint
 
 Ordered routing, trimmed expert LoRA tiles, selective checkpointing and an inverse RMS kernel reached **133.99 predicted tokens/s** at **72.84 GiB**, or **2.13×** the original 63.03 baseline. The fresh control reached **111.42 tokens/s**. All five training losses, final state hashes and development outputs matched. On the standalone checkpoint, ordered routing raised median batch-one prefill from 429 to 470 tokens/s with identical sampled logits. [Routing and normalization measurements](results/inkling/ROUTING.md)
 
+A cuBLAS pointer-array backend for expert LoRA, combined with sink-attention packing and selective residual checkpointing, reached **148.66 and 148.10 predicted tokens/s** in two runs at **78.53 GiB**. The fresh control reached **133.60 tokens/s**. All five updates, final state hashes and development outputs matched. A device-scheduled alternative reached 155.88 tokens/s and increased development loss. [Adapter kernels, training and inference measurements](results/inkling/ADAPTER-KERNELS.md)
+
 ## Granite results on RTX Spark N1X
 
 Both runs used Granite 3.1 3B-A800M Base, 786,432 WikiText-103 training targets and 4,096 fixed held-out targets. Native NVFP4 reached **1.65× the steady-state training throughput** of the matched BF16 control. BF16 finished with lower held-out loss by **0.2404 nats/token**.

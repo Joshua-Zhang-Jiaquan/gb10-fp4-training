@@ -55,6 +55,7 @@ def training(folder):
         "cache_controls": setup.get("cache_controls", False),
         "fast_relative_bias": setup.get("fast_relative_bias", False),
         "fused_rms": setup.get("fused_rms", False),
+        "fused_sink": setup.get("fused_sink", False),
         "native_transpose": setup.get("native_transpose", False),
         "short_conv_dx": setup.get("short_conv_dx", False),
         "compact_expert_activation": setup.get("compact_expert_activation", False),

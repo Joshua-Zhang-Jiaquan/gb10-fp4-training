@@ -165,8 +165,19 @@ def checkpoint_training_regions(model, policy="all"):
         regions += (inkling.Inkling2LoopMessageGate,)
     if policy == "all" or policy is True:
         regions += (inkling.Inkling2LoopSparseMoeBlock,)
-    elif policy not in ("mixers", "residuals"):
+    elif policy not in (
+        "mixers",
+        "residuals",
+        "residuals-3",
+        "residuals-4",
+        "residuals-5",
+    ):
         raise ValueError("unknown regional checkpoint policy")
+    min_states = (
+        int(policy.rsplit("-", 1)[1])
+        if isinstance(policy, str) and policy.startswith("residuals-")
+        else 0
+    )
 
     def wrap(module):
         original = module.forward
@@ -174,6 +185,10 @@ def checkpoint_training_regions(model, policy="all"):
         @wraps(original)
         def forward(*args, **kwargs):
             if module.training and torch.is_grad_enabled():
+                if min_states:
+                    states = args[0] if args else kwargs["block_states"]
+                    if states.size(-2) + 1 < min_states:
+                        return original(*args, **kwargs)
                 return checkpoint(
                     original,
                     *args,
@@ -397,6 +412,8 @@ def train(args, tokenizer):
         identity["fast_relative_bias"] = True
     if model.fused_rms:
         identity["fused_rms"] = model.fused_rms
+    if model.fused_sink:
+        identity["fused_sink"] = True
     if USE_NATIVE_TRANSPOSE and args.compute == "native":
         identity["native_transpose"] = True
     if short_conv_dx:
@@ -617,8 +634,15 @@ if __name__ == "__main__":
         nargs="?",
         const="all",
         default=False,
-        choices=("all", "mixers", "residuals"),
-        help="residuals checkpoints residual mixing, mixers also checkpoints message gates, and all includes the MoE",
+        choices=(
+            "all",
+            "mixers",
+            "residuals",
+            "residuals-3",
+            "residuals-4",
+            "residuals-5",
+        ),
+        help="residuals checkpoints residual mixing, a numeric suffix sets its minimum stack depth, mixers includes gates, and all includes the MoE",
     )
     parser.add_argument(
         "--cache-controls",

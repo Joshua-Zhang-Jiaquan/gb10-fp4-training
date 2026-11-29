@@ -55,9 +55,143 @@ def pad_active_rows(x, source, tile, factor=1.0):
     return y
 
 
+@triton.jit
+def _expand_rank16(
+    Middle,
+    Weight,
+    Owners,
+    Source,
+    Base,
+    Out,
+    Width: tl.constexpr,
+    Tile: tl.constexpr,
+    WN: tl.constexpr,
+    WK: tl.constexpr,
+    BaseStride: tl.constexpr,
+    Factor: tl.constexpr,
+    Add: tl.constexpr,
+    BM: tl.constexpr,
+    BN: tl.constexpr,
+    Transpose: tl.constexpr,
+    Serial: tl.constexpr,
+    Compact: tl.constexpr,
+):
+    first = tl.program_id(0) * BM
+    if tl.load(Source + first) >= 0:
+        rows = first + tl.arange(0, BM)
+        active = tl.load(Source + rows)
+        owner = tl.load(Owners + first // Tile)
+        middle_row = tl.maximum(active, 0) if Compact else rows
+        rank = tl.arange(0, 16)
+        cols = tl.program_id(1) * BN + tl.arange(0, BN)
+        if Serial:
+            product = tl.full((BM, BN), 0, tl.float32)
+            for j in tl.static_range(16):
+                left = tl.load(Middle + middle_row * 16 + j).to(tl.float32)
+                right = tl.load(
+                    Weight + owner * Width * 16 + j * WK + cols * WN, cols < Width, 0
+                ).to(tl.float32)
+                product = tl.fma(left[:, None], right[None, :], product)
+        else:
+            lhs = tl.load(Middle + middle_row[:, None] * 16 + rank[None, :])
+            rhs = tl.load(
+                Weight + owner * Width * 16 + rank[:, None] * WK + cols[None, :] * WN,
+                cols[None, :] < Width,
+                0,
+            )
+            if Transpose:
+                product = tl.trans(tl.dot(tl.trans(rhs), tl.trans(lhs)))
+            else:
+                product = tl.dot(lhs, rhs)
+        value = product.to(tl.bfloat16)
+        where = (active[:, None] >= 0) & (cols[None, :] < Width)
+        pos = tl.maximum(active, 0)[:, None]
+        if Add:
+            base = tl.load(Base + pos * BaseStride + cols[None, :], where, 0)
+            scaled = (value.to(tl.float32) * Factor).to(tl.bfloat16)
+            value = base.to(tl.float32) + scaled.to(tl.float32)
+        tl.store(Out + pos * Width + cols[None, :], value, where)
+
+
+def expand_active(
+    middle,
+    weight,
+    owners,
+    source,
+    rows,
+    base=None,
+    factor=1.0,
+    *,
+    bm=32,
+    bn=128,
+    transpose=False,
+    serial=False,
+):
+    # Weight is [expert, output, rank], including a transpose view for dx.
+    width, rank = weight.shape[1:]
+    tile = source.numel() // owners.numel()
+    if (
+        rank != 16
+        or middle.size(-1) != 16
+        or tile % bm
+        or weight.stride(0) != width * rank
+    ):
+        raise ValueError(
+            "expected a rank-16 projection with a whole number of row blocks per tile"
+        )
+    out = middle.new_empty((rows, width))
+    with torch.cuda.device(middle.device):
+        _expand_rank16[(source.numel() // bm, triton.cdiv(width, bn))](
+            middle,
+            weight,
+            owners,
+            source,
+            base,
+            out,
+            width,
+            tile,
+            weight.stride(1),
+            weight.stride(2),
+            base.stride(0) if base is not None else 0,
+            factor,
+            base is not None,
+            bm,
+            bn,
+            transpose,
+            serial,
+            middle.ndim == 2,
+            enable_fp_fusion=False,
+        )
+    return out
+
+
+@triton.jit
+def _sum_tiles(Partial, Bounds, Out, Width: tl.constexpr, Block: tl.constexpr):
+    expert = tl.program_id(0)
+    start = tl.load(Bounds + expert)
+    end = tl.load(Bounds + expert + 1)
+    col = tl.program_id(1) * Block + tl.arange(0, Block)
+    total = tl.full((Block,), 0, tl.float32)
+    for tile in range(start, end):
+        val = tl.load(Partial + tile * Width + col, col < Width, 0)
+        total += val
+    tl.store(Out + expert * Width + col, total, col < Width)
+
+
+def tile_gradient(partial, bounds):
+    experts = bounds.numel() - 1
+    width = partial.size(1) * partial.size(2)
+    grad = partial.new_empty((experts, *partial.shape[1:]), dtype=torch.bfloat16)
+    with torch.cuda.device(partial.device):
+        _sum_tiles[(experts, triton.cdiv(width, 256))](
+            partial, bounds, grad, width, 256, enable_fp_fusion=False
+        )
+    return grad
+
+
 class TiledProjection(torch.autograd.Function):
     @staticmethod
-    def forward(ctx, base, x, a, b, owners, slots, tile, source, factor):
+    def forward(ctx, base, x, a, b, owners, slots, tile, source, factor, mode=None):
         if (
             base.dtype != torch.bfloat16
             or x.dtype != torch.bfloat16
@@ -66,22 +200,48 @@ class TiledProjection(torch.autograd.Function):
             raise ValueError(
                 "tiled projection requires BF16 input and a unit inner base stride"
             )
-        padded = pad_active_rows(x, source, tile)
-        middle = torch.bmm(padded, a.index_select(0, owners).transpose(1, 2))
-        delta = torch.bmm(middle, b.index_select(0, owners).transpose(1, 2))
-        out = x.new_empty(base.shape)
-        with torch.cuda.device(x.device):
-            _finish[(x.size(0), triton.cdiv(out.size(1), 512))](
-                base,
-                delta,
-                slots,
-                out,
-                out.size(1),
-                base.stride(0),
-                factor,
-                512,
-                enable_fp_fusion=False,
+        pointer = (
+            mode in ("pointer", "pointer-grad")
+            and a.size(1) == 16
+            and x.is_contiguous()
+            and a.is_contiguous()
+            and b.is_contiguous()
+            and x.size(1) % 8 == 0
+            and b.size(1) % 8 == 0
+            and all(t.data_ptr() % 16 == 0 for t in (x, a, b))
+        )
+        if pointer:
+            from inkling_pointer import contract_rows
+
+            middle = contract_rows(x, a, owners, source, tile)
+        else:
+            padded = pad_active_rows(x, source, tile)
+            middle = torch.bmm(padded, a.index_select(0, owners).transpose(1, 2))
+        ctx.pointer_grad = pointer and mode == "pointer-grad"
+        ctx.direct = (
+            mode in ("direct", "serial", "pointer", "pointer-grad") and a.size(1) == 16
+        )
+        ctx.serial = mode in ("serial", "pointer", "pointer-grad")
+        ctx.tile_sum = mode in ("tile-sum", "serial", "pointer", "pointer-grad")
+        if ctx.direct:
+            out = expand_active(
+                middle, b, owners, source, x.size(0), base, factor, serial=ctx.serial
             )
+        else:
+            delta = torch.bmm(middle, b.index_select(0, owners).transpose(1, 2))
+            out = x.new_empty(base.shape)
+            with torch.cuda.device(x.device):
+                _finish[(x.size(0), triton.cdiv(out.size(1), 512))](
+                    base,
+                    delta,
+                    slots,
+                    out,
+                    out.size(1),
+                    base.stride(0),
+                    factor,
+                    512,
+                    enable_fp_fusion=False,
+                )
         ctx.save_for_backward(x, a, b, owners, slots, source, middle)
         ctx.factor = factor
         return out
@@ -92,15 +252,34 @@ class TiledProjection(torch.autograd.Function):
 
         x, a, b, owners, slots, source, middle = ctx.saved_tensors
         tile = middle.size(1)
-        d_out = pad_active_rows(dy, source, tile, ctx.factor)
-        db = tiled_weight_grad(d_out, middle, owners, b.size(0))
-        d_mid = torch.bmm(d_out, b.index_select(0, owners))
-        da = tiled_weight_grad(
-            d_mid, pad_active_rows(x, source, tile), owners, a.size(0)
-        )
-        dx = (
-            torch.bmm(d_mid, a.index_select(0, owners))
-            .flatten(0, 1)
-            .index_select(0, slots)
-        )
-        return dy, dx, da, db, None, None, None, None, None
+        bounds = None
+        if ctx.tile_sum:
+            ids = torch.arange(b.size(0) + 1, device=owners.device, dtype=owners.dtype)
+            bounds = torch.searchsorted(owners, ids, out_int32=True)
+        if ctx.pointer_grad:
+            from inkling_pointer import contract_rows, weight_gradient
+
+            scaled = (dy * ctx.factor).contiguous()
+            db = weight_gradient(scaled, middle, owners, source, bounds, False)
+            d_mid = contract_rows(scaled, b.mT, owners, source, tile)
+            da = weight_gradient(x, d_mid, owners, source, bounds, True)
+        else:
+            d_out = pad_active_rows(dy, source, tile, ctx.factor)
+            db = tiled_weight_grad(d_out, middle, owners, b.size(0), bounds)
+            d_mid = torch.bmm(d_out, b.index_select(0, owners))
+            da = tiled_weight_grad(
+                d_mid, pad_active_rows(x, source, tile), owners, a.size(0), bounds
+            )
+        if ctx.direct:
+            dx = expand_active(
+                d_mid, a.mT, owners, source, x.size(0), serial=ctx.serial
+            )
+        else:
+            dx = (
+                torch.bmm(d_mid, a.index_select(0, owners))
+                .flatten(0, 1)
+                .index_select(0, slots)
+            )
+        return (dy, dx, da, db, None, None, None, None, None, None)[
+            : len(ctx.needs_input_grad)
+        ]
