@@ -4,6 +4,8 @@ This repository implements native NVFP4 projection kernels and iterative FP4-mas
 
 Inkling's fixed three-pass text backbone stores all 26,070,385,152 learned values in packed NVFP4 masters. After three LoRA rounds, the adapter-free checkpoint scored **1.75759 nats/token** on 15,360 held-out WikiText targets, compared with **1.90349** for the official mixed-format release and **1.97408** before training. It answered **4/8** forced-choice prompts correctly, compared with **5/8** for the release. [Inkling results and timings](results/inkling/RESULTS.md) · [Reproduction commands](INKLING.md)
 
+The subsequent Inkling kernel audit measured **63.03 predicted tokens/s** in a five-update replay with compact expert activation and fused row scaling, with all replay losses and final training state matching the controls. [Kernel audit and related implementations](results/inkling/KERNEL-AUDIT.md)
+
 ## Granite results on RTX Spark N1X
 
 Both runs used Granite 3.1 3B-A800M Base, 786,432 WikiText-103 training targets and 4,096 fixed held-out targets. Native NVFP4 reached **1.65× the steady-state training throughput** of the matched BF16 control. BF16 finished with lower held-out loss by **0.2404 nats/token**.

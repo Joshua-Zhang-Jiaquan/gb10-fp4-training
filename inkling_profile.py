@@ -15,7 +15,7 @@ from torch.profiler import ProfilerActivity, profile, supported_activities
 
 from inkling_eval import generation_trial
 from inkling_model import add_adapters, load_packed
-from inkling_weights import USE_FUSED_UNPACK
+from inkling_weights import USE_FUSED_ROW_SCALE, USE_FUSED_UNPACK
 from native import trace_launches
 
 
@@ -23,11 +23,20 @@ def category(name):
     n = name.lower()
     if any(
         s in n
+        for s in (
+            "pack_token_46",
+            "pack16",
+            "reorder",
+            "inkling_unpack_pairs",
+            "inkling_scale_rows",
+        )
+    ):
+        return "quantization_or_scale_layout"
+    if any(
+        s in n
         for s in ("grouped_nvfp4", "mxf4nvf4", "float_e2m1", "nv_float4", "blockscaled")
     ):
         return "native_fp4_gemm"
-    if any(s in n for s in ("pack_token_46", "pack16", "reorder")):
-        return "quantization_or_scale_layout"
     if "memcpy" in n or "memset" in n:
         return "copies_and_initialization"
     if "gemm" in n or "cublas" in n:
@@ -108,6 +117,8 @@ def capture(action, model_dir, data, out, cuda_events=False):
     report = {
         "action": action,
         "fused_value_unpack": USE_FUSED_UNPACK,
+        "fused_row_scale": USE_FUSED_ROW_SCALE,
+        "compact_expert_activation": net.model.layers[0].mlp.experts.compact_activation,
         "input_positions": 64,
         "wall_seconds_with_profiler": seconds,
         "cuda_stream_span_ms": stream_begin.elapsed_time(stream_end),
@@ -115,7 +126,11 @@ def capture(action, model_dir, data, out, cuda_events=False):
             begin.elapsed_time(end) for begin, end, _ in native
         ),
         "wrapper_timing_basis": "CUDA stream intervals around native calls, including CUTLASS scale layout work and dispatch gaps",
-        "timing_basis": "sum of device kernel durations, may overlap across streams",
+        "timing_basis": (
+            "sum of device kernel durations, may overlap across streams"
+            if by_kernel
+            else "no device kernel timestamps; native wrapper timings use CUDA stream events"
+        ),
         "cuda_activity_available": bool(by_kernel),
         "operator_cuda_events_enabled": cuda_events,
         "operator_self_device_ms": dict(

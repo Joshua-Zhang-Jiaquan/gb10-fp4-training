@@ -11,6 +11,7 @@ from unittest.mock import patch
 import numpy as np
 import torch
 import torch.nn.functional as F
+import transformers
 from safetensors import safe_open
 from transformers import AutoConfig, AutoTokenizer, Inkling2LoopForConditionalGeneration
 from transformers.core_model_loading import Inkling2LoopDequantizeExperts
@@ -213,7 +214,51 @@ def paired_change(before, after, seed=20261128):
     }
 
 
-def benchmark_inference(model, data, out, repeats=3, sample_sha=None):
+def save_json(path, data):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=2) + "\n")
+    tmp.replace(path)
+
+
+def inference_implementation(model, backend):
+    root = Path(__file__).resolve().parent
+    settings = {
+        "backend": backend,
+        "transformers": transformers.__version__,
+        "cuda": torch.version.cuda,
+        "model_class": type(model).__name__,
+    }
+    if backend and backend.startswith("native"):
+        import inkling_weights
+        import native
+        from inkling_model import InklingExperts
+
+        experts = [m for m in model.modules() if isinstance(m, InklingExperts)]
+        settings.update(
+            dispatcher=native._backend,
+            fused_unpack=inkling_weights.USE_FUSED_UNPACK,
+            fused_row_scale=inkling_weights.USE_FUSED_ROW_SCALE,
+            compact_activation=[m.compact_activation for m in experts],
+            indexed_decode=[m.indexed_decode for m in experts],
+        )
+        files = [
+            "native.py",
+            "weights.py",
+            "inkling_model.py",
+            "inkling_weights.py",
+            "build/libnvfp4.so",
+        ]
+        if native._backend in ("hybrid", "cutlass"):
+            files += ["cutlass_backend.py", "build/libcutlass_fp4.so"]
+        if inkling_weights.USE_FUSED_UNPACK or inkling_weights.USE_FUSED_ROW_SCALE:
+            files.append("build/libinkling_unpack.so")
+        settings["sha256"] = {
+            f: hashlib.sha256((root / f).read_bytes()).hexdigest() for f in files
+        }
+    return settings
+
+
+def benchmark_inference(model, data, out, repeats=3, sample_sha=None, backend=None):
     if repeats < 2:
         raise ValueError("at least two timed repeats required")
     rows = np.load(data / "dev.npy")
@@ -224,15 +269,22 @@ def benchmark_inference(model, data, out, repeats=3, sample_sha=None):
         "device": torch.cuda.get_device_name(),
         "repeats": repeats,
         "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "benchmark_inputs_sha256": hashlib.sha256(rows[:2, :-1].tobytes()).hexdigest(),
+        "implementation": inference_implementation(model, backend),
     }
     identity = out / "inference-settings.json"
     resume = (
         sample_sha is not None
+        and backend is not None
         and identity.exists()
         and json.loads(identity.read_text()) == signature
     )
     trials = json.loads(target.read_text()) if resume and target.exists() else []
-    identity.write_text(json.dumps(signature, indent=2) + "\n")
+    if not resume:
+        # Discard stale trials before committing their new identity. A process
+        # interrupted between these writes can only resume an empty trial list.
+        save_json(target, [])
+        save_json(identity, signature)
     for batch in (1, 2):
         for length in (512, 2048):
             done = sum(
@@ -258,14 +310,12 @@ def benchmark_inference(model, data, out, repeats=3, sample_sha=None):
                     )
                     trial["repeat"] = idx + 1
                     trials.append(trial)
-                    tmp = target.with_suffix(".tmp")
-                    tmp.write_text(json.dumps(trials, indent=2) + "\n")
-                    tmp.replace(target)
+                    save_json(target, trials)
             except torch.OutOfMemoryError as exc:
                 trials.append(
                     {"batch": batch, "prompt_tokens": length, "error": str(exc)}
                 )
-                target.write_text(json.dumps(trials, indent=2) + "\n")
+                save_json(target, trials)
             torch.cuda.empty_cache()
 
 
@@ -342,7 +392,7 @@ def main():
             )
     if args.bench:
         benchmark_inference(
-            model, args.data, args.out, args.repeats, report["sample_sha256"]
+            model, args.data, args.out, args.repeats, report["sample_sha256"], backend
         )
 
 

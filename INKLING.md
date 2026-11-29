@@ -19,7 +19,7 @@ Training uses the WikiText-103 training split. The development and final test se
 ```bash
 export NVFP4_BACKEND=hybrid HF_HUB_OFFLINE=1 HF_DEACTIVATE_ASYNC_LOAD=1
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
-export INKLING_CUDA_BUDGET_GIB=84 INKLING_COMPACT_EXPERT_ACTIVATION=0
+export INKLING_CUDA_BUDGET_GIB=84 INKLING_COMPACT_EXPERT_ACTIVATION=0 INKLING_FUSED_ROW_SCALE=0
 python inkling_inventory.py --model "$MODEL" --output source-inventory.json
 python inkling_data.py --model "$MODEL" --data "$WIKITEXT" --out "$DATA"
 python test_inkling.py --model "$MODEL"
@@ -100,4 +100,6 @@ The outputs distinguish reduced-width regression tests, release-layer microbench
 
 The default control and embedding decoder expands the E2M1 payload, E4M3 block scale and FP32 outer scale in one CUDA kernel. It writes the original computation dtype. Set `INKLING_FUSED_UNPACK=0` for the PyTorch implementation used in the initial staged evaluations. The full-model unpack comparison times both implementations on one checkpoint with alternating trial order.
 
-The optional `INKLING_COMPACT_EXPERT_ACTIVATION=1` computes SwiGLU only for routed assignments when padding more than doubles the row count. The primary training rounds retain the original activation path. The route benchmark compares outputs, input gradients, routing-weight gradients and adapter gradients at three observed padding ratios.
+Fresh native training rounds compute SwiGLU only for routed assignments when padding more than doubles the row count. Resume, verify and remerge inherit the original training setting from the run log. Set `INKLING_COMPACT_EXPERT_ACTIVATION=0` to reproduce the published three-round quality experiment, or `1` to select compact activation explicitly in a benchmark. The route benchmark compares outputs, input gradients, routing-weight gradients and adapter gradients at three observed padding ratios. [Kernel audit, comparisons and next experiments](results/inkling/KERNEL-AUDIT.md)
+
+Current builds fuse FP32 row scaling into one CUDA pass over the fresh BF16 GEMM result. This preserves the original BF16 rounding before multiplication. Older binaries automatically use the PyTorch expression. For optimized new training, unset the two reproduction overrides `INKLING_COMPACT_EXPERT_ACTIVATION` and `INKLING_FUSED_ROW_SCALE`.

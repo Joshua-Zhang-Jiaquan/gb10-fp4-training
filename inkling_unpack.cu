@@ -37,3 +37,23 @@ extern "C" int inkling_unpack(const uint8_t* codes, const uint8_t* scales,
             static_cast<float*>(out), bytes, bytes_per_expert);
     return cudaGetLastError();
 }
+
+// The GEMM already rounded its result to BF16. Apply the token's FP32
+// scale after that rounding to preserve the original product exactly.
+__global__ void inkling_scale_rows(__nv_bfloat16* product, const float* gains, int cols) {
+    const size_t row = blockIdx.y + size_t(gridDim.y) * blockIdx.z;
+    const int col = blockIdx.x * blockDim.x + threadIdx.x;
+    if (col < cols) {
+        const size_t index = row * cols + col;
+        product[index] = __float2bfloat16_rn(__fmul_rn(__bfloat162float(product[index]), gains[row]));
+    }
+}
+
+extern "C" int inkling_row_scale(__nv_bfloat16* product, const float* gains,
+                                 int groups, int rows, int cols, cudaStream_t stream) {
+    if (groups <= 0 || groups > 65535 || rows <= 0 || rows > 65535 || cols <= 0)
+        return cudaErrorInvalidValue;
+    inkling_scale_rows<<<dim3((cols + 255) / 256, rows, groups), 256, 0, stream>>>(
+        product, gains, cols);
+    return cudaGetLastError();
+}

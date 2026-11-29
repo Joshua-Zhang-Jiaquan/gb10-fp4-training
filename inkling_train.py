@@ -18,6 +18,7 @@ from inkling_eval import (
     benchmark_inference,
     load_reference,
     paired_change,
+    save_json,
     write_quality,
 )
 from inkling_model import (
@@ -31,19 +32,13 @@ from inkling_model import (
     release_reader,
     save_packed,
 )
-from inkling_weights import USE_FUSED_UNPACK, InklingProjection
+from inkling_weights import USE_FUSED_ROW_SCALE, USE_FUSED_UNPACK, InklingProjection
 from native import trace_launches
 
 
 def clock():
     torch.cuda.synchronize()
     return time.perf_counter()
-
-
-def save_json(path, data):
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, indent=2) + "\n")
-    os.replace(tmp, path)
 
 
 def log(path, **row):
@@ -66,7 +61,11 @@ def prepare(args, tokenizer):
         backend="HF release conversion, BF16 expert compute",
     )
     benchmark_inference(
-        full, args.data, args.out / "official", sample_sha=official["sample_sha256"]
+        full,
+        args.data,
+        args.out / "official",
+        sample_sha=official["sample_sha256"],
+        backend="transformers-decoded-release-bf16-eager",
     )
     text = extract_text(full)
     del full
@@ -212,6 +211,23 @@ def update_signature(model, optimizer, loss):
     }
 
 
+def compact_for_training(args):
+    override = os.environ.get("INKLING_COMPACT_EXPERT_ACTIVATION")
+    if override is not None:
+        if override not in ("0", "1"):
+            raise ValueError("INKLING_COMPACT_EXPERT_ACTIVATION must be 0 or 1")
+        return override == "1"
+    if args.resume or args.action in ("verify", "remerge"):
+        source = args.training_run if args.action == "remerge" else args.out
+        with (source / "updates.jsonl").open() as history:
+            for line in history:
+                record = json.loads(line)
+                if record["stage"] == "load":
+                    return record.get("compact_expert_activation", False)
+        raise ValueError(f"missing original training settings in {source}")
+    return args.action == "train"
+
+
 def train(args, tokenizer):
     if args.cuda_budget_gib is not None:
         total = torch.cuda.get_device_properties(0).total_memory
@@ -225,6 +241,9 @@ def train(args, tokenizer):
     timing = args.out / "updates.jsonl"
     t = clock()
     model, dtypes = load_packed(args.model)
+    compact = compact_for_training(args)
+    for layer in model.model.layers:
+        layer.mlp.experts.compact_activation = compact
     load_s = clock() - t
     torch.manual_seed(args.seed + args.round)
     add_adapters(model)
@@ -306,6 +325,7 @@ def train(args, tokenizer):
     log(
         timing,
         stage="load",
+        fused_row_scale=USE_FUSED_ROW_SCALE,
         load_s=load_s,
         first_step=start,
         cuda_budget_gib=args.cuda_budget_gib,
@@ -375,6 +395,8 @@ def train(args, tokenizer):
             t = clock()
             snapshot(snapshot_path, model, opt, step + 1, identity)
             log(timing, stage="resume_save", step=step + 1, seconds=clock() - t)
+    if args.action == "bench" and args.verify_bench_state:
+        save_json(args.out / "bench-state.json", update_signature(model, opt, loss))
     if args.action == "bench" or (args.stop_after and args.stop_after < args.steps):
         return
     opt.zero_grad(set_to_none=True)
@@ -454,7 +476,14 @@ if __name__ == "__main__":
         help="completed round to replay under a different merge scale policy",
     )
     parser.add_argument("--checkpointing", action="store_true")
+    parser.add_argument(
+        "--verify-bench-state",
+        action="store_true",
+        help="hash final adapters, optimizer and RNG after timed benchmark updates",
+    )
     args = parser.parse_args()
+    if args.verify_bench_state and (args.action != "bench" or args.resume):
+        parser.error("--verify-bench-state requires a fresh bench run")
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     if (
         args.round < 1

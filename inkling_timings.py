@@ -43,6 +43,7 @@ def training(folder):
     return settings, {
         "compute": setup["compute"],
         "fused_value_unpack": setup.get("fused_value_unpack", False),
+        "fused_row_scale": setup.get("fused_row_scale", False),
         "compact_expert_activation": setup.get("compact_expert_activation", False),
         "predicted_positions_per_update": 2048,
         "measured_update_seconds": distribution(times),

@@ -21,6 +21,62 @@ USE_FUSED_UNPACK = os.environ.get("INKLING_FUSED_UNPACK", "1") == "1"
 
 
 @cache
+def row_scale_kernel():
+    fn = ctypes.CDLL(
+        str(Path(__file__).parent / "build/libinkling_unpack.so")
+    ).inkling_row_scale
+    fn.argtypes = [ctypes.c_void_p] * 2 + [ctypes.c_int] * 3 + [ctypes.c_void_p]
+    fn.restype = ctypes.c_int
+    return fn
+
+
+def fused_row_scale_enabled():
+    setting = os.environ.get("INKLING_FUSED_ROW_SCALE")
+    if setting == "0":
+        return False
+    if setting not in (None, "1"):
+        raise ValueError("INKLING_FUSED_ROW_SCALE must be 0 or 1")
+    try:
+        row_scale_kernel()
+    except (AttributeError, OSError) as exc:
+        if setting == "1":
+            raise RuntimeError(
+                "rebuild the Inkling CUDA kernels with build.sh"
+            ) from exc
+        return False
+    return True
+
+
+USE_FUSED_ROW_SCALE = fused_row_scale_enabled()
+
+
+def scale_product(product, gains):
+    """Consume the fresh, contiguous BF16 kernel output inside the custom product."""
+    e, m, n = product.shape
+    if not USE_FUSED_ROW_SCALE or not (0 < e <= 65535 and 0 < m <= 65535 and n > 0):
+        return (product.float() * gains).bfloat16()
+    if (
+        product.dtype != torch.bfloat16
+        or gains.dtype != torch.float32
+        or gains.shape != (e, m, 1)
+        or not product.is_cuda
+        or gains.device != product.device
+        or not product.is_contiguous()
+        or not gains.is_contiguous()
+    ):
+        raise ValueError("invalid operands for native token row scaling")
+    with torch.cuda.device(product.device):
+        stream = torch.cuda.current_stream()
+        status = row_scale_kernel()(
+            product.data_ptr(), gains.data_ptr(), e, m, n, stream.cuda_stream
+        )
+        if status:
+            raise RuntimeError(f"row scale kernel returned CUDA status {status}")
+        gains.record_stream(stream)
+    return product
+
+
+@cache
 def unpack_kernel():
     fn = ctypes.CDLL(
         str(Path(__file__).parent / "build/libinkling_unpack.so")
@@ -95,7 +151,7 @@ class TokenProduct(torch.autograd.Function):
     @staticmethod
     def product(x, master, transpose):
         operands, gains = token_operands(x)
-        return (gemm(operands, master.operands(transpose)).float() * gains).bfloat16()
+        return scale_product(gemm(operands, master.operands(transpose)), gains)
 
     @staticmethod
     def forward(ctx, x, master):
@@ -406,7 +462,7 @@ class InklingProjection(nn.Module):
                         },
                     )
                 )
-        y = (out[:, : self.rows].float() * gain[:, 0]).bfloat16()
+        y = scale_product(out[:, None], gain)[:, 0, : self.rows]
         if self.rank:
             mid = torch.bmm(x[:, None], self.a[ids].transpose(1, 2))
             y = y + self.factor * torch.bmm(mid, self.b[ids].transpose(1, 2))[:, 0]

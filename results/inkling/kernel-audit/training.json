@@ -1,0 +1,274 @@
+{
+  "workload": {
+    "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+    "round": 1,
+    "seed": 20261128,
+    "lr": 0.0001,
+    "microbatch": 4,
+    "checkpointing": true,
+    "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+    "round_steps": 5
+  },
+  "execution_order": [
+    "dense-1",
+    "compact-1",
+    "compact-2",
+    "dense-2",
+    "fused-row",
+    "control-row"
+  ],
+  "trials": {
+    "dense-1": {
+      "timing": {
+        "compute": "native",
+        "fused_value_unpack": true,
+        "fused_row_scale": false,
+        "compact_expert_activation": false,
+        "predicted_positions_per_update": 2048,
+        "measured_update_seconds": {
+          "n": 3,
+          "median": 53.802753454,
+          "p95": 54.565432053399974,
+          "min": 50.48320361900002,
+          "max": 54.650174119999974
+        },
+        "predicted_tokens_per_second": 38.65703760298023,
+        "peak_allocated_bytes": 53574501888,
+        "all_update_seconds": 301.93178616
+      },
+      "state": {
+        "loss": 2.294938564300537,
+        "parameter_and_optimizer_sha256": "b14ccb9788fa3cc3eb928c21c109f457bf0ba179e4007ff2dda146339f145a31",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "update_losses": [
+        2.648512840270996,
+        2.5705318450927734,
+        2.356750726699829,
+        2.367565631866455,
+        2.294938564300537
+      ],
+      "update_seconds": [
+        90.04581487799999,
+        52.94984008899999,
+        50.48320361900002,
+        53.802753454,
+        54.650174119999974
+      ]
+    },
+    "compact-1": {
+      "timing": {
+        "compute": "native",
+        "fused_value_unpack": true,
+        "fused_row_scale": false,
+        "compact_expert_activation": true,
+        "predicted_positions_per_update": 2048,
+        "measured_update_seconds": {
+          "n": 3,
+          "median": 43.60420482300003,
+          "p95": 44.949815487899926,
+          "min": 40.310060220000025,
+          "max": 45.09932778399991
+        },
+        "predicted_tokens_per_second": 47.62288891712954,
+        "peak_allocated_bytes": 47269817856,
+        "all_update_seconds": 251.72791375299994
+      },
+      "state": {
+        "loss": 2.294938564300537,
+        "parameter_and_optimizer_sha256": "b14ccb9788fa3cc3eb928c21c109f457bf0ba179e4007ff2dda146339f145a31",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "update_losses": [
+        2.648512840270996,
+        2.5705318450927734,
+        2.356750726699829,
+        2.367565631866455,
+        2.294938564300537
+      ],
+      "update_seconds": [
+        80.63251348400001,
+        42.081807441999956,
+        40.310060220000025,
+        43.60420482300003,
+        45.09932778399991
+      ]
+    },
+    "compact-2": {
+      "timing": {
+        "compute": "native",
+        "fused_value_unpack": true,
+        "fused_row_scale": false,
+        "compact_expert_activation": true,
+        "predicted_positions_per_update": 2048,
+        "measured_update_seconds": {
+          "n": 3,
+          "median": 41.97742212200001,
+          "p95": 42.291625914500074,
+          "min": 41.81463244899999,
+          "max": 42.32653744700008
+        },
+        "predicted_tokens_per_second": 48.716052896650694,
+        "peak_allocated_bytes": 47269817856,
+        "all_update_seconds": 253.08979071700003
+      },
+      "state": {
+        "loss": 2.294938564300537,
+        "parameter_and_optimizer_sha256": "b14ccb9788fa3cc3eb928c21c109f457bf0ba179e4007ff2dda146339f145a31",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "update_losses": [
+        2.648512840270996,
+        2.5705318450927734,
+        2.356750726699829,
+        2.367565631866455,
+        2.294938564300537
+      ],
+      "update_seconds": [
+        83.98477298399996,
+        42.986425714999996,
+        41.97742212200001,
+        41.81463244899999,
+        42.32653744700008
+      ]
+    },
+    "dense-2": {
+      "timing": {
+        "compute": "native",
+        "fused_value_unpack": true,
+        "fused_row_scale": false,
+        "compact_expert_activation": false,
+        "predicted_positions_per_update": 2048,
+        "measured_update_seconds": {
+          "n": 3,
+          "median": 54.74004759700006,
+          "p95": 55.15730639170003,
+          "min": 52.288524270999915,
+          "max": 55.20366848000003
+        },
+        "predicted_tokens_per_second": 37.871633818411624,
+        "peak_allocated_bytes": 53574501888,
+        "all_update_seconds": 311.2149890060001
+      },
+      "state": {
+        "loss": 2.294938564300537,
+        "parameter_and_optimizer_sha256": "b14ccb9788fa3cc3eb928c21c109f457bf0ba179e4007ff2dda146339f145a31",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "update_losses": [
+        2.648512840270996,
+        2.5705318450927734,
+        2.356750726699829,
+        2.367565631866455,
+        2.294938564300537
+      ],
+      "update_seconds": [
+        93.8337543340001,
+        55.148994324,
+        52.288524270999915,
+        55.20366848000003,
+        54.74004759700006
+      ]
+    },
+    "fused-row": {
+      "timing": {
+        "compute": "native",
+        "fused_value_unpack": true,
+        "fused_row_scale": true,
+        "compact_expert_activation": true,
+        "predicted_positions_per_update": 2048,
+        "measured_update_seconds": {
+          "n": 3,
+          "median": 32.736197691999905,
+          "p95": 33.401112852699995,
+          "min": 31.26536639599999,
+          "max": 33.47499231500001
+        },
+        "predicted_tokens_per_second": 63.03054012904086,
+        "peak_allocated_bytes": 45987212800,
+        "all_update_seconds": 203.54756365100002
+      },
+      "state": {
+        "loss": 2.294938564300537,
+        "parameter_and_optimizer_sha256": "b14ccb9788fa3cc3eb928c21c109f457bf0ba179e4007ff2dda146339f145a31",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "update_losses": [
+        2.648512840270996,
+        2.5705318450927734,
+        2.356750726699829,
+        2.367565631866455,
+        2.294938564300537
+      ],
+      "update_seconds": [
+        73.31295876900003,
+        32.75804847900008,
+        31.26536639599999,
+        33.47499231500001,
+        32.736197691999905
+      ]
+    },
+    "control-row": {
+      "timing": {
+        "compute": "native",
+        "fused_value_unpack": true,
+        "fused_row_scale": false,
+        "compact_expert_activation": true,
+        "predicted_positions_per_update": 2048,
+        "measured_update_seconds": {
+          "n": 3,
+          "median": 42.076910475999966,
+          "p95": 42.52998221290011,
+          "min": 41.747086313999944,
+          "max": 42.580323517000124
+        },
+        "predicted_tokens_per_second": 48.605933603202615,
+        "peak_allocated_bytes": 48429937152,
+        "all_update_seconds": 251.90664158899995
+      },
+      "state": {
+        "loss": 2.294938564300537,
+        "parameter_and_optimizer_sha256": "b14ccb9788fa3cc3eb928c21c109f457bf0ba179e4007ff2dda146339f145a31",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "update_losses": [
+        2.648512840270996,
+        2.5705318450927734,
+        2.356750726699829,
+        2.367565631866455,
+        2.294938564300537
+      ],
+      "update_seconds": [
+        82.01603673699992,
+        43.48628454499999,
+        41.747086313999944,
+        42.580323517000124,
+        42.076910475999966
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "control": "dense-1",
+      "candidate": "compact-1",
+      "tokens_per_second_ratio": 1.2319332227738553,
+      "all_losses_equal": true,
+      "final_state_identical": true
+    },
+    {
+      "control": "dense-2",
+      "candidate": "compact-2",
+      "tokens_per_second_ratio": 1.2863467451717638,
+      "all_losses_equal": true,
+      "final_state_identical": true
+    },
+    {
+      "control": "control-row",
+      "candidate": "fused-row",
+      "tokens_per_second_ratio": 1.2967663710277506,
+      "all_losses_equal": true,
+      "final_state_identical": true
+    }
+  ],
+  "basis": "Five updates per process under the same seed with identical starting weights and rows. Update 1 warms the model, update 2 is traced, steps 3-5 contribute to throughput. State hashes are computed after timing."
+}
