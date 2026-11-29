@@ -12,6 +12,8 @@ from torch.nn import functional as F
 from torch.nn.attention import SDPBackend, sdpa_kernel
 from transformers.models.inkling2_loop import modeling_inkling2_loop as inkling
 
+from inkling_relative import DeferredRelativeBias
+
 
 @triton.jit
 def _pack(
@@ -111,22 +113,25 @@ class _Strides(ctypes.Structure):
 
 
 @cache
-def row_kernel():
-    fn = ctypes.CDLL(
-        str(Path(__file__).parent / "build/libinkling_sink_rows.so")
-    ).inkling_sink_rows
+def row_kernel(relative=False):
+    lib = ctypes.CDLL(str(Path(__file__).parent / "build/libinkling_sink_rows.so"))
+    fn = lib.inkling_relative_sink_rows if relative else lib.inkling_sink_rows
     fn.argtypes = (
         [ctypes.c_void_p] * 10
         + [ctypes.c_int] * 3
         + [ctypes.c_float]
         + [_Strides] * 4
-        + [ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+        + [ctypes.c_int, ctypes.c_int]
+        + ([ctypes.c_void_p, ctypes.c_int64] if relative else [])
+        + [ctypes.c_void_p]
     )
     fn.restype = ctypes.c_int
     return fn
 
 
-def run_rows(scores, bias, mask, sinks, dy, pre, stats, out, db, dk, scale):
+def run_rows(
+    scores, bias, mask, sinks, dy, pre, stats, out, db, dk, scale, distance=None
+):
     n, h, q, k = pre.shape
     if (
         k != 512
@@ -140,7 +145,14 @@ def run_rows(scores, bias, mask, sinks, dy, pre, stats, out, db, dk, scale):
         raise ValueError("attention rows must be on the same device")
     with torch.cuda.device(pre.device):
         stream = torch.cuda.current_stream()
-        rc = row_kernel()(
+        relative = distance is not None
+        if relative and (
+            distance.shape != (q, k)
+            or distance.device != pre.device
+            or distance.dtype != torch.long
+        ):
+            raise ValueError("expected CUDA int64 query-key distances")
+        rc = row_kernel(relative)(
             *(t.data_ptr() if t is not None else None for t in tensors),
             n * h * q,
             h,
@@ -148,15 +160,16 @@ def run_rows(scores, bias, mask, sinks, dy, pre, stats, out, db, dk, scale):
             scale,
             *(
                 _Strides(*t.stride()) if t is not None else _Strides()
-                for t in (bias, mask, sinks, dy)
+                for t in (db if relative and dy is not None else bias, mask, sinks, dy)
             ),
             mask is not None and mask.dtype == torch.bfloat16,
             dy is not None,
+            *((distance.data_ptr(), distance.stride(0)) if relative else ()),
             stream.cuda_stream,
         )
         if rc:
             raise RuntimeError(f"compact attention softmax returned CUDA status {rc}")
-        for t in tensors:
+        for t in (*tensors, distance):
             if t is not None:
                 t.record_stream(stream)
 
@@ -165,7 +178,7 @@ class CompactSinkSoftmax(torch.autograd.Function):
     """Save pre-mask BF16 scores and three FP32 row statistics for the exact derivative."""
 
     @staticmethod
-    def forward(ctx, scores, bias, mask, sinks, scale):
+    def forward(ctx, scores, bias, mask, sinks, scale, distance=None):
         if (
             scores.ndim != 4
             or scores.size(-1) != 512
@@ -188,18 +201,38 @@ class CompactSinkSoftmax(torch.autograd.Function):
         pre = torch.empty_like(scores)
         stats = scores.new_empty((*scores.shape[:-1], 3), dtype=torch.float32)
         out = torch.empty_like(scores)
-        run_rows(scores, bias, mask, sinks, None, pre, stats, out, None, None, scale)
-        ctx.save_for_backward(pre, stats, mask)
+        run_rows(
+            scores,
+            bias,
+            mask,
+            sinks,
+            None,
+            pre,
+            stats,
+            out,
+            None,
+            None,
+            scale,
+            distance,
+        )
+        ctx.save_for_backward(pre, stats, mask, distance)
         ctx.scale = scale
         return out
 
     @staticmethod
     def backward(ctx, dy):
-        pre, stats, mask = ctx.saved_tensors
-        ds, db = torch.empty_like(pre), torch.empty_like(pre)
+        pre, stats, mask, distance = ctx.saved_tensors
+        ds = torch.empty_like(pre)
+        if distance is None:
+            db = torch.empty_like(pre)
+        else:
+            b, h, q, k = pre.shape
+            db = pre.new_empty((b, q, h, k)).transpose(1, 2)
         dk = pre.new_empty((*pre.shape[:-1], 1))
-        run_rows(None, None, mask, None, dy, pre, stats, ds, db, dk, ctx.scale)
-        return ds, db, None, dk, None
+        run_rows(
+            None, None, mask, None, dy, pre, stats, ds, db, dk, ctx.scale, distance
+        )
+        return (ds, db, None, dk, None, None)[: len(ctx.needs_input_grad)]
 
 
 class SinkSoftmax(torch.autograd.Function):
@@ -328,6 +361,11 @@ def sink_attention(
     sinks=None,
     **kwargs,
 ):
+    deferred = (
+        position_bias if isinstance(position_bias, DeferredRelativeBias) else None
+    )
+    if deferred is not None:
+        position_bias = deferred.logits
     shape = (*query.shape[:-1], key.size(-2))
     if (
         not query.is_cuda
@@ -350,6 +388,8 @@ def sink_attention(
             )
         )
     ):
+        if deferred is not None:
+            position_bias = deferred.materialize()
         return inkling.eager_attention_forward(
             module,
             query,
@@ -405,9 +445,16 @@ def sink_attention(
         and scores.size(-1) == 512
     ):
         prob = CompactSinkSoftmax.apply(
-            scores, position_bias, attention_mask, sinks, scaling
+            scores,
+            position_bias,
+            attention_mask,
+            sinks,
+            scaling,
+            deferred.distance if deferred is not None else None,
         )
     else:
+        if deferred is not None:
+            position_bias = deferred.materialize()
         prob = SinkSoftmax.apply(
             scores,
             position_bias,
@@ -435,9 +482,19 @@ def set_sink_attention(model, enabled):
             (inkling.Inkling2LoopSlidingAttention, inkling.Inkling2LoopFullAttention),
         ):
             module._sink_efficient = enabled == "efficient"
-            module._sink_ordered = enabled in ("ordered", "ordered-kv", "compact-kv")
-            module._sink_shared_kv = enabled in ("ordered-kv", "compact-kv")
-            module._sink_compact = enabled == "compact-kv"
+            module._sink_ordered = enabled in (
+                "ordered",
+                "ordered-kv",
+                "compact-kv",
+                "relative-kv",
+            )
+            module._sink_shared_kv = enabled in (
+                "ordered-kv",
+                "compact-kv",
+                "relative-kv",
+            )
+            module._sink_compact = enabled in ("compact-kv", "relative-kv")
+            module.relative_position_bias._defer_sink_bias = enabled == "relative-kv"
             if enabled and not hasattr(module, "_sink_config"):
                 module._sink_config = module.config
                 module.config = copy(module.config)

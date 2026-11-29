@@ -1,5 +1,7 @@
 # Kernel and infrastructure audit on RTX Spark N1X
 
+The [sliding-attention follow-up](SLIDING-ATTENTION.md) measures fused relative bias, causal and dense matrix products, graph capture and the storage held by autograd.
+
 The [head-clipping and training infrastructure follow-up](HEAD-CLIPPING.md) reached 216.26 predicted tokens/s over 16 updates and measured direct FP4 scale packing, ordered message-gate gradients and CUDA Graph training.
 
 The [expert gradient and attention follow-up](EXPERT-GRADIENTS.md) measures ordered adapter gradients, strided gates, compact sliding attention and overlapped checkpoint writes. The combined training replay reached 200.82–201.41 predicted tokens/s over five updates and 204.61 in a separate 16-update run.

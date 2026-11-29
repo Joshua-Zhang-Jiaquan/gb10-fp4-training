@@ -2,11 +2,17 @@
 
 import unittest
 from types import SimpleNamespace
+from unittest.mock import Mock, patch
 
 import torch
 from torch.nn import functional as F
 
-from inkling_relative import RelativeBias, set_relative_bias
+from inkling_relative import (
+    RelativeBias,
+    relative_forward,
+    set_relative_bias,
+    uncached_training_positions,
+)
 from inkling_short_conv import FrozenCausalConv
 
 
@@ -67,6 +73,39 @@ class BackwardTests(unittest.TestCase):
         self.assertEqual(module._relative_width(distance - 500, 512), 64)
         set_relative_bias(model, False)
         self.assertFalse(hasattr(module, "_relative_width"))
+
+    def test_uncached_distance_bound(self):
+        length = 65
+        pos = torch.arange(length, device="cuda")
+        distance = pos[:, None] - pos[None, :]
+        data = torch.randn(1, length, 8, device="cuda", requires_grad=True)
+        module = SimpleNamespace(
+            linear=lambda x: x,
+            norm=lambda x, _: x,
+            num_heads=2,
+            proj=torch.randn(4, 256, device="cuda"),
+            _relative_mode="trim",
+            _relative_width=Mock(return_value=128),
+            training=True,
+        )
+        with patch.object(RelativeBias, "apply", wraps=RelativeBias.apply) as apply:
+            expected = relative_forward(module, data, distance, pos)
+            with uncached_training_positions(length):
+                actual = relative_forward(module, data, distance, pos)
+                self.assertEqual(apply.call_args.args[0].shape[-1], 128)
+            module._relative_width.assert_called_once()
+            torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+            dy = torch.randn_like(expected)
+            torch.testing.assert_close(
+                torch.autograd.grad(actual, data, dy)[0],
+                torch.autograd.grad(expected, data, dy)[0],
+                rtol=0,
+                atol=0,
+            )
+            # A cached offset outside the trainer context still uses the dynamic width.
+            module._relative_width.return_value = 192
+            relative_forward(module, data, distance + 64, pos)
+            self.assertEqual(apply.call_args.args[0].shape[-1], 192)
 
     def test_conv_input_gradient(self):
         torch.manual_seed(83)

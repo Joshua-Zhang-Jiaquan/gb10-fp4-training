@@ -311,7 +311,12 @@ class CapturedUpdate:
             self.optimizer.zero_grad(set_to_none=True)
             start = clock()
             self.graph = torch.cuda.CUDAGraph()
-            with torch.cuda.graph(self.graph, stream=self.stream):
+            from inkling_relative import uncached_training_positions
+
+            with (
+                uncached_training_positions(self.values.size(1) - 1),
+                torch.cuda.graph(self.graph, stream=self.stream),
+            ):
                 self.loss = one_update(
                     self.model,
                     self.optimizer,

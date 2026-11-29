@@ -22,12 +22,12 @@ __device__ inline float apply_mask(float x, const M *mask, int64_t pos) {
 
 // Four independent 513-entry softmax rows per CTA. Keep the same lane-local
 // accumulation and descending XOR reductions as ATen's persistent softmax.
-template <class M, bool Backward>
-__global__ void sink_rows(const bf *scores, const bf *bias, const M *mask,
-                          const bf *sinks, const bf *dy, bf *pre, float *stats,
-                          bf *output, bf *db, bf *dk, int rows, int heads,
-                          int queries, float scale, Strides bs, Strides ms,
-                          Strides ss, Strides ds) {
+template <class M, bool Backward, bool Reverse>
+__global__ void
+sink_rows(const bf *scores, const bf *bias, const M *mask, const bf *sinks,
+          const bf *dy, bf *pre, float *stats, bf *output, bf *db, bf *dk,
+          int rows, int heads, int queries, float scale, Strides bs, Strides ms,
+          Strides ss, Strides ds, const int64_t *distance, int64_t qstride) {
   const int row = blockIdx.x * 4 + threadIdx.x / 32, lane = threadIdx.x % 32;
   if (row >= rows)
     return;
@@ -35,6 +35,7 @@ __global__ void sink_rows(const bf *scores, const bf *bias, const M *mask,
             b = row / (queries * heads);
   const int64_t offset = int64_t(row) * 512;
   const int64_t mask_row = row_offset(b, h, q, ms);
+  const int64_t first = Reverse ? distance[int64_t(q) * qstride] : 0;
   float values[16], gradients[16];
   if constexpr (!Backward) {
     const int64_t bias_row = row_offset(b, h, q, bs);
@@ -43,8 +44,11 @@ __global__ void sink_rows(const bf *scores, const bf *bias, const M *mask,
     for (int i = 0; i < 16; ++i) {
       int c = i * 32 + lane;
       bf scaled = __float2bfloat16_rn(float(scores[offset + c]) * scale);
-      bf z =
-          __float2bfloat16_rn(float(scaled) + float(bias[bias_row + c * bs.k]));
+      const int64_t column = Reverse ? first - c : c;
+      float bias_value = (!Reverse || (column >= 0 && column < 512))
+                             ? float(bias[bias_row + column * bs.k])
+                             : 0.f;
+      bf z = __float2bfloat16_rn(float(scaled) + bias_value);
       pre[offset + c] = z;
       values[i] = apply_mask(float(z), mask, mask_row + c * ms.k);
       mx = fmaxf(mx, values[i]);
@@ -93,7 +97,16 @@ __global__ void sink_rows(const bf *scores, const bf *bias, const M *mask,
     for (int i = 0; i < 16; ++i) {
       int c = i * 32 + lane;
       bf d = __float2bfloat16_rn(__fmaf_rn(-values[i], dot, gradients[i]));
-      db[offset + c] = d;
+      if constexpr (Reverse) {
+        // Over a complete 512-key row, the low nine bits form a permutation.
+        // One store per lane writes either its unique gradient or a padding
+        // zero.
+        const int64_t column = first - c;
+        db[row_offset(b, h, q, bs) + (column & 511) * bs.k] =
+            column >= 0 && column < 512 ? d : bf(0.f);
+      } else {
+        db[offset + c] = d;
+      }
       output[offset + c] = __float2bfloat16_rn(float(d) * scale);
     }
     if (lane == 0)
@@ -101,19 +114,22 @@ __global__ void sink_rows(const bf *scores, const bf *bias, const M *mask,
   }
 }
 
-extern "C" int
-inkling_sink_rows(const bf *scores, const bf *bias, const void *mask,
-                  const bf *sinks, const bf *dy, bf *pre, float *stats,
-                  bf *output, bf *db, bf *dk, int rows, int heads, int queries,
-                  float scale, Strides bs, Strides ms, Strides ss, Strides ds,
-                  int bf_mask, int backward, cudaStream_t stream) {
-  if (rows < 1 || heads < 1 || queries < 1)
+template <bool Reverse>
+int launch_sink_rows(const bf *scores, const bf *bias, const void *mask,
+                     const bf *sinks, const bf *dy, bf *pre, float *stats,
+                     bf *output, bf *db, bf *dk, int rows, int heads,
+                     int queries, float scale, Strides bs, Strides ms,
+                     Strides ss, Strides ds, int bf_mask, int backward,
+                     const int64_t *distance, int64_t qstride,
+                     cudaStream_t stream) {
+  if (rows < 1 || heads < 1 || queries < 1 || (Reverse && !distance))
     return cudaErrorInvalidValue;
   const auto grid = (rows + 3) / 4;
 #define RUN(M, B)                                                              \
-  sink_rows<M, B><<<grid, 128, 0, stream>>>(                                   \
+  sink_rows<M, B, Reverse><<<grid, 128, 0, stream>>>(                          \
       scores, bias, static_cast<const M *>(mask), sinks, dy, pre, stats,       \
-      output, db, dk, rows, heads, queries, scale, bs, ms, ss, ds)
+      output, db, dk, rows, heads, queries, scale, bs, ms, ss, ds, distance,   \
+      qstride)
   if (backward) {
     if (bf_mask)
       RUN(bf, true);
@@ -127,4 +143,27 @@ inkling_sink_rows(const bf *scores, const bf *bias, const void *mask,
   }
 #undef RUN
   return cudaGetLastError();
+}
+
+extern "C" int
+inkling_sink_rows(const bf *scores, const bf *bias, const void *mask,
+                  const bf *sinks, const bf *dy, bf *pre, float *stats,
+                  bf *output, bf *db, bf *dk, int rows, int heads, int queries,
+                  float scale, Strides bs, Strides ms, Strides ss, Strides ds,
+                  int bf_mask, int backward, cudaStream_t stream) {
+  return launch_sink_rows<false>(
+      scores, bias, mask, sinks, dy, pre, stats, output, db, dk, rows, heads,
+      queries, scale, bs, ms, ss, ds, bf_mask, backward, nullptr, 0, stream);
+}
+
+extern "C" int inkling_relative_sink_rows(
+    const bf *scores, const bf *bias, const void *mask, const bf *sinks,
+    const bf *dy, bf *pre, float *stats, bf *output, bf *db, bf *dk, int rows,
+    int heads, int queries, float scale, Strides bs, Strides ms, Strides ss,
+    Strides ds, int bf_mask, int backward, const int64_t *distance,
+    int64_t qstride, cudaStream_t stream) {
+  return launch_sink_rows<true>(scores, bias, mask, sinks, dy, pre, stats,
+                                output, db, dk, rows, heads, queries, scale, bs,
+                                ms, ss, ds, bf_mask, backward, distance,
+                                qstride, stream);
 }

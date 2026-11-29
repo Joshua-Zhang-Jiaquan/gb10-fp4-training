@@ -15,6 +15,11 @@ from inkling_model import InklingExperts, load_packed
 
 
 def select(model, enabled, feature="indexed", recipe=None):
+    if feature == "relative-sink":
+        from inkling_sink import set_sink_attention
+
+        set_sink_attention(model, "relative-kv" if enabled else "compact-kv")
+        return
     if feature == "scale-recipe":
         from inkling_message import set_message_mix
 
@@ -235,6 +240,7 @@ def compare(args):
         "expert-recipe",
         "wgrad-recipe",
         "scale-recipe",
+        "relative-sink",
         "message-mix",
     )
     mismatch = (
@@ -310,6 +316,7 @@ if __name__ == "__main__":
             "expert-recipe",
             "wgrad-recipe",
             "scale-recipe",
+            "relative-sink",
             "message-mix",
             "routing",
             "routing-rms",

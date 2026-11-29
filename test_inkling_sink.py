@@ -9,6 +9,45 @@ from inkling_sink import CompactSinkSoftmax, SinkSoftmax, sink_attention
 
 
 class SinkTests(unittest.TestCase):
+    def test_relative_rows_match_materialized_bias_and_gradients(self):
+        from inkling_relative import RelativeBias
+
+        torch.manual_seed(912)
+        batch, heads, queries, width = 2, 3, 19, 512
+
+        def rnd(*shape):
+            return torch.randn(
+                *shape, device="cuda", dtype=torch.bfloat16, requires_grad=True
+            )
+
+        scores = rnd(batch, heads, queries, width)
+        raw = rnd(batch, queries, heads, width).transpose(1, 2)
+        sinks = rnd(batch, queries, heads, 1).transpose(1, 2)
+        dy = rnd(batch, queries, heads, width).transpose(1, 2).detach()
+        q = torch.arange(queries, device="cuda")
+        k = torch.arange(width, device="cuda")
+        for offset in (-700, -8, 0, 505, 1024):
+            distance = (q + offset)[:, None] - k
+            for dtype in (None, torch.float32, torch.bfloat16):
+                mask = (
+                    None
+                    if dtype is None
+                    else torch.randn(queries, width, device="cuda", dtype=dtype)
+                )
+                ref = CompactSinkSoftmax.apply(
+                    scores, RelativeBias.apply(raw, distance, True), mask, sinks, 0.088
+                )
+                out = CompactSinkSoftmax.apply(
+                    scores, raw, mask, sinks, 0.088, distance
+                )
+                torch.testing.assert_close(out, ref, rtol=0, atol=0)
+                for actual, expected in zip(
+                    torch.autograd.grad(out, (scores, raw, sinks), dy),
+                    torch.autograd.grad(ref, (scores, raw, sinks), dy),
+                    strict=True,
+                ):
+                    torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+
     def test_native_head_clip(self):
         from inkling_head_clip import NativeHeadClip
 

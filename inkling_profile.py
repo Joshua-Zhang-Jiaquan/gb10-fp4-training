@@ -11,6 +11,7 @@ from contextlib import ExitStack, contextmanager, nullcontext
 from functools import wraps
 from pathlib import Path
 from unittest.mock import patch
+from weakref import ref
 
 import numpy as np
 import torch
@@ -44,7 +45,8 @@ def projection_intervals(enabled):
                     begin.record()
                     result = original(*args, **kwargs)
                     end.record()
-                    samples[label].append((begin, end))
+                    name = label(*args, **kwargs) if callable(label) else label
+                    samples[name].append((begin, end))
                     return result
 
                 stack.enter_context(patch.object(module, symbol, measured))
@@ -52,7 +54,30 @@ def projection_intervals(enabled):
             import inkling_head_clip as clip
             import inkling_message as message
             import inkling_pointer as pointer
+            import inkling_relative as relative
+            import inkling_sink as sink
 
+            def sink_label(
+                scores,
+                bias,
+                mask,
+                sinks,
+                dy,
+                pre,
+                stats,
+                out,
+                db,
+                dk,
+                scale,
+                distance=None,
+            ):
+                operation = "relative_sink" if distance is not None else "compact_sink"
+                return operation + ("_forward" if dy is None else "_backward")
+
+            instrument(sink, "run_rows", sink_label)
+            instrument(
+                relative, "reverse_rows", "materialize_relative_forward_or_gradient"
+            )
             instrument(clip, "native_clip", "head_clip_forward_and_backward")
             instrument(
                 message, "native_join_backward", "message_gate_normalization_backward"
@@ -185,6 +210,65 @@ def backward_nodes(loss, owners):
     }
 
 
+class SavedTensorInventory:
+    """Count references saved for backward and deduplicate the storages still live at a snapshot."""
+
+    def __init__(self, model):
+        self.modules = ["loss or optimizer"]
+        self.registered = {
+            t.untyped_storage().data_ptr()
+            for t in (*model.parameters(), *model.buffers())
+            if t.is_cuda and t.numel()
+        }
+        self.rows = {}
+        self.references = []
+
+    def pack(self, tensor):
+        value = tensor.detach()
+        if not value.is_cuda or not value.numel():
+            return value, None
+        key = (self.modules[-1], tuple(value.shape), str(value.dtype))
+        if key not in self.rows:
+            self.rows[key] = {
+                "owner": key[0],
+                "shape": key[1],
+                "dtype": key[2],
+                "saves": 0,
+                "unpacks": 0,
+                "bytes_per_reference": value.numel() * value.element_size(),
+            }
+        self.rows[key]["saves"] += 1
+        self.references.append(ref(value))
+        return value, key
+
+    def unpack(self, record):
+        value, key = record
+        if key is not None:
+            self.rows[key]["unpacks"] += 1
+        return value
+
+    def snapshot(self):
+        storages = {}
+        logical_bytes = count = 0
+        for pointer in self.references:
+            t = pointer()
+            if t is None:
+                continue
+            storage = t.untyped_storage()
+            storages[storage.data_ptr()] = storage.nbytes()
+            logical_bytes += t.numel() * t.element_size()
+            count += 1
+        return {
+            "live_references": count,
+            "logical_bytes": logical_bytes,
+            "unique_storages": len(storages),
+            "unique_storage_bytes": sum(storages.values()),
+            "registered_storage_bytes": sum(
+                n for ptr, n in storages.items() if ptr in self.registered
+            ),
+        }
+
+
 def capture_update(
     model_dir,
     data,
@@ -194,6 +278,7 @@ def capture_update(
     checkpoint_regions=False,
     loss_chunk_rows=0,
     projection_phases=False,
+    saved_tensors=False,
 ):
     """Profile a warmed 4×512 update with module intervals inside each phase."""
     from inkling_train import checkpoint_training_regions, chunked_head_loss, one_update
@@ -286,14 +371,20 @@ def capture_update(
         event.record()
         return event
 
+    inventory = SavedTensorInventory(net) if saved_tensors else None
+
     def instrument(module, name):
         starts = []
 
         def start(*_):
             starts.append(mark())
+            if inventory is not None:
+                inventory.modules.append(name)
 
         def stop(*_):
             events.append((name, starts.pop(), mark()))
+            if inventory is not None:
+                inventory.modules.pop()
 
         module.register_forward_pre_hook(start)
         module.register_forward_hook(stop, always_call=True)
@@ -305,13 +396,20 @@ def capture_update(
         elif cls in tracked:
             instrument(module, cls)
     opt.zero_grad(set_to_none=True)
-    with projection_intervals(projection_phases) as intervals:
+    hooks = (
+        torch.autograd.graph.saved_tensors_hooks(inventory.pack, inventory.unpack)
+        if inventory is not None
+        else nullcontext()
+    )
+    with projection_intervals(projection_phases) as intervals, hooks:
         start = mark()
         output = forward()
         after_forward = mark()
         loss = objective(output)
         split = len(events)
         after_loss = mark()
+        if inventory is not None:
+            before_backward = inventory.snapshot()
         loss.backward()
         after_backward = mark()
         opt.step()
@@ -357,6 +455,17 @@ def capture_update(
         "checkpoint_recomputation_modules_inclusive_s": totals(events[split:]),
         "loss": loss.item(),
     }
+    if inventory is not None:
+        report = {
+            "before_backward": before_backward,
+            "loss": loss.item(),
+            "rows": sorted(
+                inventory.rows.values(),
+                key=lambda v: v["saves"] * v["bytes_per_reference"],
+                reverse=True,
+            ),
+        }
+        (out / "saved-tensors.json").write_text(json.dumps(report, indent=2) + "\n")
     if projection_phases:
         result["inclusive_projection_stream_intervals"] = {
             name: {
@@ -565,7 +674,14 @@ if __name__ == "__main__":
         action="store_true",
         help="measure operator stream intervals independently of CUPTI kernel activity",
     )
+    p.add_argument(
+        "--saved-tensors",
+        action="store_true",
+        help="inventory autograd references and their live CUDA storage before backward",
+    )
     args = p.parse_args()
+    if args.saved_tensors and args.action != "update":
+        p.error("--saved-tensors requires update")
     if args.projection_phases and args.action != "update":
         p.error("--projection-phases requires update")
     if args.loss_chunk_rows < 0 or (
@@ -594,6 +710,7 @@ if __name__ == "__main__":
             checkpoint_regions=args.checkpoint_regions,
             loss_chunk_rows=args.loss_chunk_rows,
             projection_phases=args.projection_phases,
+            saved_tensors=args.saved_tensors,
         )
     else:
         capture(args.action, args.model, args.data, args.out, args.cuda_events)

@@ -1,11 +1,26 @@
 """Relative bias for Inkling's consecutive key positions, including cached offsets."""
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from types import MethodType
+from typing import NamedTuple
 from weakref import ref
 
 import torch
 import triton
 import triton.language as tl
+
+_uncached_length = ContextVar("inkling_uncached_length", default=None)
+
+
+@contextmanager
+def uncached_training_positions(length):
+    # The trainer calls the pinned text model with use_cache=False and no offsets.
+    token = _uncached_length.set(length)
+    try:
+        yield
+    finally:
+        _uncached_length.reset(token)
 
 
 @triton.jit
@@ -94,6 +109,14 @@ class RelativeBias(torch.autograd.Function):
         return (dx, None, None)[: len(ctx.needs_input_grad)]
 
 
+class DeferredRelativeBias(NamedTuple):
+    logits: torch.Tensor
+    distance: torch.Tensor
+
+    def materialize(self):
+        return RelativeBias.apply(self.logits, self.distance, True)
+
+
 def relative_forward(self, hidden_states, relative_distance, position_ids):
     states = self.linear(hidden_states).view(
         *hidden_states.shape[:-1], self.num_heads, -1
@@ -107,10 +130,26 @@ def relative_forward(self, hidden_states, relative_distance, position_ids):
         and relative_distance.size(0) >= 64
         and relative_distance.size(1) < bank.size(-1)
         and not relative_distance.is_inference()
-        and not torch.cuda.is_current_stream_capturing()
     ):
-        bank = bank[..., : self._relative_width(relative_distance, bank.size(-1))]
+        length = _uncached_length.get()
+        if length is not None and relative_distance.shape == (length, length):
+            # get_relative_distance without a cache gives d[q,k] = q - k.
+            bank = bank[..., : triton.cdiv(length, 64) * 64]
+        elif not torch.cuda.is_current_stream_capturing():
+            bank = bank[..., : self._relative_width(relative_distance, bank.size(-1))]
     logits = (states @ bank).transpose(1, 2)
+    if (
+        getattr(self, "_defer_sink_bias", False)
+        and mode in ("layout", "trim")
+        and self.training
+        and torch.is_grad_enabled()
+        and logits.is_cuda
+        and logits.dtype == torch.bfloat16
+        and logits.size(-1) == 512
+        and relative_distance.size(-1) == 512
+        and relative_distance.dtype == torch.long
+    ):
+        return DeferredRelativeBias(logits, relative_distance)
     return RelativeBias.apply(logits, relative_distance, mode in ("layout", "trim"))
 
 

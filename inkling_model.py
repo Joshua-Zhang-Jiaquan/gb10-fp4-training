@@ -467,9 +467,17 @@ def load_packed(path):
 
         enable_head_clip(model, model.fused_head_clip)
     sink_mode = os.getenv("INKLING_FUSED_SINK", "0")
-    if sink_mode not in ("0", "1", "ordered", "ordered-kv", "compact-kv", "efficient"):
+    if sink_mode not in (
+        "0",
+        "1",
+        "ordered",
+        "ordered-kv",
+        "compact-kv",
+        "relative-kv",
+        "efficient",
+    ):
         raise ValueError(
-            "INKLING_FUSED_SINK must be 0, 1, ordered, ordered-kv, compact-kv or efficient"
+            "INKLING_FUSED_SINK must be 0, 1, ordered, ordered-kv, compact-kv, relative-kv or efficient"
         )
     model.fused_sink = {"0": False, "1": True}.get(sink_mode, sink_mode)
     if model.fused_sink:
