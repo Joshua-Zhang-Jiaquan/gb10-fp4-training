@@ -49,7 +49,14 @@ def projection_intervals(enabled):
 
                 stack.enter_context(patch.object(module, symbol, measured))
 
+            import inkling_head_clip as clip
+            import inkling_message as message
             import inkling_pointer as pointer
+
+            instrument(clip, "native_clip", "head_clip_forward_and_backward")
+            instrument(
+                message, "native_join_backward", "message_gate_normalization_backward"
+            )
 
             for fn in (
                 "make_pointers",
@@ -59,6 +66,7 @@ def projection_intervals(enabled):
                 "ordered_gradient",
             ):
                 instrument(pointer, fn, fn)
+            instrument(grouped, "grouped_pack", "direct_grouped_pack")
             for module in (grouped, weights):
                 instrument(module, "token_operands", "activation_pack")
                 instrument(module, "scale_product", "row_scaling")
@@ -333,6 +341,9 @@ def capture_update(
         "segmented_adapter": expert.segmented_adapter,
         "tiled_adapter": expert.tiled_adapter,
         "pack_routed_input": expert.pack_routed_input,
+        "fixed_tiles": os.getenv("INKLING_FIXED_TILES", "0") == "1",
+        "head_clip": os.getenv("INKLING_HEAD_CLIP", "0"),
+        "direct_scales": os.getenv("INKLING_DIRECT_SCALES", "0") == "1",
         "gather_input": expert.gather_input,
         "head_loss": os.environ.get("INKLING_HEAD_LOSS", "0"),
         "grouped_kernel": os.environ.get("INKLING_GROUPED_KERNEL", "cooperative"),
@@ -465,6 +476,9 @@ def capture(action, model_dir, data, out, cuda_events=False):
         "segmented_adapter": net.model.layers[0].mlp.experts.segmented_adapter,
         "tiled_adapter": net.model.layers[0].mlp.experts.tiled_adapter,
         "pack_routed_input": net.model.layers[0].mlp.experts.pack_routed_input,
+        "fixed_tiles": os.getenv("INKLING_FIXED_TILES", "0") == "1",
+        "head_clip": os.getenv("INKLING_HEAD_CLIP", "0"),
+        "direct_scales": os.getenv("INKLING_DIRECT_SCALES", "0") == "1",
         "gather_input": net.model.layers[0].mlp.experts.gather_input,
         "head_loss": os.environ.get("INKLING_HEAD_LOSS", "0"),
         "grouped_kernel": os.environ.get("INKLING_GROUPED_KERNEL", "cooperative"),

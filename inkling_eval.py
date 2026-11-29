@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 import time
 import zipfile
@@ -304,8 +305,14 @@ def inference_implementation(model, backend):
             schedule = grouped_kernel_name()
             if schedule != "cooperative":
                 settings["grouped_kernel"] = schedule
+            if os.getenv("INKLING_DIRECT_SCALES", "0") == "1":
+                settings["direct_scales"] = True
             suffix = "" if schedule == "cooperative" else "-" + schedule
             files += ["inkling_grouped.py", f"build/libinkling_grouped{suffix}.so"]
+        if os.getenv("INKLING_FIXED_TILES", "0") == "1" and any(
+            m.grouped_products and m.tiled_adapter == "ordered-grad" for m in experts
+        ):
+            settings["fixed_tiles"] = True
         if any(m.grouped_products and m.gather_input for m in experts):
             settings["gather_input"] = True
             files.append("inkling_combine.py")

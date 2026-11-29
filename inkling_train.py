@@ -265,9 +265,11 @@ def one_update(model, optimizer, rows, first, microbatch, loss_chunk_rows=0):
     losses = []
     optimizer.zero_grad(set_to_none=True)
     for offset in range(first, first + total, microbatch):
-        values = torch.tensor(
-            rows[offset : offset + microbatch], dtype=torch.long, device="cuda"
-        )
+        values = rows[offset : offset + microbatch]
+        if isinstance(values, torch.Tensor):
+            values = values.to(device="cuda", dtype=torch.long)
+        else:
+            values = torch.tensor(values, dtype=torch.long, device="cuda")
         ids, targets = values[:, :-1].contiguous(), values[:, 1:].reshape(-1)
         if loss_chunk_rows:
             loss = chunked_training_loss(model, ids, targets, loss_chunk_rows)
@@ -278,6 +280,49 @@ def one_update(model, optimizer, rows, first, microbatch, loss_chunk_rows=0):
         losses.append(loss.detach())
     optimizer.step()
     return torch.stack(losses).mean()
+
+
+class CapturedUpdate:
+    """Replay a complete update with new token rows and the optimizer's live state."""
+
+    def __init__(self, model, optimizer, microbatch, loss_chunk_rows, stream=None):
+        self.stream = stream
+        self.model = model
+        self.optimizer = optimizer
+        self.microbatch = microbatch
+        self.loss_chunk_rows = loss_chunk_rows
+        self.graph = None
+        self.capture_seconds = None
+
+    def run(self, batch):
+        if batch.ndim != 2 or batch.shape[0] * (batch.shape[1] - 1) != 2048:
+            raise ValueError(
+                "CUDA Graph update requires exactly 2,048 predicted positions"
+            )
+        if self.graph is not None and tuple(batch.shape) != tuple(self.values.shape):
+            raise ValueError("CUDA Graph input shape changed after capture")
+        # The data copy always runs before replay on the current CUDA stream.
+        # Copy the read-only NumPy slice to an owned staging tensor.
+        host = torch.tensor(batch, dtype=torch.long)
+        if self.graph is None:
+            self.values = torch.empty_like(host, device="cuda")
+        self.values.copy_(host)
+        if self.graph is None:
+            self.optimizer.zero_grad(set_to_none=True)
+            start = clock()
+            self.graph = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(self.graph, stream=self.stream):
+                self.loss = one_update(
+                    self.model,
+                    self.optimizer,
+                    self.values,
+                    0,
+                    self.microbatch,
+                    self.loss_chunk_rows,
+                )
+            self.capture_seconds = clock() - start
+        self.graph.replay()
+        return self.loss
 
 
 def snapshot(path, model, optimizer, step, identity):
@@ -353,6 +398,21 @@ def compact_for_training(args):
 
 
 def train(args, tokenizer):
+    if not getattr(args, "cuda_graph", False):
+        return _train(args, tokenizer)
+    # Populate immutable weight-layout caches on the same stream that will
+    # capture their consumers. CUDA disallows captured waits on outside work.
+    caller = torch.cuda.current_stream()
+    training_stream = torch.cuda.Stream()
+    training_stream.wait_stream(caller)
+    try:
+        with torch.cuda.stream(training_stream):
+            return _train(args, tokenizer, training_stream)
+    finally:
+        caller.wait_stream(training_stream)
+
+
+def _train(args, tokenizer, training_stream=None):
     if args.tf32_matmul:
         torch.set_float32_matmul_precision("high")
     if args.cuda_budget_gib is not None:
@@ -405,7 +465,8 @@ def train(args, tokenizer):
         "trainable_parameters": sum(p.numel() for p in trainable),
         "adapter_bytes": sum(p.numel() * p.element_size() for p in trainable),
     }
-    opt = torch.optim.AdamW(trainable, lr=args.lr, fused=True)
+    use_graph = getattr(args, "cuda_graph", False)
+    opt = torch.optim.AdamW(trainable, lr=args.lr, fused=True, capturable=use_graph)
     if args.compute == "cached-bf16":
         for mod in model.modules():
             if isinstance(mod, InklingProjection):
@@ -436,6 +497,10 @@ def train(args, tokenizer):
         )
     if args.loss_chunk_rows:
         identity["loss_chunk_rows"] = args.loss_chunk_rows
+    if use_graph:
+        identity["cuda_graph"] = True
+    if getattr(model, "fused_head_clip", False):
+        identity["fused_head_clip"] = model.fused_head_clip
     if args.cache_controls:
         identity["cache_controls"] = True
     if args.loss_chunk_rows and os.getenv("INKLING_HEAD_LOSS", "0") != "0":
@@ -464,6 +529,13 @@ def train(args, tokenizer):
 
         if grouped_kernel_name() != "cooperative":
             identity["grouped_kernel"] = grouped_kernel_name()
+        if os.getenv("INKLING_DIRECT_SCALES", "0") == "1":
+            identity["direct_scales"] = True
+        if (
+            experts.tiled_adapter == "ordered-grad"
+            and os.getenv("INKLING_FIXED_TILES", "0") == "1"
+        ):
+            identity["fixed_tiles"] = True
         if experts.gather_input:
             identity["gather_input"] = True
         if experts.pack_routed_input:
@@ -540,12 +612,27 @@ def train(args, tokenizer):
         model.eval()
         write_quality(model, tokenizer, args.data, "dev", args.out / "before")
         model.train()
+    runner = (
+        CapturedUpdate(
+            model, opt, args.microbatch, args.loss_chunk_rows, training_stream
+        )
+        if use_graph
+        else None
+    )
     torch.cuda.reset_peak_memory_stats()
     for step in range(start, args.stop_after or args.steps):
         t = clock()
         events = []
-        with trace_launches(events) if step == 1 else nullcontext():
-            loss = step_loss(step, opt)
+        captured = False
+        replayed = runner is not None and step >= start + 2
+        if replayed:
+            captured = runner.graph is None
+            at = first + step * per_update
+            with cached() if args.cache_controls else nullcontext():
+                loss = runner.run(rows[at : at + per_update])
+        else:
+            with trace_launches(events) if step == 1 else nullcontext():
+                loss = step_loss(step, opt)
         elapsed = clock() - t
         if not torch.isfinite(loss):
             raise FloatingPointError(f"nonfinite training loss at update {step + 1}")
@@ -555,6 +642,16 @@ def train(args, tokenizer):
             step=step + 1,
             loss=loss.item(),
             seconds=elapsed,
+            **(
+                {
+                    "graph_replay": replayed,
+                    "graph_capture_seconds": runner.capture_seconds
+                    if captured
+                    else None,
+                }
+                if runner is not None
+                else {}
+            ),
             predicted_tokens_s=2048 / elapsed,
             peak_cuda_allocated_bytes=torch.cuda.max_memory_allocated(),
             peak_cuda_reserved_bytes=torch.cuda.max_memory_reserved(),
@@ -592,6 +689,7 @@ def train(args, tokenizer):
             t = clock()
             snapshot(snapshot_path, model, opt, step + 1, identity)
             log(timing, stage="resume_save", step=step + 1, seconds=clock() - t)
+    del runner
     if args.action == "bench" and args.verify_bench_state:
         save_json(args.out / "bench-state.json", update_signature(model, opt, loss))
     if args.action == "bench" and args.bench_dev:
@@ -680,6 +778,11 @@ if __name__ == "__main__":
         "--training-run",
         type=Path,
         help="completed round to replay under a different merge scale policy",
+    )
+    parser.add_argument(
+        "--cuda-graph",
+        action="store_true",
+        help="capture the optimizer update after two eager updates and replay it on subsequent batches",
     )
     parser.add_argument("--checkpointing", action="store_true")
     parser.add_argument(

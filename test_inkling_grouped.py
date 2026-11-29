@@ -13,6 +13,16 @@ from native import current_trace, summarize_trace, trace_launches
 
 
 class GroupedTest(unittest.TestCase):
+    def test_direct_scale_layout(self):
+        from inkling_scale_probe import compare
+
+        torch.manual_seed(191)
+        for counts, width in (([0, 1, 0, 127, 129, 0], 192), ([0, 257, 0], 256)):
+            ends = torch.tensor(counts, device="cuda").cumsum(0, dtype=torch.int32)
+            x = torch.randn(sum(counts), width + 4, device="cuda")[:, :width]
+            x[0] = 0
+            compare(x, ends, 384)
+
     def test_adapter_tiles(self):
         for counts in ([0, 1, 0, 127], [129, 0, 257, 0], [0, 512], [1, 1, 1]):
             counts = torch.tensor(counts)

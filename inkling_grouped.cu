@@ -1,4 +1,5 @@
 // Device-scheduled, variable-M FP4 expert products with BF16 output on SM121.
+#include "inkling_pack.cuh"
 #include "cute/tensor.hpp"
 #include "cutlass/gemm/collective/collective_builder.hpp"
 #include "cutlass/epilogue/collective/collective_builder.hpp"
@@ -59,6 +60,25 @@ __device__ size_t aligned_start(int const* ends, int group) {
     return (size_t(start) / 128 + group) * 128;
 }
 
+struct GroupedTokenScale {
+    const int* ends;
+    int groups;
+    int n;
+
+    __device__ size_t operator()(size_t row, int block, int k) const {
+        // Upper bound skips empty experts, including leading and trailing empty bins.
+        int lo = 0, hi = groups;
+        while (lo < hi) {
+            const int mid = (lo + hi) / 2;
+            if (row < size_t(ends[mid])) hi = mid;
+            else lo = mid + 1;
+        }
+        const int start = lo ? ends[lo - 1] : 0;
+        auto layout = Config::tile_atom_to_shape_SFA(make_shape(ends[lo] - start, n, k, 1));
+        return aligned_start(ends, lo) * (k / 16) + layout(int(row) - start, block * 16, 0);
+    }
+};
+
 __global__ void describe(Descriptors* meta, const int* ends, const uint8_t* aq,
                          const uint8_t* bq, const uint8_t* swa, const uint8_t* swb,
                          const float* gains, B16* out, int groups, int n, int k) {
@@ -106,6 +126,24 @@ using namespace inkling_grouped;
 
 extern "C" size_t grouped_metadata_bytes() { return sizeof(Descriptors); }
 
+extern "C" int grouped_pack_tokens(const __nv_bfloat16* x, uint8_t* q, uint8_t* s,
+                                   float* outer, const int* ends, int groups, int rows,
+                                   int n, int k, cudaStream_t stream) {
+    if (!ends || groups < 1 || groups > max_groups || rows <= 0 || n <= 0 || k <= 0 || k % 64)
+        return cudaErrorInvalidValue;
+    pack_token_46<1><<<rows, 128, 0, stream>>>(x, q, s, outer, k, nullptr,
+                                               GroupedTokenScale{ends, groups, n});
+    return cudaGetLastError();
+}
+
+extern "C" int grouped_arrange_scales(const int* ends, const uint8_t* src, uint8_t* dst,
+                                      int groups, int n, int k, cudaStream_t stream) {
+    if (!ends || !src || !dst || groups < 1 || groups > max_groups || n <= 0 || k <= 0 || k % 64)
+        return cudaErrorInvalidValue;
+    arrange_inputs<<<dim3(64, groups), 256, 0, stream>>>(ends, src, dst, n, k);
+    return cudaGetLastError();
+}
+
 extern "C" int grouped_weight_scales(const uint8_t* src, uint8_t* dest,
                                      int e, int n, int k, cudaStream_t stream) {
     arrange_weights<<<dim3((n*(k/16)+255)/256,e),256,0,stream>>>(src,dest,n,k);
@@ -120,7 +158,7 @@ extern "C" int grouped_product(const uint8_t* aq, const uint8_t* bq, const uint8
     if (e<1 || e>max_groups || rows<=0 || n%8 || k%64) return -1;
     auto* meta = static_cast<Descriptors*>(descriptors);
     describe<<<1,max_groups,0,stream>>>(meta,ends,aq,bq,swa,swb,gains,output,e,n,k);
-    arrange_inputs<<<dim3(64,e),256,0,stream>>>(ends,sa,swa,n,k);
+    if (sa) arrange_inputs<<<dim3(64,e),256,0,stream>>>(ends,sa,swa,n,k);
     cutlass::KernelHardwareInfo hw{};
     hw.device_id=device;
     hw.sm_count=sms;

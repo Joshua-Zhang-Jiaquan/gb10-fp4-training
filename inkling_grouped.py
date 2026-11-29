@@ -41,6 +41,56 @@ def grouped_library(name):
     return lib
 
 
+@cache
+def scale_kernels(name):
+    lib = grouped_library(name)
+    ptr = ctypes.c_void_p
+    lib.grouped_pack_tokens.argtypes = [ptr] * 5 + [ctypes.c_int] * 4 + [ptr]
+    lib.grouped_pack_tokens.restype = ctypes.c_int
+    lib.grouped_arrange_scales.argtypes = [ptr] * 3 + [ctypes.c_int] * 3 + [ptr]
+    lib.grouped_arrange_scales.restype = ctypes.c_int
+    return lib
+
+
+def grouped_pack(x, ends, n):
+    """Pack sorted rows using cumulative expert counts whose last entry is the row count."""
+    rows, k = x.shape
+    groups = ends.numel()
+    if (
+        not x.is_cuda
+        or x.numel() == 0
+        or k % 64
+        or n <= 0
+        or ends.shape != (groups,)
+        or not 0 < groups <= 128
+        or ends.device != x.device
+        or ends.dtype != torch.int32
+        or not ends.is_contiguous()
+    ):
+        raise ValueError(
+            "invalid input rows or expert boundaries for grouped FP4 packing"
+        )
+    x = x.bfloat16().contiguous()
+    q = x.new_empty((1, rows, k // 2), dtype=torch.uint8)
+    scales = q.new_empty(((rows + 127) // 128 + groups) * 128 * (k // 16))
+    gains = x.new_empty((1, rows, 1), dtype=torch.float32)
+    with torch.cuda.device(x.device):
+        stream = torch.cuda.current_stream()
+        rc = scale_kernels(grouped_kernel_name()).grouped_pack_tokens(
+            *(t.data_ptr() for t in (x, q, scales, gains, ends)),
+            groups,
+            rows,
+            n,
+            k,
+            stream.cuda_stream,
+        )
+        if rc:
+            raise RuntimeError(f"grouped activation pack returned CUDA status {rc}")
+        for t in (x, ends):
+            t.record_stream(stream)
+    return q, scales, gains
+
+
 def weight_scales(master, scales, transpose, stream):
     entries = master.__dict__.setdefault("_grouped_layouts", {})
     key = (grouped_kernel_name(), transpose)
@@ -101,9 +151,14 @@ def product(x, ends, master, transpose, packed=None):
         or any(t.device != x.device or not t.is_contiguous() for t in (bq, sb, bg))
     ):
         raise ValueError("unsupported grouped expert operands")
-    (aq, sa, _), gains = (
-        packed if packed is not None else token_operands(x.unsqueeze(0))
-    )
+    if packed is None and os.getenv("INKLING_DIRECT_SCALES", "0") == "1":
+        aq, swa, gains = grouped_pack(x, ends, n)
+        sa = None
+    else:
+        (aq, sa, _), gains = (
+            packed if packed is not None else token_operands(x.unsqueeze(0))
+        )
+        swa = sa.new_empty(((rows + 127) // 128 + e) * 128 * (k // 16))
     with torch.cuda.device(x.device):
         stream = torch.cuda.current_stream()
         records = current_trace()
@@ -112,13 +167,12 @@ def product(x, ends, master, transpose, packed=None):
             end = torch.cuda.Event(enable_timing=True)
             begin.record(stream)
         swb = weight_scales(master, sb, transpose, stream)
-        swa = sa.new_empty(((rows + 127) // 128 + e) * 128 * (k // 16))
         y = x.new_empty((rows, n), dtype=torch.bfloat16)
-        meta = sa.new_empty(library().grouped_metadata_bytes())
-        workspace = sa.new_empty(1 << 20)
+        meta = swa.new_empty(library().grouped_metadata_bytes())
+        workspace = swa.new_empty(1 << 20)
         tensors = (aq, bq, sa, swb, bg, ends, swa, y, meta, workspace)
         rc = library().grouped_product(
-            *(t.data_ptr() for t in tensors),
+            *(t.data_ptr() if t is not None else None for t in tensors),
             workspace.numel(),
             e,
             rows,
@@ -131,7 +185,8 @@ def product(x, ends, master, transpose, packed=None):
         if rc:
             raise RuntimeError(f"variable-length CUTLASS GEMM returned {rc}")
         for t in (*tensors, sb):
-            t.record_stream(stream)
+            if t is not None:
+                t.record_stream(stream)
         if records is not None:
             end.record(stream)
             records.append(
@@ -399,7 +454,17 @@ def routed(experts, x, indices, weights):
         if fp32_grad in ("pointer-layout", "stream-grad", "ordered-grad"):
             from inkling_pointer import pointer_layout
 
-            layout = pointer_layout(ends, groups.numel())
+            layout = pointer_layout(
+                ends,
+                groups.numel(),
+                fixed_capacity=(
+                    fp32_grad == "ordered-grad"
+                    and (
+                        os.getenv("INKLING_FIXED_TILES", "0") == "1"
+                        or torch.cuda.is_current_stream_capturing()
+                    )
+                ),
+            )
             if fp32_grad in ("stream-grad", "ordered-grad"):
                 layout = (*layout, ends)
         else:

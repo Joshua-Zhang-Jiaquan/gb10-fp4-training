@@ -458,6 +458,14 @@ def load_packed(path):
         from inkling_rms import set_fused_rms
 
         set_fused_rms(model, model.fused_rms)
+    clip = os.getenv("INKLING_HEAD_CLIP", "0")
+    if clip not in ("0", "1", "native"):
+        raise ValueError("expected INKLING_HEAD_CLIP=0, 1 or native")
+    model.fused_head_clip = {"0": False, "1": True}.get(clip, clip)
+    if model.fused_head_clip:
+        from inkling_head_clip import enable_head_clip
+
+        enable_head_clip(model, model.fused_head_clip)
     sink_mode = os.getenv("INKLING_FUSED_SINK", "0")
     if sink_mode not in ("0", "1", "ordered", "ordered-kv", "compact-kv", "efficient"):
         raise ValueError(
@@ -479,9 +487,17 @@ def load_packed(path):
 
         set_joined_residual(model, model.joined_residual)
     message_mode = os.getenv("INKLING_MESSAGE_MIX", "0")
-    if message_mode not in ("0", "1", "derivative", "edges", "strided"):
+    if message_mode not in (
+        "0",
+        "1",
+        "derivative",
+        "edges",
+        "strided",
+        "joined",
+        "native-joined",
+    ):
         raise ValueError(
-            "expected INKLING_MESSAGE_MIX=0, 1, derivative, edges or strided"
+            "expected INKLING_MESSAGE_MIX=0, 1, derivative, edges, strided, joined or native-joined"
         )
     model.message_mix = {"0": False, "1": True}.get(message_mode, message_mode)
     if model.message_mix:

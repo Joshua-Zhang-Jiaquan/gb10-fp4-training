@@ -15,6 +15,14 @@ from inkling_model import InklingExperts, load_packed
 
 
 def select(model, enabled, feature="indexed", recipe=None):
+    if feature == "scale-recipe":
+        from inkling_message import set_message_mix
+
+        set_message_mix(model, recipe["message_mix"] if enabled else "strided")
+        for flag in ("INKLING_DIRECT_SCALES", "INKLING_FIXED_TILES"):
+            os.environ[flag] = recipe[flag] if enabled else "0"
+        # Head clipping is enabled only on gradient-recording training calls.
+        return
     if feature in ("expert-recipe", "wgrad-recipe"):
         from inkling_message import set_message_mix
 
@@ -162,6 +170,15 @@ def compare(args):
         if args.feature == "residual-recipe"
         else None
     )
+    if args.feature == "scale-recipe":
+        recipe = {
+            "message_mix": model.message_mix,
+            "fused_head_clip": model.fused_head_clip,
+            **{
+                k: os.getenv(k, "0")
+                for k in ("INKLING_DIRECT_SCALES", "INKLING_FIXED_TILES")
+            },
+        }
     if args.feature in ("expert-recipe", "wgrad-recipe"):
         experts = [m for m in model.modules() if isinstance(m, InklingExperts)]
         if not experts or any(not m.grouped_products for m in experts):
@@ -217,6 +234,7 @@ def compare(args):
         "residual-recipe",
         "expert-recipe",
         "wgrad-recipe",
+        "scale-recipe",
         "message-mix",
     )
     mismatch = (
@@ -291,6 +309,7 @@ if __name__ == "__main__":
             "residual-recipe",
             "expert-recipe",
             "wgrad-recipe",
+            "scale-recipe",
             "message-mix",
             "routing",
             "routing-rms",

@@ -1,6 +1,8 @@
 """Fused FP32 output mixing for Inkling's message gates."""
 
-from functools import wraps
+import ctypes
+from functools import cache, wraps
+from pathlib import Path
 
 import torch
 import triton
@@ -193,6 +195,118 @@ class StridedGateMix(torch.autograd.Function):
         return grads
 
 
+@triton.jit
+def _join_norm(
+    H,
+    M,
+    Hi,
+    Mi,
+    Out,
+    T: tl.constexpr,
+    W: tl.constexpr,
+    HS: tl.constexpr,
+    MS: tl.constexpr,
+    B: tl.constexpr,
+):
+    row = tl.program_id(0)
+    c = tl.program_id(1) * B + tl.arange(0, B)
+    batch, token = row // T, row % T
+    h = tl.load(H + batch * HS[0] + token * HS[1] + c * HS[2], c < W, 0)
+    m = tl.load(M + batch * MS[0] + token * MS[1] + c * MS[2], c < W, 0)
+    tl.store(Out + row * W * 2 + c, h * tl.load(Hi + row), c < W)
+    tl.store(Out + row * W * 2 + W + c, m * tl.load(Mi + row), c < W)
+
+
+@cache
+def gate_apply_kernel():
+    fn = ctypes.CDLL(
+        str(Path(__file__).parent / "build/libinkling_ordered_rms.so")
+    ).inkling_gate_apply_dx
+    fn.argtypes = (
+        [ctypes.c_void_p] * 9
+        + [ctypes.c_int] * 4
+        + [ctypes.c_int64] * 6
+        + [ctypes.c_void_p]
+    )
+    fn.restype = ctypes.c_int
+    return fn
+
+
+def native_join_backward(h, m, hi, mi, dy):
+    batch, tokens, width = h.shape
+    dy = dy.contiguous()
+    dh, dm = (torch.empty(h.shape, device=h.device, dtype=h.dtype) for _ in range(2))
+    dhi, dmi = torch.empty_like(hi), torch.empty_like(mi)
+    buffers = (h, m, dy, hi, mi, dh, dm, dhi, dmi)
+    with torch.cuda.device(h.device):
+        stream = torch.cuda.current_stream()
+        rc = gate_apply_kernel()(
+            *(t.data_ptr() for t in buffers),
+            batch * tokens,
+            tokens,
+            width,
+            dy.dtype == torch.bfloat16,
+            *h.stride(),
+            *m.stride(),
+            stream.cuda_stream,
+        )
+        if rc:
+            raise RuntimeError(f"ordered gate derivative returned CUDA status {rc}")
+        for t in buffers:
+            t.record_stream(stream)
+    return dh, dm, dhi, dmi, None, None
+
+
+class JoinNormalized(torch.autograd.Function):
+    """Apply each FP32 inverse and write the two halves in the projection dtype."""
+
+    @staticmethod
+    def forward(ctx, h, m, hi, mi, dtype, native):
+        ctx.native = native
+        b, t, w = h.shape
+        out = torch.empty((b, t, 2 * w), dtype=dtype, device=h.device)
+        hi, mi = hi.contiguous(), mi.contiguous()
+        ctx.save_for_backward(h, m, hi, mi)
+        with torch.cuda.device(h.device):
+            _join_norm[(b * t, triton.cdiv(w, 256))](
+                h,
+                m,
+                hi,
+                mi,
+                out,
+                t,
+                w,
+                h.stride(),
+                m.stride(),
+                256,
+                enable_fp_fusion=False,
+            )
+        return out
+
+    @staticmethod
+    def backward(ctx, dy):
+        h, m, hi, mi = ctx.saved_tensors
+        if ctx.native:
+            return native_join_backward(h, m, hi, mi, dy)
+        dh, dm = dy.float().chunk(2, -1)
+        return (
+            dh * hi,
+            dm * mi,
+            (dh * h).sum(-1, keepdim=True),
+            (dm * m).sum(-1, keepdim=True),
+            None,
+            None,
+        )
+
+
+def gate_inverse(x, eps):
+    if x.is_contiguous():
+        from inkling_rms import OrderedInverseRMS
+
+        return OrderedInverseRMS.apply(x, eps)
+    return torch.rsqrt(x.square().mean(-1, keepdim=True) + eps)
+
+
 def gate_norm(norm, x, edges):
     if not edges or x.stride(-1) != 1:
         return norm(x)
@@ -220,17 +334,32 @@ def wrapped(module, mode):
             return original(hidden_states, message)
         hidden, message = hidden_states.float(), message.float()
         edges = mode == "edges"
-        states = torch.cat(
-            (
-                gate_norm(module.norm, hidden, edges),
-                gate_norm(module.norm, message, edges),
-            ),
-            -1,
-        )
-        low = module.down_proj(states.to(module.down_proj.weight.dtype)).float()
+        dtype = module.down_proj.weight.dtype
+        if (
+            mode in ("joined", "native-joined")
+            and hidden.ndim == 3
+            and dtype in (torch.float32, torch.bfloat16)
+        ):
+            states = JoinNormalized.apply(
+                hidden,
+                message,
+                gate_inverse(hidden, module.norm.eps),
+                gate_inverse(message, module.norm.eps),
+                dtype,
+                mode == "native-joined",
+            )
+        else:
+            states = torch.cat(
+                (
+                    gate_norm(module.norm, hidden, edges),
+                    gate_norm(module.norm, message, edges),
+                ),
+                -1,
+            ).to(dtype)
+        low = module.down_proj(states).float()
         forget, gain = module.forget_gate_proj(low), module.message_gate_proj(low)
         if (
-            mode == "strided"
+            mode in ("strided", "joined", "native-joined")
             and hidden.ndim == 3
             and forget.dtype == gain.dtype == torch.float32
         ):

@@ -1,0 +1,34 @@
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Tue_May_27_02:25:41_PDT_2025
+Cuda compilation tools, release 12.9, V12.9.86
+Build cuda_12.9.r12.9/compiler.36037853_0
+902c1d238c39c92cf65bbbac7cdf62f5e06f0b3d47435c7a4035fd9bd1c187ca  build/libinkling_grouped.so
+f6f1fd82c9d32d9a13c03fea072238ed6899dd7364d27584513bdf404ce2e7a8  build/libinkling_grouped-pingpong.so
+4d7d83ae6840de4605999d0c6aec67c4764d44260de3f66a92224ed2fa788c62  build/libinkling_head_clip.so
+7853d1c12a3430db52a7b8cbda324378fbd422ab186619356471ec29d6a44fa3  build/libinkling_ordered_rms.so
+f8c9bfe03593c1664a6a84e990e55f3ffe38ccf59a5b33f53e47e04f6833cab3  build/libnvfp4.so
+ Function void gate_apply_dx<float>:
+  REG:48 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:1032 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function void gate_apply_dx<__nv_bfloat16>:
+  REG:48 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:1032 TEXTURE:0 SURFACE:0 SAMPLER:0
+--
+ Function void pack_token_46<1, inkling_grouped::GroupedTokenScale>:
+  REG:52 STACK:0 SHARED:1536 LOCAL:0 CONSTANT[0]:960 TEXTURE:0 SURFACE:0 SAMPLER:0
+--
+ Function void clip_heads<128, float, false>:
+  REG:20 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:940 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function void clip_heads<128, float, true>:
+  REG:30 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:940 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function void clip_heads<128, __nv_bfloat16, false>:
+  REG:20 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:940 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function void clip_heads<128, __nv_bfloat16, true>:
+  REG:30 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:940 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function void clip_heads<16, float, false>:
+  REG:15 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:940 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function void clip_heads<16, float, true>:
+  REG:21 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:940 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function void clip_heads<16, __nv_bfloat16, false>:
+  REG:15 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:940 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function void clip_heads<16, __nv_bfloat16, true>:
+  REG:21 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:940 TEXTURE:0 SURFACE:0 SAMPLER:0

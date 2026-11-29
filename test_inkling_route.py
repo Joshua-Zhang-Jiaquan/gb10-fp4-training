@@ -199,6 +199,17 @@ class RouteTests(unittest.TestCase):
             expected_bounds = torch.searchsorted(
                 owners, torch.arange(len(counts) + 1, device="cuda"), out_int32=True
             )
+            fixed = pointer_layout(ends, groups.numel(), fixed_capacity=True)
+            padded = owners.numel() * tile
+            torch.testing.assert_close(
+                fixed[0][: owners.numel()], owners, rtol=0, atol=0
+            )
+            torch.testing.assert_close(fixed[1], slots, rtol=0, atol=0)
+            torch.testing.assert_close(
+                fixed[3][:padded], tile_sources(owners, slots, tile), rtol=0, atol=0
+            )
+            self.assertTrue((fixed[3][padded:] == -1).all())
+            torch.testing.assert_close(fixed[4], expected_bounds, rtol=0, atol=0)
             got = pointer_layout(ends, groups.numel())
             for a, b in zip(
                 (got[0], got[1], got[3], got[4]),

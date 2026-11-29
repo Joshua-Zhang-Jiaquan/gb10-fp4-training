@@ -95,7 +95,8 @@ def _route_tiles(
         end = tl.load(Bounds + mid + 1, mid < E, 2147483647)
         lo = tl.where(end <= tile, mid + 1, lo)
         hi = tl.where(end <= tile, hi, mid)
-    owner = lo
+    # Extra capacity maps to padding after the last expert.
+    owner = tl.minimum(lo, E - 1)
     tl.store(Owners + tile, owner)
     first = tl.load(Ends + owner - 1, owner > 0, 0)
     end = tl.load(Ends + owner)
@@ -105,14 +106,18 @@ def _route_tiles(
     tl.store(Slots + row, slot, row < end)
 
 
-def pointer_layout(ends, rows, tile=128):
+def pointer_layout(ends, rows, tile=128, *, fixed_capacity=False):
     """Build both directions of the row map and reusable expert tile boundaries."""
     experts = ends.numel()
     bounds = ends.new_empty(experts + 1)
     with torch.cuda.device(ends.device):
         _tile_ends[(1,)](ends, bounds, experts, tile, triton.next_power_of_2(experts))
         # A trimmed grid requires one scalar read, shared by both projections.
-        capacity = int(bounds[-1])
+        # Sum of E rounded-up counts is at most ceil(rows/tile) + E - 1.
+        if fixed_capacity:
+            capacity = triton.cdiv(rows, tile) + experts - 1 if rows else 0
+        else:
+            capacity = int(bounds[-1])
         owners = ends.new_empty(capacity, dtype=torch.long)
         slots = ends.new_empty(rows, dtype=torch.long)
         source = ends.new_empty(capacity * tile)

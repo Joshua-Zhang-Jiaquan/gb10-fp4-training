@@ -9,3 +9,4 @@ mkdir -p build
 "${CUDA_HOME:-/usr/local/cuda}/bin/nvcc" -gencode arch=compute_121a,code=sm_121a -O3 --shared -Xcompiler=-fPIC inkling_route_grad.cu -o build/libinkling_route_grad.so
 "${CUDA_HOME:-/usr/local/cuda}/bin/nvcc" -gencode arch=compute_121a,code=sm_121a -O3 --shared -Xcompiler=-fPIC inkling_wgrad.cu -o build/libinkling_wgrad.so
 "${CUDA_HOME:-/usr/local/cuda}/bin/nvcc" -gencode arch=compute_121a,code=sm_121a -O3 --shared -Xcompiler=-fPIC inkling_sink_rows.cu -o build/libinkling_sink_rows.so
+"${CUDA_HOME:-/usr/local/cuda}/bin/nvcc" -gencode arch=compute_121a,code=sm_121a -O3 --shared -Xcompiler=-fPIC inkling_head_clip.cu -o build/libinkling_head_clip.so

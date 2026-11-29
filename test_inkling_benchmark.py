@@ -17,6 +17,48 @@ from inkling_timings import replay_checks
 
 
 class BenchmarkResume(TestCase):
+    def test_snapshot_after_graph_replay(self):
+        from inkling_train import (
+            CapturedUpdate,
+            one_update,
+            restore,
+            snapshot,
+            update_signature,
+        )
+
+        class TinyLM(torch.nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.slope = torch.nn.Parameter(
+                    torch.linspace(-0.1, 0.1, 8, device="cuda")
+                )
+
+            def forward(self, ids, use_cache=False):
+                return SimpleNamespace(logits=ids.float().unsqueeze(-1) * self.slope)
+
+        def setup():
+            net = TinyLM()
+            return net, torch.optim.AdamW(
+                net.parameters(), lr=0.001, fused=True, capturable=True
+            )
+
+        data = np.random.default_rng(188).integers(0, 8, size=(16, 513))
+        net, opt = setup()
+        for offset in (0, 4):
+            one_update(net, opt, data, offset, 2)
+        graph = CapturedUpdate(net, opt, 2, 0)
+        graph.run(data[8:12])
+        with self.assertRaisesRegex(ValueError, "shape changed"):
+            graph.run(np.zeros((8, 257), dtype=np.int64))
+        with TemporaryDirectory() as tmp:
+            saved = Path(tmp) / "state.pt"
+            snapshot(saved, net, opt, 3, {"cuda_graph": True})
+            expected = update_signature(net, opt, graph.run(data[12:16]))
+            new_net, new_opt = setup()
+            self.assertEqual(restore(saved, new_net, new_opt, {"cuda_graph": True}), 3)
+            next_loss = one_update(new_net, new_opt, data, 12, 2)
+            self.assertEqual(expected, update_signature(new_net, new_opt, next_loss))
+
     def test_pipelined_save_propagates_writer_failure(self):
         model = torch.nn.Module()
         model.first = torch.nn.Linear(8, 8)

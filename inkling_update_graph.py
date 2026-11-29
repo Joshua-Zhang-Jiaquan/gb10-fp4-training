@@ -31,7 +31,8 @@ def experiment(args, report):
     if os.environ.get("INKLING_SHORT_CONV_DX") == "1":
         enable_short_conv_dx(model)
     model.train()
-    checkpoint_training_regions(model, "residuals")
+    if args.checkpoint_regions != "none":
+        checkpoint_training_regions(model, args.checkpoint_regions)
     opt = torch.optim.AdamW(
         [p for p in model.parameters() if p.requires_grad],
         lr=1e-4,
@@ -39,9 +40,13 @@ def experiment(args, report):
         fused=True,
     )
     rows = np.load(args.data / "train.npy", mmap_mode="r")
-    batches = torch.tensor(rows[:20], dtype=torch.long, device="cuda").reshape(
-        5, 4, 513
-    )
+    if args.steps < 3 or 4 * args.steps > len(rows):
+        raise ValueError(
+            "expected at least three updates and sufficient training sequences"
+        )
+    batches = torch.tensor(
+        rows[: 4 * args.steps], dtype=torch.long, device="cuda"
+    ).reshape(args.steps, 4, 513)
     ids = torch.empty((4, 512), device="cuda", dtype=torch.long)
     targets = torch.empty(2048, device="cuda", dtype=torch.long)
 
@@ -58,7 +63,12 @@ def experiment(args, report):
     stream = torch.cuda.Stream()
     stream.wait_stream(torch.cuda.current_stream())
     report.update(
-        budget_gib=budget, rows_per_batch=4, positions_per_update=2048, updates=[]
+        checkpoint_regions=args.checkpoint_regions,
+        fixed_tiles=os.getenv("INKLING_FIXED_TILES", "0") == "1",
+        budget_gib=budget,
+        rows_per_batch=4,
+        positions_per_update=2048,
+        updates=[],
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
 
@@ -67,6 +77,7 @@ def experiment(args, report):
         args.out.write_text(json.dumps(report, indent=2) + "\n")
 
     with torch.cuda.stream(stream):
+        wall_start = time.perf_counter()
         save("warmup")
         copy_batch(0)
         loss = update()
@@ -84,7 +95,7 @@ def experiment(args, report):
         with torch.cuda.graph(graph, stream=stream):
             loss = update()
         report["capture_s"] = time.perf_counter() - start
-        for i in range(1, 5):
+        for i in range(1, args.steps):
             save("replay")
             start = time.perf_counter()
             copy_batch(i)
@@ -94,6 +105,9 @@ def experiment(args, report):
             report["updates"].append(
                 {"step": i + 1, "loss": loss.item(), "seconds": elapsed}
             )
+        report["warmup_capture_and_updates_seconds"] = time.perf_counter() - wall_start
+        timed = [u["seconds"] for u in report["updates"] if u["step"] > 2]
+        report["warm_predicted_tokens_per_second"] = len(timed) * 2048 / sum(timed)
         report["state"] = update_signature(model, opt, loss)
         report["peak_allocated_bytes"] = torch.cuda.max_memory_allocated()
         if args.reference:
@@ -122,8 +136,14 @@ if __name__ == "__main__":
     for name in ("model", "data", "out"):
         p.add_argument("--" + name, type=Path, required=True)
     p.add_argument(
-        "--reference", type=Path, help="fresh five-update eager benchmark directory"
+        "--reference",
+        type=Path,
+        help="fresh eager benchmark directory with the same update count",
     )
+    p.add_argument(
+        "--checkpoint-regions", choices=("none", "residuals"), default="residuals"
+    )
+    p.add_argument("--steps", type=int, default=5)
     args = p.parse_args()
     report = {}
     try:

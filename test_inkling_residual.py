@@ -77,7 +77,14 @@ class ResidualTests(unittest.TestCase):
             ref = gate(hidden, message)
             dy = torch.randn_like(ref)
             expected = torch.autograd.grad(ref, (hidden, message), dy)
-            for mode in (True, "derivative", "edges", "strided"):
+            for mode in (
+                True,
+                "derivative",
+                "edges",
+                "strided",
+                "joined",
+                "native-joined",
+            ):
                 set_message_mix(gate, mode)
                 out = gate(hidden, message)
                 actual = torch.autograd.grad(out, (hidden, message), dy)
