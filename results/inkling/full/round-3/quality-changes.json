@@ -1,0 +1,23 @@
+{
+  "adapter_effect": {
+    "nats_after_minus_before": -0.00832506815592448,
+    "paired_doc_95ci": [
+      -0.013970115184783935,
+      -0.002621362109978994
+    ]
+  },
+  "merge_cost": {
+    "nats_after_minus_before": -0.0003423611323038737,
+    "paired_doc_95ci": [
+      -0.0047291727860768636,
+      0.0038381011287371295
+    ]
+  },
+  "retained_effect": {
+    "nats_after_minus_before": -0.008667429288228353,
+    "paired_doc_95ci": [
+      -0.014443321029345193,
+      -0.003112040062745415
+    ]
+  }
+}

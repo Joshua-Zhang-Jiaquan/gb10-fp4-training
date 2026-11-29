@@ -1,5 +1,7 @@
 # Inkling 2 Mini on GB10 and N1X
 
+The three-round measurements include the official release, initial packed checkpoint, live adapters and independently reloaded checkpoints. [Held-out quality, training throughput, inference and load times](results/inkling/RESULTS.md)
+
 This experiment uses the text backbone of `thinkingmachines/Inkling-2-Mini` with its fixed three-pass loop. Layers 6 through 17 reuse one set of weights and adapters. The tokenizer, weights and auxiliary checkpoint come from revision `c9d028302cd0f035fdf8e7e91f089a4ce94d2195`. The tensor inventory covers 26,070,385,152 physical text values, including the padded output vocabulary. It accounts separately for vision, the auxiliary predictor and quantization scales.
 
 The reference loads the published NVFP4/MXFP8 weights through Transformers 5.24.1. Its eager expert implementation expands those weights for BF16 computation. The native path preserves the published NVFP4 expert codes and scales, permutes fused gate/up rows for the Transformers convention, and uses per-token NVFP4 activation scales. Each group of 16 activation values uses the lower-error of two candidate scales under mean absolute error. Input-gradient GEMMs use a requantized transpose of the packed master. The BF16 training control decodes the same canonical weights once, reuses a transposed view for backward and uses the same activation quantizer. Reports identify the backend and memory placement for each measurement.
@@ -89,6 +91,7 @@ python inkling_quality_compare.py --split test --official "$RUN/test-official" -
 python inkling_eval.py --packed --bench --model "$RUN/round-$BEST/packed" --data "$DATA" --verify-against "$RUN/reload-$BEST" --out "$RUN/final-inference"
 python inkling_infra.py --packed --model "$RUN/round-$BEST/packed" --out "$RUN/load-final"
 python inkling_timings.py inference "$RUN/prepare/official" "$RUN/final-inference" --out "$RUN/inference-before-after.json"
+python inkling_checkpoint_speed.py --initial "$BASE" --final "$RUN/round-$BEST/packed" --data "$DATA" --out "$RUN/alternating-checkpoints.json"
 ```
 
 To compare scale policies with identical learned adapters, run `inkling_train.py remerge` with the original model, data, round number, microbatch and training options. Pass `--training-run` with the completed round directory, `--merge-scales preserve` and a fresh output directory. It checks the saved step and reproduces live logits and document losses before applying the alternate merge. The allocator budget for the N1X training trials is 84 GiB, set with `INKLING_CUDA_BUDGET_GIB=84`. This leaves space for the Windows display and driver allocations.

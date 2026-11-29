@@ -1,0 +1,13 @@
+{
+  "load": "cold",
+  "elapsed_s": 9.173572756000794,
+  "weight_file_bytes": 14665463048,
+  "host_peak_rss_bytes": 2146279424,
+  "cuda_peak_allocated_bytes": 14755377664,
+  "proc_read_bytes": 14665547776,
+  "proc_read_chars": 14666297660,
+  "sentinel_top_token": 220,
+  "cold_policy": "per-weight POSIX_FADV_DONTNEED hint",
+  "source_placement": "/root/inkling-runs/round-3/packed",
+  "cpu_offload_modules": 0
+}

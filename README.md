@@ -1,10 +1,10 @@
 # Native NVFP4 LoRA on SM121
 
-This repository implements an NVFP4 matrix product and a reproducible iterative LoRA experiment for IBM Granite 3.1 3B-A800M Base. Hardware validation targets the 6,144-core RTX Spark N1X under ARM64 WSL2. DGX Spark GB10 is a compatibility target.
+This repository implements native NVFP4 projection kernels and iterative FP4-master LoRA for IBM Granite 3.1 3B-A800M Base and Thinking Machines Inkling-2-Mini. Hardware validation used the 6,144-core RTX Spark N1X under ARM64 WSL2. DGX Spark GB10 is a compatibility target.
 
-The Inkling-2-Mini experiment extends the kernels to its fixed three-pass text model, mixed-format release and routed experts. [Inkling training and evaluation](INKLING.md)
+Inkling's fixed three-pass text backbone stores all 26,070,385,152 learned values in packed NVFP4 masters. After three LoRA rounds, the adapter-free checkpoint scored **1.75759 nats/token** on 15,360 held-out WikiText targets, compared with **1.90349** for the official mixed-format release and **1.97408** before training. It answered **4/8** forced-choice prompts correctly, compared with **5/8** for the release. [Inkling results and timings](results/inkling/RESULTS.md) · [Reproduction commands](INKLING.md)
 
-## Results on RTX Spark N1X
+## Granite results on RTX Spark N1X
 
 Both runs used Granite 3.1 3B-A800M Base, 786,432 WikiText-103 training targets and 4,096 fixed held-out targets. Native NVFP4 reached **1.65× the steady-state training throughput** of the matched BF16 control. BF16 finished with lower held-out loss by **0.2404 nats/token**.
 

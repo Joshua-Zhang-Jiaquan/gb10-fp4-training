@@ -1,0 +1,75 @@
+{
+  "basis": "Windows nvidia-smi for GPU 0, WDDM GPU Engine Utilization Percentage for 3D engines, sampled about once per minute from midway through round 2. Other engine sums can include several processes. Device utilization includes nontraining work. Sampling phases are labeled by most recently completed step.",
+  "stages": {
+    "round-2": {
+      "samples": 149,
+      "first_completed_step": 46,
+      "last_completed_step": 128,
+      "medians": {
+        "temperature_c": 63.0,
+        "device_watts": 32.06,
+        "sm_clock_mhz": 2476.0,
+        "device_utilization_pct": 90.0,
+        "device_memory_mib": 63991.0,
+        "virtual_machine_3d_engine_pct": 66.92,
+        "other_3d_engines_sum_pct": 12.87
+      }
+    },
+    "round-3": {
+      "samples": 225,
+      "first_completed_step": 1,
+      "last_completed_step": 128,
+      "medians": {
+        "temperature_c": 63.0,
+        "device_watts": 32.07,
+        "sm_clock_mhz": 2470.0,
+        "device_utilization_pct": 90.0,
+        "device_memory_mib": 62783.0,
+        "virtual_machine_3d_engine_pct": 67.25,
+        "other_3d_engines_sum_pct": 12.99
+      }
+    },
+    "reverse-native-b2-ckpt": {
+      "samples": 11,
+      "first_completed_step": 1,
+      "last_completed_step": 7,
+      "medians": {
+        "temperature_c": 62.0,
+        "device_watts": 32.03,
+        "sm_clock_mhz": 2483.0,
+        "device_utilization_pct": 89.0,
+        "device_memory_mib": 49039.0,
+        "virtual_machine_3d_engine_pct": 66.83,
+        "other_3d_engines_sum_pct": 14.28
+      }
+    },
+    "reverse-bf16-b2-ckpt": {
+      "samples": 23,
+      "first_completed_step": 1,
+      "last_completed_step": 7,
+      "medians": {
+        "temperature_c": 65.0,
+        "device_watts": 39.07,
+        "sm_clock_mhz": 2405.0,
+        "device_utilization_pct": 90.0,
+        "device_memory_mib": 79843.0,
+        "virtual_machine_3d_engine_pct": 66.19,
+        "other_3d_engines_sum_pct": 14.81
+      }
+    },
+    "matched-bf16-b1-ckpt": {
+      "samples": 25,
+      "first_completed_step": 1,
+      "last_completed_step": 7,
+      "medians": {
+        "temperature_c": 65.0,
+        "device_watts": 39.27,
+        "sm_clock_mhz": 2405.0,
+        "device_utilization_pct": 89.0,
+        "device_memory_mib": 70741.0,
+        "virtual_machine_3d_engine_pct": 65.52,
+        "other_3d_engines_sum_pct": 15.22
+      }
+    }
+  }
+}

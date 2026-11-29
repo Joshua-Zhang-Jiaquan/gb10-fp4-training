@@ -1,0 +1,49 @@
+{
+  "projection": {
+    "native_forward_rel_l2": 0.003453710349276662,
+    "native_input_grad_rel_l2": 0.003615519031882286,
+    "native_launches": 2,
+    "changed_codes": 5793,
+    "untouched_experts": 2
+  },
+  "reduced_width_loop": {
+    "shared_passes": 3,
+    "gradient_identity": {
+      "a": {
+        "rel_l2": 0.0023001946974545717,
+        "pass_grad_norm": [
+          2.959809251024126E-07,
+          6.31455986876972E-06,
+          3.068698424613103E-05
+        ]
+      },
+      "b": {
+        "rel_l2": 0.0022342195734381676,
+        "pass_grad_norm": [
+          3.253778118050832E-07,
+          8.147622793330811E-06,
+          3.107675729552284E-05
+        ]
+      }
+    },
+    "window_cache_rel_l2": 0.004776162561029196
+  },
+  "reduced_width_checkpoint": {
+    "packed_reload_max_abs": 0.0,
+    "routed_experts_with_gradient": 4
+  },
+  "resume": {
+    "fixture": "24 physical layers, 3 passes, reduced width, 4 experts",
+    "fresh_process": true,
+    "update_positions": 2048,
+    "optimizer_step": 2,
+    "exact_adapter_tensors": 288,
+    "optimizer_and_rng_bitwise_equal": true
+  },
+  "settings": {
+    "compact_expert_activation": false,
+    "fused_value_unpack": true,
+    "device": "NVIDIA RTX Spark N1X",
+    "passed": true
+  }
+}

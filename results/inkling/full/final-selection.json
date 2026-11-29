@@ -1,0 +1,11 @@
+{
+  "selection": "lowest merged and independently reloaded development NLL",
+  "development_nll": {
+    "1": 1.758269449075063,
+    "2": 1.7527684092521667,
+    "3": 1.7441009799639384
+  },
+  "round": 3,
+  "model": "/root/inkling-runs/round-3/packed",
+  "test_labels_accessed_before_selection": false
+}
