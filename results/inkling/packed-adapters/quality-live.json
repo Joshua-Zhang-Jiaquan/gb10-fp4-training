@@ -1,0 +1,400 @@
+{
+  "documents": 64,
+  "predicted_tokens": 32768,
+  "control_nats": 1.760388690046966,
+  "candidate_nats": 1.7664087377488613,
+  "control_prompt_accuracy": 0.625,
+  "candidate_prompt_accuracy": 0.75,
+  "prompts": 8,
+  "bootstrap_resamples": 10000,
+  "bootstrap_seed": 20261130,
+  "paired_documents": [
+    {
+      "sha256": "500d4cbdaeb811b0a334bf18baa061b558a51999b874570a035834278e4d73c9",
+      "targets": 512,
+      "control_nll_sum": 1181.1417236328125,
+      "candidate_nll_sum": 1178.581298828125
+    },
+    {
+      "sha256": "daa072aae67c5561e9ae601348ecb439e9ffdbbb6f8dc355234aaf9ea5a4a781",
+      "targets": 512,
+      "control_nll_sum": 669.0484619140625,
+      "candidate_nll_sum": 668.1525268554688
+    },
+    {
+      "sha256": "c3069d1b165c54d959c26a4bedcd5dd1b3b06271408c29bc7ec4c86b16ba710c",
+      "targets": 512,
+      "control_nll_sum": 1058.7950439453125,
+      "candidate_nll_sum": 1052.822021484375
+    },
+    {
+      "sha256": "82ba95b5a229e4666e1c8741747b9f3ee28f6dcfd639e71d6552e4e8379c7bec",
+      "targets": 512,
+      "control_nll_sum": 850.0336303710938,
+      "candidate_nll_sum": 846.4880981445312
+    },
+    {
+      "sha256": "d5a2dc57c6aeac5fb93f57e7624d0eb76a9ab74ac66de5fdad08c2339f94f4d9",
+      "targets": 512,
+      "control_nll_sum": 997.9143676757812,
+      "candidate_nll_sum": 1017.5635986328125
+    },
+    {
+      "sha256": "7fd51e9c864e3bd951c1eb7f981563b9def16ebe48df04f9375e9c4207b2c24f",
+      "targets": 512,
+      "control_nll_sum": 893.5711669921875,
+      "candidate_nll_sum": 917.2334594726562
+    },
+    {
+      "sha256": "8496cede631c221f3245d7496a0c5bf982a901012b20f7f6fe5fa62488f4ee20",
+      "targets": 512,
+      "control_nll_sum": 1002.069091796875,
+      "candidate_nll_sum": 992.9093627929688
+    },
+    {
+      "sha256": "f6066ca16cea75a9f40fac19d6123168b231c7a437811730205e2eb20014c0bb",
+      "targets": 512,
+      "control_nll_sum": 802.7503051757812,
+      "candidate_nll_sum": 792.2899780273438
+    },
+    {
+      "sha256": "df947f2660e7b0164b7b549026cab4492eb4213dbdca01f4e38038ae79ac2f0d",
+      "targets": 512,
+      "control_nll_sum": 1003.526123046875,
+      "candidate_nll_sum": 1010.2849731445312
+    },
+    {
+      "sha256": "2a1f9aa0c93d0f9a46d1f91035b47ac28c9636b18df510176724b25449970ecf",
+      "targets": 512,
+      "control_nll_sum": 941.9271240234375,
+      "candidate_nll_sum": 947.3806762695312
+    },
+    {
+      "sha256": "0663bb7cff103cfb29d0b58d5f575261a5b1a4820e84abd5a95372c06ea46ed4",
+      "targets": 512,
+      "control_nll_sum": 749.6585083007812,
+      "candidate_nll_sum": 752.6997680664062
+    },
+    {
+      "sha256": "24d15fc1e9f33a54231a5099ebaef088bd0a7e4a202e4fa603099e167360473a",
+      "targets": 512,
+      "control_nll_sum": 858.7948608398438,
+      "candidate_nll_sum": 853.9249267578125
+    },
+    {
+      "sha256": "2c3804f8b13c67ef1b64c985283586013e7c8a21e0c9a799127611068729f1c5",
+      "targets": 512,
+      "control_nll_sum": 1015.299560546875,
+      "candidate_nll_sum": 1027.6112060546875
+    },
+    {
+      "sha256": "ae27d095e3bc38c2c925a8da6a6720670a399dddee7f7efc19030e89044027c1",
+      "targets": 512,
+      "control_nll_sum": 754.3316040039062,
+      "candidate_nll_sum": 756.2942504882812
+    },
+    {
+      "sha256": "55e50f87efc6816870f69e7e77afed2c08a18ff7fbf36f0c055375231e94d91f",
+      "targets": 512,
+      "control_nll_sum": 900.6078491210938,
+      "candidate_nll_sum": 897.674072265625
+    },
+    {
+      "sha256": "82a14b0fc65f8bc2b2e16ae096e05f40159a1891f773960f8a3a779419447fa1",
+      "targets": 512,
+      "control_nll_sum": 1042.3214111328125,
+      "candidate_nll_sum": 1040.74169921875
+    },
+    {
+      "sha256": "7c0c75d3567a37b2ebcfc7fa0b7979c847e957deabe7b17449223a7d038a0eac",
+      "targets": 512,
+      "control_nll_sum": 779.1372680664062,
+      "candidate_nll_sum": 780.7839965820312
+    },
+    {
+      "sha256": "c2d5e3e2af2787452ddb0a8f982a1810af5b2fa073eabde9624d351ca1c65b0d",
+      "targets": 512,
+      "control_nll_sum": 879.9580078125,
+      "candidate_nll_sum": 893.2131958007812
+    },
+    {
+      "sha256": "aef02d997a366eb229405a6b52c2e4a2e5d57dc966238da147e42b1d5da798f6",
+      "targets": 512,
+      "control_nll_sum": 1043.316162109375,
+      "candidate_nll_sum": 1055.884521484375
+    },
+    {
+      "sha256": "ebe3cdde90a5fadc85b513605c8ac83e182618cbe02f264da8a80689d1133e4e",
+      "targets": 512,
+      "control_nll_sum": 929.9547119140625,
+      "candidate_nll_sum": 927.6854248046875
+    },
+    {
+      "sha256": "dc094b1f6234efe84ebc0cf34b9516ddf29c4480df524e6b1542c5d238c5d47a",
+      "targets": 512,
+      "control_nll_sum": 870.2880859375,
+      "candidate_nll_sum": 878.70458984375
+    },
+    {
+      "sha256": "80ce6e40e2e3caa797e2ef851e4f5f2359077441d94928ffa2292298d9736c7a",
+      "targets": 512,
+      "control_nll_sum": 1011.4571533203125,
+      "candidate_nll_sum": 1026.8343505859375
+    },
+    {
+      "sha256": "ad7f838823be8c97866def48d1868f2d75e843082d73b427efb7de6f869d50a4",
+      "targets": 512,
+      "control_nll_sum": 916.9154052734375,
+      "candidate_nll_sum": 918.6779174804688
+    },
+    {
+      "sha256": "3505c01b0361b533441240332937364809e67927fe1db43ec9ead85750151c75",
+      "targets": 512,
+      "control_nll_sum": 842.8851318359375,
+      "candidate_nll_sum": 837.3959350585938
+    },
+    {
+      "sha256": "19a59f5f7ee9e8abea5ea7bf807428d17883da1cfc25bf4b9d225ed132ded106",
+      "targets": 512,
+      "control_nll_sum": 871.1678466796875,
+      "candidate_nll_sum": 873.8460693359375
+    },
+    {
+      "sha256": "da238e1db0b53e4d97f322f82bb49080deef6c04784a70e3caff53fa6b4fc962",
+      "targets": 512,
+      "control_nll_sum": 1066.380615234375,
+      "candidate_nll_sum": 1065.674560546875
+    },
+    {
+      "sha256": "dc97b9b6010ed004307cc3003e58be97869b271ba275de9b6c538d26a20aff04",
+      "targets": 512,
+      "control_nll_sum": 946.6675415039062,
+      "candidate_nll_sum": 959.4822998046875
+    },
+    {
+      "sha256": "3cf7bc68dd42c8147fac8cf2dd36531b5eb48486f1c007093de09fc0cbaaa678",
+      "targets": 512,
+      "control_nll_sum": 995.9892578125,
+      "candidate_nll_sum": 1002.7474365234375
+    },
+    {
+      "sha256": "01d95bc5b7497c11cb12b10c937c08f9736e28ad85a127c3764debff09d66278",
+      "targets": 512,
+      "control_nll_sum": 504.3987121582031,
+      "candidate_nll_sum": 503.69122314453125
+    },
+    {
+      "sha256": "d147a63d82dbf68c3cf3e36cebc72507346c63aa6461d0fb1ee5bfee6fc02334",
+      "targets": 512,
+      "control_nll_sum": 849.9710693359375,
+      "candidate_nll_sum": 860.1239624023438
+    },
+    {
+      "sha256": "a28bceff74b2e14bdacd2b1ef2f4a8207f2e99d7bfa4fbca926f8f574fad7bdc",
+      "targets": 512,
+      "control_nll_sum": 854.8634643554688,
+      "candidate_nll_sum": 857.1580810546875
+    },
+    {
+      "sha256": "55d5d42688e110dcbf63c2347d6939cd9f38bd1916fab6887041e409480bcdf1",
+      "targets": 512,
+      "control_nll_sum": 976.98046875,
+      "candidate_nll_sum": 983.2935791015625
+    },
+    {
+      "sha256": "66c4b9f8eb6424f2bb8930a6fae4f1aebdc4e44b3169f1791424b2c32e2c9e45",
+      "targets": 512,
+      "control_nll_sum": 941.5054931640625,
+      "candidate_nll_sum": 940.3704833984375
+    },
+    {
+      "sha256": "fdc698600c090839ae1e7e6264bb6f908f9cfb171d5b5bc78bccc145cce030ed",
+      "targets": 512,
+      "control_nll_sum": 1045.53173828125,
+      "candidate_nll_sum": 1077.3740234375
+    },
+    {
+      "sha256": "45d232cb206d4325074d68acda1611cabe248d33d722ba7357ac90982a2900ad",
+      "targets": 512,
+      "control_nll_sum": 979.257080078125,
+      "candidate_nll_sum": 978.646240234375
+    },
+    {
+      "sha256": "2d144bf5b7d08ad11a11ed4c02e84ecde5f98c2838f4446444a148637cf8266c",
+      "targets": 512,
+      "control_nll_sum": 881.260498046875,
+      "candidate_nll_sum": 877.360595703125
+    },
+    {
+      "sha256": "40b8cffa898822a56e40e8e1c4d5f7ebae3553ebbb2d8c1025d8870f531a6534",
+      "targets": 512,
+      "control_nll_sum": 896.62060546875,
+      "candidate_nll_sum": 900.2091674804688
+    },
+    {
+      "sha256": "8535c16927659d9de99fe751ae76591925bd1b6ada68fc130a10c5e51163d140",
+      "targets": 512,
+      "control_nll_sum": 893.77734375,
+      "candidate_nll_sum": 898.9990234375
+    },
+    {
+      "sha256": "40931e2b0946488c2dfa32f88fed206345dcf18d97acde57debe8ce726620d2e",
+      "targets": 512,
+      "control_nll_sum": 878.3558349609375,
+      "candidate_nll_sum": 883.5986938476562
+    },
+    {
+      "sha256": "5d8e5b3ba93ff13229d950951023048c513cb00a1a5f50e9a1dbc78cf8283c21",
+      "targets": 512,
+      "control_nll_sum": 906.671630859375,
+      "candidate_nll_sum": 900.3807373046875
+    },
+    {
+      "sha256": "43514435d1bca85df90e01f3a59e06ab1291d98abd26bac85543755f18ae167a",
+      "targets": 512,
+      "control_nll_sum": 692.0533447265625,
+      "candidate_nll_sum": 690.6087036132812
+    },
+    {
+      "sha256": "99cc97054b6e837ce57c20771fded87673cc139a5e2f1f3e3109ccd60239d3b4",
+      "targets": 512,
+      "control_nll_sum": 931.6435546875,
+      "candidate_nll_sum": 929.9427490234375
+    },
+    {
+      "sha256": "97b3efe06a46c6dfe5a7d4045d0a54c91d56ba26f5b7a398dd203462c91fb669",
+      "targets": 512,
+      "control_nll_sum": 773.4414672851562,
+      "candidate_nll_sum": 769.8817749023438
+    },
+    {
+      "sha256": "8b4df31b531d6abcdf9f09a6c9c6b17de07e586ced9395ad37f49ebe64aca1ad",
+      "targets": 512,
+      "control_nll_sum": 915.5130615234375,
+      "candidate_nll_sum": 930.5693969726562
+    },
+    {
+      "sha256": "c2771d3ab3a7f9dc225be0419e28c97dc255900b4a6547a30f9a999f5a59034b",
+      "targets": 512,
+      "control_nll_sum": 902.4412231445312,
+      "candidate_nll_sum": 904.4461669921875
+    },
+    {
+      "sha256": "1e842048349b7cd537b20bec32a3761ddf974d7a45ecd032ffd10434052f00ea",
+      "targets": 512,
+      "control_nll_sum": 886.685302734375,
+      "candidate_nll_sum": 887.9532470703125
+    },
+    {
+      "sha256": "0afd99f53ecde1df6d29bdffa7e6277a93bb52e27be6b40d33f90f2478b5a985",
+      "targets": 512,
+      "control_nll_sum": 959.6329956054688,
+      "candidate_nll_sum": 965.3807373046875
+    },
+    {
+      "sha256": "abba5410254e63d9666000d89d7ee9e2a3c658b852314c6a5c39257a40852a5f",
+      "targets": 512,
+      "control_nll_sum": 735.2734375,
+      "candidate_nll_sum": 728.86572265625
+    },
+    {
+      "sha256": "aec4f7055936e5b0af2050b33cb9e310da67cf8291d349f5424eafbbca231914",
+      "targets": 512,
+      "control_nll_sum": 1035.908935546875,
+      "candidate_nll_sum": 1038.6842041015625
+    },
+    {
+      "sha256": "b4e23c38aa0c2760ac4e711b0a6a22ac755150a13de81b9336bb5cebf95b6181",
+      "targets": 512,
+      "control_nll_sum": 929.5158081054688,
+      "candidate_nll_sum": 923.9705200195312
+    },
+    {
+      "sha256": "f5fa6dbc7aa99f1176640fa722709956f9b4aeb06c468dfdd7f9cbee88924980",
+      "targets": 512,
+      "control_nll_sum": 939.6090087890625,
+      "candidate_nll_sum": 933.818115234375
+    },
+    {
+      "sha256": "e8d1f25e17c9a25027dd3b08abf22cc84a8fbdf9b89e1f83c0323262fcc63537",
+      "targets": 512,
+      "control_nll_sum": 869.59228515625,
+      "candidate_nll_sum": 866.212646484375
+    },
+    {
+      "sha256": "5a5250e43f2725c3ccebe6d350a5acd21270a29193fd278fba314758cfb51854",
+      "targets": 512,
+      "control_nll_sum": 812.1123046875,
+      "candidate_nll_sum": 817.2052001953125
+    },
+    {
+      "sha256": "3f1aa1ee5e163d564cd943d0232ce99f90e709877494be5363646c75bcd6ea18",
+      "targets": 512,
+      "control_nll_sum": 941.4927978515625,
+      "candidate_nll_sum": 934.776611328125
+    },
+    {
+      "sha256": "b609bf873aa5304dcd4927bd102e17b722ef4439ba52e5d1273b0f5e43aaac2d",
+      "targets": 512,
+      "control_nll_sum": 769.9940185546875,
+      "candidate_nll_sum": 776.49951171875
+    },
+    {
+      "sha256": "e3c5bad491d3dbe230ceea4ee82f98023c23aaacf494f6d20e4261319cdb90b4",
+      "targets": 512,
+      "control_nll_sum": 808.9896240234375,
+      "candidate_nll_sum": 811.7831420898438
+    },
+    {
+      "sha256": "39f70ffa31d927e08b0470e3b0b0471c787751ffdcda0bf0711da2eeba85074c",
+      "targets": 512,
+      "control_nll_sum": 881.6830444335938,
+      "candidate_nll_sum": 891.2547607421875
+    },
+    {
+      "sha256": "3b7dc6849c1e095c411c6b7543465de7b28e4d442f9e848e7a2de02e6e995307",
+      "targets": 512,
+      "control_nll_sum": 1048.297119140625,
+      "candidate_nll_sum": 1042.95068359375
+    },
+    {
+      "sha256": "59af9b5305a3978348153484176640d4c289e8b632fe5ec803a61a027a61e1fc",
+      "targets": 512,
+      "control_nll_sum": 837.6064453125,
+      "candidate_nll_sum": 833.9591064453125
+    },
+    {
+      "sha256": "ab4c3ce0b2c2341c76cfc93887d71ba0a6bad424069a1c0f6c4732e290732de8",
+      "targets": 512,
+      "control_nll_sum": 921.4381713867188,
+      "candidate_nll_sum": 932.0845947265625
+    },
+    {
+      "sha256": "da77bd277d6b7fd0d62a5657baf1d565ad444a153c225113cf3082830d62229a",
+      "targets": 512,
+      "control_nll_sum": 806.4450073242188,
+      "candidate_nll_sum": 825.332763671875
+    },
+    {
+      "sha256": "847b9c92139fd759243b9fba6cf184347e00425403ae386a73c96619483a2dd7",
+      "targets": 512,
+      "control_nll_sum": 912.19970703125,
+      "candidate_nll_sum": 920.061279296875
+    },
+    {
+      "sha256": "7f633cb1d099a055527b566f230397335f35198a6c3d7d886415687c993f0670",
+      "targets": 512,
+      "control_nll_sum": 737.5941162109375,
+      "candidate_nll_sum": 743.2232666015625
+    },
+    {
+      "sha256": "2fb54b6a4fad051ffbe46a04bfe4c7a5e228e2f631f65c25784961ea860b72b0",
+      "targets": 512,
+      "control_nll_sum": 1150.15185546875,
+      "candidate_nll_sum": 1147.4285888671875
+    }
+  ],
+  "delta_nats_per_token": 0.006020047701895237,
+  "one_sided_95_upper": 0.009389013750478625,
+  "pass": false
+}

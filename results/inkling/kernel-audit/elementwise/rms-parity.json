@@ -1,0 +1,8 @@
+{
+  "max_abs": 6.209565162658691,
+  "relative_l2": 0.19546709954738617,
+  "all_top1_equal": false,
+  "identical_logits": false,
+  "positions_per_sequence": 9,
+  "logits_compared": 1800522
+}

@@ -1,0 +1,40 @@
+{
+  "basis": "One read and one write of a BF16 output matrix removed per group launch. The previous traced C wrapper excludes its subsequent row-scale kernel. CUDA stream intervals include metadata and dispatch.",
+  "by_shape": {
+    "forward E128 M16384 N2304 K2304": {
+      "calls": 48,
+      "logical_removed_bytes": 7247757312,
+      "submitted_flops": 8349416423424,
+      "previous_wrapper_ms": 265.3134400844574,
+      "fused_wrapper_ms": 264.995393037796
+    },
+    "forward E128 M16384 N2304 K1152": {
+      "calls": 48,
+      "logical_removed_bytes": 7247757312,
+      "submitted_flops": 4174708211712,
+      "previous_wrapper_ms": 147.41593503952026,
+      "fused_wrapper_ms": 140.19548773765564
+    },
+    "dx E128 M16384 N1152 K2304": {
+      "calls": 48,
+      "logical_removed_bytes": 3623878656,
+      "submitted_flops": 4174708211712,
+      "previous_wrapper_ms": 129.57440042495728,
+      "fused_wrapper_ms": 123.86537611484528
+    },
+    "dx E128 M16384 N2304 K2304": {
+      "calls": 48,
+      "logical_removed_bytes": 7247757312,
+      "submitted_flops": 8349416423424,
+      "previous_wrapper_ms": 235.45331192016602,
+      "fused_wrapper_ms": 249.00896048545837
+    }
+  },
+  "totals": {
+    "calls": 192,
+    "logical_removed_bytes": 25367150592,
+    "submitted_flops": 25048249270272,
+    "previous_wrapper_ms": 777.757087469101,
+    "fused_wrapper_ms": 778.0652173757553
+  }
+}

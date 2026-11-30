@@ -1,0 +1,3099 @@
+{
+  "matrices": 193,
+  "code_and_scale_bytes_compared": 14382240768,
+  "all_exact": true,
+  "total_seconds": {
+    "reference": 46.04274752700803,
+    "native": 1.842312368004059
+  },
+  "trials": [
+    {
+      "name": "model.layers.0.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.30345636200036097,
+        "native": 0.01685856999938551
+      }
+    },
+    {
+      "name": "model.layers.0.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.000683497999489191,
+        "reference": 0.008242785999755142
+      }
+    },
+    {
+      "name": "model.layers.0.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.01173628000105964,
+        "native": 0.00031369999851449393
+      }
+    },
+    {
+      "name": "model.layers.0.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00039329900027951226,
+        "reference": 0.00968388299952494
+      }
+    },
+    {
+      "name": "model.layers.0.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.010830680999788456,
+        "native": 0.00033719900056894403
+      }
+    },
+    {
+      "name": "model.layers.0.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00023319899992202409,
+        "reference": 0.012085379001291585
+      }
+    },
+    {
+      "name": "model.layers.0.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.2500251849996857,
+        "native": 0.06662258200049109
+      }
+    },
+    {
+      "name": "model.layers.0.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.027482551000503008,
+        "reference": 0.6249995119997038
+      }
+    },
+    {
+      "name": "model.layers.1.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.00590098999964539,
+        "native": 0.0003687999997055158
+      }
+    },
+    {
+      "name": "model.layers.1.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00019150000116496813,
+        "reference": 0.009017383999889717
+      }
+    },
+    {
+      "name": "model.layers.1.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.01369207700008701,
+        "native": 0.0001740989991958486
+      }
+    },
+    {
+      "name": "model.layers.1.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0003258990000176709,
+        "reference": 0.006354488999932073
+      }
+    },
+    {
+      "name": "model.layers.1.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.015845273001104943,
+        "native": 0.0005005990005884087
+      }
+    },
+    {
+      "name": "model.layers.1.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00023010000040812884,
+        "reference": 0.0052025909990334185
+      }
+    },
+    {
+      "name": "model.layers.1.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.1887995679990127,
+        "native": 0.049035616000765
+      }
+    },
+    {
+      "name": "model.layers.1.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.028110751998610795,
+        "reference": 0.6180386440009897
+      }
+    },
+    {
+      "name": "model.layers.2.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.005036691998611786,
+        "native": 0.0003243989995098673
+      }
+    },
+    {
+      "name": "model.layers.2.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00023029899966786616,
+        "reference": 0.013038077999226516
+      }
+    },
+    {
+      "name": "model.layers.2.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.012824378000004799,
+        "native": 0.00017040000057022553
+      }
+    },
+    {
+      "name": "model.layers.2.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0003218000001652399,
+        "reference": 0.004846591000386979
+      }
+    },
+    {
+      "name": "model.layers.2.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.015322974000810063,
+        "native": 0.0006595979994017398
+      }
+    },
+    {
+      "name": "model.layers.2.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00010759900033008307,
+        "reference": 0.0103759829999035
+      }
+    },
+    {
+      "name": "model.layers.2.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.2189218160001474,
+        "native": 0.04449672400005511
+      }
+    },
+    {
+      "name": "model.layers.2.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.018276868999237195,
+        "reference": 0.6373947089996364
+      }
+    },
+    {
+      "name": "model.layers.3.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.012300678999963566,
+        "native": 0.0004095999993296573
+      }
+    },
+    {
+      "name": "model.layers.3.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00029159899895603303,
+        "reference": 0.009483884001383558
+      }
+    },
+    {
+      "name": "model.layers.3.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.010559680998994736,
+        "native": 0.0002473999993526377
+      }
+    },
+    {
+      "name": "model.layers.3.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00048479900033271406,
+        "reference": 0.012506978999226703
+      }
+    },
+    {
+      "name": "model.layers.3.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.007678087000385858,
+        "native": 0.0003324000008433359
+      }
+    },
+    {
+      "name": "model.layers.3.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00010279999878548551,
+        "reference": 0.00992098299866484
+      }
+    },
+    {
+      "name": "model.layers.3.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.1899109639998642,
+        "native": 0.04977301400140277
+      }
+    },
+    {
+      "name": "model.layers.3.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.025265057000069646,
+        "reference": 0.5821715040001436
+      }
+    },
+    {
+      "name": "model.layers.4.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.016685671000232105,
+        "native": 0.0003421990004426334
+      }
+    },
+    {
+      "name": "model.layers.4.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00015530000018770806,
+        "reference": 0.006007189000229118
+      }
+    },
+    {
+      "name": "model.layers.4.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.005656290000843001,
+        "native": 0.0001627000001462875
+      }
+    },
+    {
+      "name": "model.layers.4.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00031690000105299987,
+        "reference": 0.011652080000203568
+      }
+    },
+    {
+      "name": "model.layers.4.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.01405417499881878,
+        "native": 0.0003322000011394266
+      }
+    },
+    {
+      "name": "model.layers.4.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0001678000007814262,
+        "reference": 0.00966518399945926
+      }
+    },
+    {
+      "name": "model.layers.4.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.2205082110012881,
+        "native": 0.04340582599979825
+      }
+    },
+    {
+      "name": "model.layers.4.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.02150936299949535,
+        "reference": 0.5985585449998325
+      }
+    },
+    {
+      "name": "model.layers.5.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.013593274001323152,
+        "native": 0.00033320000147796236
+      }
+    },
+    {
+      "name": "model.layers.5.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00018699999964155722,
+        "reference": 0.009864981000646367
+      }
+    },
+    {
+      "name": "model.layers.5.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.016899367999940296,
+        "native": 0.00018620000082592014
+      }
+    },
+    {
+      "name": "model.layers.5.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0003252000005886657,
+        "reference": 0.004888391000349657
+      }
+    },
+    {
+      "name": "model.layers.5.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.016798469001514604,
+        "native": 0.00032849899980647024
+      }
+    },
+    {
+      "name": "model.layers.5.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00021599899991997518,
+        "reference": 0.011770678000175394
+      }
+    },
+    {
+      "name": "model.layers.5.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.233532598000238,
+        "native": 0.05027060599968536
+      }
+    },
+    {
+      "name": "model.layers.5.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.02470085400091193,
+        "reference": 0.6400153060003504
+      }
+    },
+    {
+      "name": "model.layers.6.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.01182977800090157,
+        "native": 0.0004923989999952028
+      }
+    },
+    {
+      "name": "model.layers.6.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0002354990010644542,
+        "reference": 0.011600079000345431
+      }
+    },
+    {
+      "name": "model.layers.6.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.0063153880000754725,
+        "native": 0.00016570000116189476
+      }
+    },
+    {
+      "name": "model.layers.6.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0003161999993608333,
+        "reference": 0.016246168999714428
+      }
+    },
+    {
+      "name": "model.layers.6.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.008485684000334004,
+        "native": 0.00032399900010204874
+      }
+    },
+    {
+      "name": "model.layers.6.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0001036000012391014,
+        "reference": 0.005612589000520529
+      }
+    },
+    {
+      "name": "model.layers.6.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.1698769149988948,
+        "native": 0.046874513000148
+      }
+    },
+    {
+      "name": "model.layers.6.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.02429805499923532,
+        "reference": 0.6364818120000564
+      }
+    },
+    {
+      "name": "model.layers.7.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.0052195910011505475,
+        "native": 0.00032929999906627927
+      }
+    },
+    {
+      "name": "model.layers.7.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00015239999993355013,
+        "reference": 0.010763380001662881
+      }
+    },
+    {
+      "name": "model.layers.7.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.01181017800081463,
+        "native": 0.0001684990002104314
+      }
+    },
+    {
+      "name": "model.layers.7.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0003197999994881684,
+        "reference": 0.0058113890008826274
+      }
+    },
+    {
+      "name": "model.layers.7.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.012260777000847156,
+        "native": 0.004073891999723855
+      }
+    },
+    {
+      "name": "model.layers.7.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00013930000022810418,
+        "reference": 0.004606690999935381
+      }
+    },
+    {
+      "name": "model.layers.7.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.1714055119991826,
+        "native": 0.046406313000261434
+      }
+    },
+    {
+      "name": "model.layers.7.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.021968258999550017,
+        "reference": 0.6201959410009295
+      }
+    },
+    {
+      "name": "model.layers.8.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.013022975999774644,
+        "native": 0.001367697999739903
+      }
+    },
+    {
+      "name": "model.layers.8.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00019729999985429458,
+        "reference": 0.0075109860008524265
+      }
+    },
+    {
+      "name": "model.layers.8.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.011146779001137475,
+        "native": 0.0002798000004986534
+      }
+    },
+    {
+      "name": "model.layers.8.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0003944990003219573,
+        "reference": 0.015751070000987966
+      }
+    },
+    {
+      "name": "model.layers.8.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.00938068200048292,
+        "native": 0.00040429900036542676
+      }
+    },
+    {
+      "name": "model.layers.8.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00011310000081721228,
+        "reference": 0.007137086000511772
+      }
+    },
+    {
+      "name": "model.layers.8.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.1903286749984545,
+        "native": 0.04790961099934066
+      }
+    },
+    {
+      "name": "model.layers.8.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.02438985499975388,
+        "reference": 0.6078299710006831
+      }
+    },
+    {
+      "name": "model.layers.9.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.014621174001149484,
+        "native": 0.0005280999994283775
+      }
+    },
+    {
+      "name": "model.layers.9.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0002334000000701053,
+        "reference": 0.014661273999081459
+      }
+    },
+    {
+      "name": "model.layers.9.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.006629489000260946,
+        "native": 0.00016900000082387123
+      }
+    },
+    {
+      "name": "model.layers.9.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00047909899876685813,
+        "reference": 0.02037016299982497
+      }
+    },
+    {
+      "name": "model.layers.9.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.008555884000088554,
+        "native": 0.0003239999987272313
+      }
+    },
+    {
+      "name": "model.layers.9.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00010299999848939478,
+        "reference": 0.013803775000269525
+      }
+    },
+    {
+      "name": "model.layers.9.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.1998853460008831,
+        "native": 0.04924761099937314
+      }
+    },
+    {
+      "name": "model.layers.9.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.02804534999995667,
+        "reference": 0.6220946829998866
+      }
+    },
+    {
+      "name": "model.layers.10.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.005962489000012283,
+        "native": 0.0005840989997523138
+      }
+    },
+    {
+      "name": "model.layers.10.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.000268300000243471,
+        "reference": 0.010464580998814199
+      }
+    },
+    {
+      "name": "model.layers.10.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.008193985999241704,
+        "native": 0.00016999900071823504
+      }
+    },
+    {
+      "name": "model.layers.10.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.000315199000397115,
+        "reference": 0.00640848900002311
+      }
+    },
+    {
+      "name": "model.layers.10.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.018548666999777197,
+        "native": 0.0003337990001455182
+      }
+    },
+    {
+      "name": "model.layers.10.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00010309999925084412,
+        "reference": 0.007777885999530554
+      }
+    },
+    {
+      "name": "model.layers.10.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.17101129600087,
+        "native": 0.04674961599994276
+      }
+    },
+    {
+      "name": "model.layers.10.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.027207150998947327,
+        "reference": 0.627550572000473
+      }
+    },
+    {
+      "name": "model.layers.11.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.009600183000657125,
+        "native": 0.0005251989987300476
+      }
+    },
+    {
+      "name": "model.layers.11.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0005306989987730049,
+        "reference": 0.01415317499959201
+      }
+    },
+    {
+      "name": "model.layers.11.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.005077490999610745,
+        "native": 0.0001746990001265658
+      }
+    },
+    {
+      "name": "model.layers.11.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00031399900035467,
+        "reference": 0.006021989000146277
+      }
+    },
+    {
+      "name": "model.layers.11.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.00835908499902871,
+        "native": 0.00032429900056740735
+      }
+    },
+    {
+      "name": "model.layers.11.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00010609899982227944,
+        "reference": 0.011439579999205307
+      }
+    },
+    {
+      "name": "model.layers.11.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.2345205809997424,
+        "native": 0.030281245000878698
+      }
+    },
+    {
+      "name": "model.layers.11.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.02594245399995998,
+        "reference": 0.6328105620013957
+      }
+    },
+    {
+      "name": "model.layers.12.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.017453768001360004,
+        "native": 0.000331998999172356
+      }
+    },
+    {
+      "name": "model.layers.12.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00017110000044340268,
+        "reference": 0.006591987999854609
+      }
+    },
+    {
+      "name": "model.layers.12.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.005733689000408049,
+        "native": 0.00015979999989212956
+      }
+    },
+    {
+      "name": "model.layers.12.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0003209999995306134,
+        "reference": 0.009929582000040682
+      }
+    },
+    {
+      "name": "model.layers.12.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.014140373999907752,
+        "native": 0.00033200000143551733
+      }
+    },
+    {
+      "name": "model.layers.12.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00010409999958937988,
+        "reference": 0.013175975998819922
+      }
+    },
+    {
+      "name": "model.layers.12.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.2073688290001883,
+        "native": 0.05441060200064385
+      }
+    },
+    {
+      "name": "model.layers.12.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.027268451000054483,
+        "reference": 0.6157237959996564
+      }
+    },
+    {
+      "name": "model.layers.13.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.005568790998950135,
+        "native": 0.0003323990003991639
+      }
+    },
+    {
+      "name": "model.layers.13.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0001573999998072395,
+        "reference": 0.007028388001344865
+      }
+    },
+    {
+      "name": "model.layers.13.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.014893573999870569,
+        "native": 0.00030859900107316207
+      }
+    },
+    {
+      "name": "model.layers.13.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0003285000002506422,
+        "reference": 0.0046634919999632984
+      }
+    },
+    {
+      "name": "model.layers.13.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.008685884999067639,
+        "native": 0.0006913990000612102
+      }
+    },
+    {
+      "name": "model.layers.13.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00019079900084761903,
+        "reference": 0.014843274999293499
+      }
+    },
+    {
+      "name": "model.layers.13.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.2111754229990765,
+        "native": 0.05507440600013069
+      }
+    },
+    {
+      "name": "model.layers.13.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.02803945199957525,
+        "reference": 0.626846024999395
+      }
+    },
+    {
+      "name": "model.layers.14.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.011264780998317292,
+        "native": 0.001516996999271214
+      }
+    },
+    {
+      "name": "model.layers.14.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0005372989999159472,
+        "reference": 0.01134488099887676
+      }
+    },
+    {
+      "name": "model.layers.14.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.005893989999094629,
+        "native": 0.00046559899965359364
+      }
+    },
+    {
+      "name": "model.layers.14.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00045299900011741556,
+        "reference": 0.011225981001189211
+      }
+    },
+    {
+      "name": "model.layers.14.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.015503173999604769,
+        "native": 0.0003360999999131309
+      }
+    },
+    {
+      "name": "model.layers.14.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00010740000107034575,
+        "reference": 0.007352687000093283
+      }
+    },
+    {
+      "name": "model.layers.14.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.220081907000349,
+        "native": 0.048408615999505855
+      }
+    },
+    {
+      "name": "model.layers.14.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.01964186700024584,
+        "reference": 0.633889413000361
+      }
+    },
+    {
+      "name": "model.layers.15.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.014482075001069461,
+        "native": 0.00033639899993431754
+      }
+    },
+    {
+      "name": "model.layers.15.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00015700000039942097,
+        "reference": 0.004543192000710405
+      }
+    },
+    {
+      "name": "model.layers.15.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.009515584000837407,
+        "native": 0.000296898999295081
+      }
+    },
+    {
+      "name": "model.layers.15.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.000392699999792967,
+        "reference": 0.015066174000821775
+      }
+    },
+    {
+      "name": "model.layers.15.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.006596188999537844,
+        "native": 0.00032989899955282453
+      }
+    },
+    {
+      "name": "model.layers.15.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.000103599999420112,
+        "reference": 0.0183400679998158
+      }
+    },
+    {
+      "name": "model.layers.15.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.21334381700035,
+        "native": 0.047282618999815895
+      }
+    },
+    {
+      "name": "model.layers.15.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.029129849999662838,
+        "reference": 0.6098486530008813
+      }
+    },
+    {
+      "name": "model.layers.16.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.012334077999184956,
+        "native": 0.00044429899935494177
+      }
+    },
+    {
+      "name": "model.layers.16.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00027499899988470133,
+        "reference": 0.014705575000334647
+      }
+    },
+    {
+      "name": "model.layers.16.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.0046719919992028736,
+        "native": 0.00018009999985224567
+      }
+    },
+    {
+      "name": "model.layers.16.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0003189999988535419,
+        "reference": 0.018936566999400384
+      }
+    },
+    {
+      "name": "model.layers.16.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.009182484000120894,
+        "native": 0.0003339989998494275
+      }
+    },
+    {
+      "name": "model.layers.16.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00010760000077425502,
+        "reference": 0.010763481001049513
+      }
+    },
+    {
+      "name": "model.layers.16.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.2267268929990678,
+        "native": 0.05374470800052222
+      }
+    },
+    {
+      "name": "model.layers.16.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.025315756000054535,
+        "reference": 0.6306101890004356
+      }
+    },
+    {
+      "name": "model.layers.17.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.009409153999513364,
+        "native": 0.0003317989994684467
+      }
+    },
+    {
+      "name": "model.layers.17.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00015559900020889472,
+        "reference": 0.005693973000234109
+      }
+    },
+    {
+      "name": "model.layers.17.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.008518958999047754,
+        "native": 0.0005950970007688738
+      }
+    },
+    {
+      "name": "model.layers.17.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0016537920000700979,
+        "reference": 0.012977837001017178
+      }
+    },
+    {
+      "name": "model.layers.17.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.007269564999660361,
+        "native": 0.0003795989996433491
+      }
+    },
+    {
+      "name": "model.layers.17.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00010909999946306925,
+        "reference": 0.01050624900017283
+      }
+    },
+    {
+      "name": "model.layers.17.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.2430327479996777,
+        "native": 0.03231184300057066
+      }
+    },
+    {
+      "name": "model.layers.17.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.02411018200109538,
+        "reference": 0.6375863949997438
+      }
+    },
+    {
+      "name": "model.layers.18.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.017923813000379596,
+        "native": 0.0003367989993421361
+      }
+    },
+    {
+      "name": "model.layers.18.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00016250000044237822,
+        "reference": 0.007372363999820664
+      }
+    },
+    {
+      "name": "model.layers.18.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.006795867000619182,
+        "native": 0.0003342990003147861
+      }
+    },
+    {
+      "name": "model.layers.18.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.000492998000481748,
+        "reference": 0.01271663799889211
+      }
+    },
+    {
+      "name": "model.layers.18.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.00869075699847599,
+        "native": 0.0003316990005259868
+      }
+    },
+    {
+      "name": "model.layers.18.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00010459999975864775,
+        "reference": 0.010287549999702605
+      }
+    },
+    {
+      "name": "model.layers.18.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.215446181000516,
+        "native": 0.036713220999445184
+      }
+    },
+    {
+      "name": "model.layers.18.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.020244401999661932,
+        "reference": 0.6395577849998517
+      }
+    },
+    {
+      "name": "model.layers.19.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.010585149000689853,
+        "native": 0.0005149970002094051
+      }
+    },
+    {
+      "name": "model.layers.19.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0003404990002309205,
+        "reference": 0.011430444999859901
+      }
+    },
+    {
+      "name": "model.layers.19.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.006675668000752921,
+        "native": 0.00017440000010537915
+      }
+    },
+    {
+      "name": "model.layers.19.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00031799800126464106,
+        "reference": 0.009771652001290931
+      }
+    },
+    {
+      "name": "model.layers.19.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.015969621999829542,
+        "native": 0.00032949799970083404
+      }
+    },
+    {
+      "name": "model.layers.19.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00010619899876473937,
+        "reference": 0.00646346900066419
+      }
+    },
+    {
+      "name": "model.layers.19.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.1997331560014572,
+        "native": 0.052584544000637834
+      }
+    },
+    {
+      "name": "model.layers.19.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.02806787000008626,
+        "reference": 0.6620204219998413
+      }
+    },
+    {
+      "name": "model.layers.20.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.008102984998913598,
+        "native": 0.0003371999991941266
+      }
+    },
+    {
+      "name": "model.layers.20.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0001599000006535789,
+        "reference": 0.01187537700025132
+      }
+    },
+    {
+      "name": "model.layers.20.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.010125681001227349,
+        "native": 0.0001869000006990973
+      }
+    },
+    {
+      "name": "model.layers.20.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0003175000001647277,
+        "reference": 0.007479284999135416
+      }
+    },
+    {
+      "name": "model.layers.20.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.018852264000088326,
+        "native": 0.00033499900018796325
+      }
+    },
+    {
+      "name": "model.layers.20.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00024339999981748406,
+        "reference": 0.005836889000420342
+      }
+    },
+    {
+      "name": "model.layers.20.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.1755994289997034,
+        "native": 0.04880170600154088
+      }
+    },
+    {
+      "name": "model.layers.20.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.02776994600026228,
+        "reference": 0.6320466020006279
+      }
+    },
+    {
+      "name": "model.layers.21.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.005671040000379435,
+        "native": 0.0003430960005061934
+      }
+    },
+    {
+      "name": "model.layers.21.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00015599800099153072,
+        "reference": 0.013533557999835466
+      }
+    },
+    {
+      "name": "model.layers.21.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.010724686999310507,
+        "native": 0.00017219799883605447
+      }
+    },
+    {
+      "name": "model.layers.21.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.0003611960000853287,
+        "reference": 0.008833706999212154
+      }
+    },
+    {
+      "name": "model.layers.21.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.0157804339996801,
+        "native": 0.00033049699959519785
+      }
+    },
+    {
+      "name": "model.layers.21.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00010189899876422714,
+        "reference": 0.009016904999953113
+      }
+    },
+    {
+      "name": "model.layers.21.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.2291879460008204,
+        "native": 0.05156755600000906
+      }
+    },
+    {
+      "name": "model.layers.21.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.021090378000735654,
+        "reference": 0.6102319689998694
+      }
+    },
+    {
+      "name": "model.layers.22.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.01608772999861685,
+        "native": 0.0003618970004026778
+      }
+    },
+    {
+      "name": "model.layers.22.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00017999800002144184,
+        "reference": 0.004343954000432859
+      }
+    },
+    {
+      "name": "model.layers.22.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.007628319001014461,
+        "native": 0.00016519800010428298
+      }
+    },
+    {
+      "name": "model.layers.22.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00031939599830366205,
+        "reference": 0.005844539000463556
+      }
+    },
+    {
+      "name": "model.layers.22.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.010962283999106148,
+        "native": 0.000435595000453759
+      }
+    },
+    {
+      "name": "model.layers.22.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00019529800010786857,
+        "reference": 0.013326858999789692
+      }
+    },
+    {
+      "name": "model.layers.22.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.1901416559994686,
+        "native": 0.030431778999627568
+      }
+    },
+    {
+      "name": "model.layers.22.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.029959084000438452,
+        "reference": 0.6196593639997445
+      }
+    },
+    {
+      "name": "model.layers.23.self_attn.q_proj.linear",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.007221583999125869,
+        "native": 0.0007912979999673553
+      }
+    },
+    {
+      "name": "model.layers.23.self_attn.k_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00016749899987189565,
+        "reference": 0.0053080890011187876
+      }
+    },
+    {
+      "name": "model.layers.23.self_attn.v_proj.linear",
+      "shape": [
+        1,
+        2304,
+        512
+      ],
+      "code_bytes": 1179648,
+      "scale_bytes": 147456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.0051458889993227785,
+        "native": 0.00015519900080107618
+      }
+    },
+    {
+      "name": "model.layers.23.self_attn.o_proj.gate_proj",
+      "shape": [
+        1,
+        2304,
+        1536
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.000312398999085417,
+        "reference": 0.009337580000646994
+      }
+    },
+    {
+      "name": "model.layers.23.self_attn.o_proj.linear",
+      "shape": [
+        1,
+        3072,
+        1152
+      ],
+      "code_bytes": 3538944,
+      "scale_bytes": 442368,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.014312968998638098,
+        "native": 0.0003319990009913454
+      }
+    },
+    {
+      "name": "model.layers.23.self_attn.relative_position_bias.linear",
+      "shape": [
+        1,
+        2304,
+        192
+      ],
+      "code_bytes": 442368,
+      "scale_bytes": 55296,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.00017130000014731195,
+        "reference": 0.007279783998455969
+      }
+    },
+    {
+      "name": "model.layers.23.mlp.experts.up",
+      "shape": [
+        128,
+        2304,
+        1152
+      ],
+      "code_bytes": 339738624,
+      "scale_bytes": 42467328,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 1.1794135980017018,
+        "native": 0.04484750099982193
+      }
+    },
+    {
+      "name": "model.layers.23.mlp.experts.down",
+      "shape": [
+        128,
+        1152,
+        1152
+      ],
+      "code_bytes": 169869312,
+      "scale_bytes": 21233664,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "native": 0.029203236001194455,
+        "reference": 0.648033569999825
+      }
+    },
+    {
+      "name": "lm_head",
+      "shape": [
+        1,
+        2304,
+        100512
+      ],
+      "code_bytes": 231579648,
+      "scale_bytes": 28947456,
+      "codes_exact": true,
+      "scales_exact": true,
+      "seconds": {
+        "reference": 0.3038109289991553,
+        "native": 0.041987906999565894
+      }
+    }
+  ]
+}

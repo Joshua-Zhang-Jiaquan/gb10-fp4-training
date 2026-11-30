@@ -1,0 +1,228 @@
+{
+  "layer": 0,
+  "seed": 537,
+  "tile": [
+    32,
+    64,
+    32
+  ],
+  "scale": 0.08838834764831845,
+  "shapes": {
+    "query": [
+      4,
+      24,
+      512,
+      128
+    ],
+    "key": [
+      4,
+      8,
+      512,
+      128
+    ],
+    "value": [
+      4,
+      8,
+      512,
+      128
+    ],
+    "bias": [
+      4,
+      24,
+      512,
+      512
+    ],
+    "sink": [
+      4,
+      24,
+      512,
+      1
+    ]
+  },
+  "results": {
+    "selected": {
+      "comparisons": {
+        "output": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "query": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "key": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "value": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "bias": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "sink": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "ms": [
+        16.686080932617188,
+        16.36511993408203,
+        18.127199172973633,
+        16.890016555786133,
+        13.341279983520508,
+        15.384223937988281,
+        15.508223533630371,
+        16.102176666259766,
+        12.617280006408691
+      ],
+      "median_ms": 16.102176666259766
+    },
+    "cublas-128": {
+      "comparisons": {
+        "output": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "query": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "key": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "value": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "bias": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "sink": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "ms": [
+        11.25500774383545,
+        20.290752410888672,
+        10.883328437805176,
+        18.30918312072754,
+        18.27449607849121,
+        16.239423751831055,
+        17.919071197509766,
+        20.341983795166016,
+        14.822367668151855
+      ],
+      "median_ms": 17.919071197509766
+    },
+    "cublas-256": {
+      "comparisons": {
+        "output": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "query": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "key": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "value": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "bias": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "sink": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "ms": [
+        19.62371253967285,
+        11.57100772857666,
+        20.206623077392578,
+        22.021791458129883,
+        17.900800704956055,
+        20.10348892211914,
+        17.0579833984375,
+        24.013568878173828,
+        19.9932804107666
+      ],
+      "median_ms": 19.9932804107666
+    },
+    "cublas-512": {
+      "comparisons": {
+        "output": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "query": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "key": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "value": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "bias": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "sink": {
+          "different": 0,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "ms": [
+        20.187744140625,
+        20.77257537841797,
+        20.02547264099121,
+        20.854751586914062,
+        20.740352630615234,
+        11.731231689453125,
+        19.29327964782715,
+        19.04070472717285,
+        19.3591365814209
+      ],
+      "median_ms": 20.02547264099121
+    }
+  }
+}

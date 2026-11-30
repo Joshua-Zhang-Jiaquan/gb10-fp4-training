@@ -1,0 +1,95 @@
+{
+  "loss": 2.648512840270996,
+  "groups": {
+    "forward ((4, 512, 2304), 'torch.bfloat16', 'torch.bfloat16')": {
+      "calls": 2,
+      "elements": 9437184,
+      "differences": 0,
+      "max_abs": 0.0
+    },
+    "forward ((4, 512, 2, 2304), 'torch.float32', None)": {
+      "calls": 76,
+      "elements": 717225984,
+      "differences": 0,
+      "max_abs": 0.0
+    },
+    "forward ((4, 512, 2304), 'torch.float32', 'torch.bfloat16')": {
+      "calls": 140,
+      "elements": 660602880,
+      "differences": 0,
+      "max_abs": 0.0
+    },
+    "forward ((4, 512, 8, 128), 'torch.bfloat16', None)": {
+      "calls": 8,
+      "elements": 16777216,
+      "differences": 0,
+      "max_abs": 0.0
+    },
+    "forward ((4, 512, 3, 2304), 'torch.float32', None)": {
+      "calls": 72,
+      "elements": 1019215872,
+      "differences": 0,
+      "max_abs": 0.0
+    },
+    "forward ((4, 512, 4, 2304), 'torch.float32', None)": {
+      "calls": 68,
+      "elements": 1283457024,
+      "differences": 0,
+      "max_abs": 0.0
+    },
+    "forward ((4, 512, 2304), 'torch.float32', None)": {
+      "calls": 168,
+      "elements": 792723456,
+      "differences": 0,
+      "max_abs": 0.0
+    },
+    "forward ((4, 512, 5, 2304), 'torch.float32', None)": {
+      "calls": 24,
+      "elements": 566231040,
+      "differences": 0,
+      "max_abs": 0.0
+    },
+    "backward ((4, 512, 2304), 'torch.float32', 'torch.bfloat16', (1179648, 2304, 1))": {
+      "calls": 140,
+      "elements": 660602880,
+      "differences": 0,
+      "max_abs": 0.0
+    },
+    "backward ((4, 512, 5, 2304), 'torch.float32', None, (5898240, 11520, 2304, 1))": {
+      "calls": 12,
+      "elements": 283115520,
+      "differences": 0,
+      "max_abs": 0.0
+    },
+    "backward ((4, 512, 8, 128), 'torch.bfloat16', None, (524288, 128, 65536, 1))": {
+      "calls": 8,
+      "elements": 16777216,
+      "differences": 0,
+      "max_abs": 0.0
+    },
+    "backward ((4, 512, 4, 2304), 'torch.float32', None, (4718592, 9216, 2304, 1))": {
+      "calls": 34,
+      "elements": 641728512,
+      "differences": 0,
+      "max_abs": 0.0
+    },
+    "backward ((4, 512, 2304), 'torch.float32', None, (2359296, 4608, 1))": {
+      "calls": 84,
+      "elements": 396361728,
+      "differences": 0,
+      "max_abs": 0.0
+    },
+    "backward ((4, 512, 2, 2304), 'torch.float32', None, (2359296, 4608, 2304, 1))": {
+      "calls": 38,
+      "elements": 358612992,
+      "differences": 0,
+      "max_abs": 0.0
+    },
+    "backward ((4, 512, 3, 2304), 'torch.float32', None, (3538944, 6912, 2304, 1))": {
+      "calls": 36,
+      "elements": 509607936,
+      "differences": 0,
+      "max_abs": 0.0
+    }
+  }
+}

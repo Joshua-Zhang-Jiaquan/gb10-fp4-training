@@ -1,0 +1,1937 @@
+{
+  "before_backward": {
+    "owners": {
+      "Inkling2LoopBlockAttentionResidual": {
+        "logical_bytes": 3593060352,
+        "unique_storage_bytes": 1743372288,
+        "exclusive_storage_bytes": 1743372288
+      },
+      "Inkling2LoopDynamicShortConvolution": {
+        "logical_bytes": 1076101120,
+        "unique_storage_bytes": 1076101120,
+        "exclusive_storage_bytes": 1076101120
+      },
+      "Inkling2LoopFullAttention": {
+        "logical_bytes": 3009228800,
+        "unique_storage_bytes": 2103799808,
+        "exclusive_storage_bytes": 2103799808
+      },
+      "Inkling2LoopMessageAttentionResidual": {
+        "logical_bytes": 455835648,
+        "unique_storage_bytes": 465567744,
+        "exclusive_storage_bytes": 465567744
+      },
+      "Inkling2LoopMessageGate": {
+        "logical_bytes": 11094982656,
+        "unique_storage_bytes": 3090677760,
+        "exclusive_storage_bytes": 3090677760
+      },
+      "Inkling2LoopRMSNorm": {
+        "logical_bytes": 5740998656,
+        "unique_storage_bytes": 2870849536,
+        "exclusive_storage_bytes": 2870849536
+      },
+      "Inkling2LoopShortConvolution": {
+        "logical_bytes": 4849664,
+        "unique_storage_bytes": 4849664,
+        "exclusive_storage_bytes": 4849664
+      },
+      "Inkling2LoopSlidingAttention": {
+        "logical_bytes": 14374412288,
+        "unique_storage_bytes": 9641746432,
+        "exclusive_storage_bytes": 9641746432
+      },
+      "Inkling2LoopTopKRouter": {
+        "logical_bytes": 167116800,
+        "unique_storage_bytes": 116785152,
+        "exclusive_storage_bytes": 116785152
+      },
+      "InklingExperts": {
+        "logical_bytes": 14387041232,
+        "unique_storage_bytes": 13576591848,
+        "exclusive_storage_bytes": 13576591848
+      },
+      "loss or optimizer": {
+        "logical_bytes": 823664640,
+        "unique_storage_bytes": 823951360,
+        "exclusive_storage_bytes": 823951360
+      }
+    },
+    "live_references": 6914,
+    "logical_bytes": 54727291856,
+    "unique_storages": 4596,
+    "unique_storage_bytes": 35514292712,
+    "registered_storage_bytes": 811917312
+  },
+  "loss": 2.5705318450927734,
+  "rows": [
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        16384,
+        2304
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 144,
+      "unpacks": 144,
+      "bytes_per_reference": 75497472
+    },
+    {
+      "owner": "Inkling2LoopMessageGate",
+      "shape": [
+        4,
+        512,
+        2304
+      ],
+      "dtype": "torch.float32",
+      "saves": 576,
+      "unpacks": 576,
+      "bytes_per_reference": 18874368
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        4,
+        24,
+        512,
+        512
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 120,
+      "unpacks": 120,
+      "bytes_per_reference": 50331648
+    },
+    {
+      "owner": "Inkling2LoopRMSNorm",
+      "shape": [
+        4,
+        512,
+        2304
+      ],
+      "dtype": "torch.float32",
+      "saves": 304,
+      "unpacks": 304,
+      "bytes_per_reference": 18874368
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        4,
+        512,
+        3072
+      ],
+      "dtype": "torch.float32",
+      "saves": 120,
+      "unpacks": 120,
+      "bytes_per_reference": 25165824
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        1,
+        2048,
+        2304
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 200,
+      "unpacks": 200,
+      "bytes_per_reference": 9437184
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        16384,
+        1152
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 48,
+      "unpacks": 48,
+      "bytes_per_reference": 37748736
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        4,
+        512,
+        8,
+        128
+      ],
+      "dtype": "torch.float32",
+      "saves": 160,
+      "unpacks": 160,
+      "bytes_per_reference": 8388608
+    },
+    {
+      "owner": "Inkling2LoopDynamicShortConvolution",
+      "shape": [
+        4,
+        512,
+        8,
+        128,
+        4
+      ],
+      "dtype": "torch.float32",
+      "saves": 32,
+      "unpacks": 32,
+      "bytes_per_reference": 33554432
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        4,
+        512,
+        3,
+        2304
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 34,
+      "unpacks": 34,
+      "bytes_per_reference": 28311552
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        4,
+        512,
+        2304
+      ],
+      "dtype": "torch.float32",
+      "saves": 48,
+      "unpacks": 48,
+      "bytes_per_reference": 18874368
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        128,
+        2304,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 96,
+      "unpacks": 96,
+      "bytes_per_reference": 9437184
+    },
+    {
+      "owner": "loss or optimizer",
+      "shape": [
+        256,
+        200058
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 102429696
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        4,
+        24,
+        512,
+        512
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 16,
+      "unpacks": 16,
+      "bytes_per_reference": 50331648
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        4,
+        512,
+        2,
+        2304
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 36,
+      "unpacks": 36,
+      "bytes_per_reference": 18874368
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        4,
+        512,
+        3072
+      ],
+      "dtype": "torch.float32",
+      "saves": 24,
+      "unpacks": 24,
+      "bytes_per_reference": 25165824
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        4,
+        512,
+        24,
+        128
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 40,
+      "unpacks": 40,
+      "bytes_per_reference": 12582912
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        4,
+        24,
+        512,
+        128
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 40,
+      "unpacks": 40,
+      "bytes_per_reference": 12582912
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        1,
+        2048,
+        3072
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 40,
+      "unpacks": 40,
+      "bytes_per_reference": 12582912
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        128,
+        16,
+        2304
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 48,
+      "unpacks": 48,
+      "bytes_per_reference": 9437184
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        4,
+        512,
+        2304
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 48,
+      "unpacks": 48,
+      "bytes_per_reference": 9437184
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        4,
+        512,
+        4,
+        2304
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 12,
+      "unpacks": 12,
+      "bytes_per_reference": 37748736
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        96,
+        512,
+        512
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 50331648
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        1,
+        2048,
+        2304
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 40,
+      "unpacks": 40,
+      "bytes_per_reference": 9437184
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        4,
+        8,
+        512,
+        128
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 80,
+      "unpacks": 80,
+      "bytes_per_reference": 4194304
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        4,
+        512,
+        8,
+        128
+      ],
+      "dtype": "torch.float32",
+      "saves": 32,
+      "unpacks": 32,
+      "bytes_per_reference": 8388608
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        128,
+        16,
+        1152
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 48,
+      "unpacks": 48,
+      "bytes_per_reference": 4718592
+    },
+    {
+      "owner": "Inkling2LoopMessageAttentionResidual",
+      "shape": [
+        4,
+        512,
+        1,
+        2304
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 24,
+      "unpacks": 24,
+      "bytes_per_reference": 9437184
+    },
+    {
+      "owner": "Inkling2LoopMessageAttentionResidual",
+      "shape": [
+        4,
+        512,
+        2304
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 24,
+      "unpacks": 24,
+      "bytes_per_reference": 9437184
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        96,
+        512,
+        128
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 16,
+      "unpacks": 16,
+      "bytes_per_reference": 12582912
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        4,
+        512,
+        1,
+        2304
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 14,
+      "unpacks": 14,
+      "bytes_per_reference": 9437184
+    },
+    {
+      "owner": "Inkling2LoopMessageGate",
+      "shape": [
+        2304,
+        64
+      ],
+      "dtype": "torch.float32",
+      "saves": 192,
+      "unpacks": 192,
+      "bytes_per_reference": 589824
+    },
+    {
+      "owner": "Inkling2LoopTopKRouter",
+      "shape": [
+        2048,
+        128
+      ],
+      "dtype": "torch.float32",
+      "saves": 96,
+      "unpacks": 96,
+      "bytes_per_reference": 1048576
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        4,
+        512,
+        24,
+        128
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 12582912
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        96,
+        128,
+        512
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 12582912
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        1,
+        2048,
+        3072
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 12582912
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        512,
+        512
+      ],
+      "dtype": "torch.int64",
+      "saves": 40,
+      "unpacks": 40,
+      "bytes_per_reference": 2097152
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        4,
+        512,
+        24,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 40,
+      "unpacks": 40,
+      "bytes_per_reference": 1572864
+    },
+    {
+      "owner": "Inkling2LoopTopKRouter",
+      "shape": [
+        2304,
+        128
+      ],
+      "dtype": "torch.float32",
+      "saves": 48,
+      "unpacks": 48,
+      "bytes_per_reference": 1179648
+    },
+    {
+      "owner": "Inkling2LoopMessageGate",
+      "shape": [
+        4608,
+        64
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 96,
+      "unpacks": 96,
+      "bytes_per_reference": 589824
+    },
+    {
+      "owner": "Inkling2LoopMessageGate",
+      "shape": [
+        4,
+        512,
+        64
+      ],
+      "dtype": "torch.float32",
+      "saves": 96,
+      "unpacks": 96,
+      "bytes_per_reference": 524288
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        16384
+      ],
+      "dtype": "torch.int64",
+      "saves": 192,
+      "unpacks": 192,
+      "bytes_per_reference": 131072
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        4,
+        24,
+        512,
+        3
+      ],
+      "dtype": "torch.float32",
+      "saves": 40,
+      "unpacks": 40,
+      "bytes_per_reference": 589824
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        512,
+        512
+      ],
+      "dtype": "torch.int64",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 2097152
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        1,
+        2048,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 240,
+      "unpacks": 240,
+      "bytes_per_reference": 65536
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        4,
+        512,
+        8,
+        1
+      ],
+      "dtype": "torch.float32",
+      "saves": 240,
+      "unpacks": 240,
+      "bytes_per_reference": 65536
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        1,
+        2304,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 195,
+      "unpacks": 195,
+      "bytes_per_reference": 73728
+    },
+    {
+      "owner": "Inkling2LoopTopKRouter",
+      "shape": [
+        2048,
+        8
+      ],
+      "dtype": "torch.int64",
+      "saves": 96,
+      "unpacks": 48,
+      "bytes_per_reference": 131072
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        4,
+        512,
+        24,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 1572864
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        203,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 12,
+      "unpacks": 12,
+      "bytes_per_reference": 831488
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        205,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 10,
+      "unpacks": 10,
+      "bytes_per_reference": 839680
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        200,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 10,
+      "unpacks": 10,
+      "bytes_per_reference": 819200
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        1,
+        16,
+        3072
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 80,
+      "unpacks": 80,
+      "bytes_per_reference": 98304
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        204,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 835584
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        208,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 6,
+      "unpacks": 6,
+      "bytes_per_reference": 851968
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        199,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 6,
+      "unpacks": 6,
+      "bytes_per_reference": 815104
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        4,
+        24,
+        512,
+        3
+      ],
+      "dtype": "torch.float32",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 589824
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        2304,
+        24
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 39,
+      "unpacks": 39,
+      "bytes_per_reference": 110592
+    },
+    {
+      "owner": "loss or optimizer",
+      "shape": [
+        131072
+      ],
+      "dtype": "torch.float32",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 524288
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        1,
+        3072,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 40,
+      "unpacks": 40,
+      "bytes_per_reference": 98304
+    },
+    {
+      "owner": "Inkling2LoopShortConvolution",
+      "shape": [
+        2304,
+        1,
+        4
+      ],
+      "dtype": "torch.float32",
+      "saves": 96,
+      "unpacks": 96,
+      "bytes_per_reference": 36864
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        211,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 864256
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        210,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 860160
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        209,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 856064
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        207,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 847872
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        206,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 843776
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        202,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 827392
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        201,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 823296
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        196,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 802816
+    },
+    {
+      "owner": "Inkling2LoopTopKRouter",
+      "shape": [
+        2048,
+        8
+      ],
+      "dtype": "torch.float32",
+      "saves": 48,
+      "unpacks": 48,
+      "bytes_per_reference": 65536
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        2048,
+        8
+      ],
+      "dtype": "torch.float32",
+      "saves": 48,
+      "unpacks": 48,
+      "bytes_per_reference": 65536
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        1,
+        2048,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 48,
+      "unpacks": 48,
+      "bytes_per_reference": 65536
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        4,
+        512,
+        8,
+        1
+      ],
+      "dtype": "torch.float32",
+      "saves": 48,
+      "unpacks": 48,
+      "bytes_per_reference": 65536
+    },
+    {
+      "owner": "Inkling2LoopMessageGate",
+      "shape": [
+        4,
+        512,
+        1
+      ],
+      "dtype": "torch.float32",
+      "saves": 384,
+      "unpacks": 384,
+      "bytes_per_reference": 8192
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        1,
+        16,
+        2304
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 40,
+      "unpacks": 40,
+      "bytes_per_reference": 73728
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        1,
+        2304,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 40,
+      "unpacks": 40,
+      "bytes_per_reference": 73728
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        1,
+        16,
+        1024
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 80,
+      "unpacks": 80,
+      "bytes_per_reference": 32768
+    },
+    {
+      "owner": "Inkling2LoopRMSNorm",
+      "shape": [
+        4,
+        512,
+        1
+      ],
+      "dtype": "torch.float32",
+      "saves": 304,
+      "unpacks": 304,
+      "bytes_per_reference": 8192
+    },
+    {
+      "owner": "Inkling2LoopDynamicShortConvolution",
+      "shape": [
+        2304,
+        32
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 16,
+      "unpacks": 16,
+      "bytes_per_reference": 147456
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        198,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 2,
+      "unpacks": 2,
+      "bytes_per_reference": 811008
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        197,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 2,
+      "unpacks": 2,
+      "bytes_per_reference": 806912
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        195,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 2,
+      "unpacks": 2,
+      "bytes_per_reference": 798720
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        193,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 2,
+      "unpacks": 2,
+      "bytes_per_reference": 790528
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        1,
+        16,
+        3072
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 16,
+      "unpacks": 16,
+      "bytes_per_reference": 98304
+    },
+    {
+      "owner": "Inkling2LoopMessageAttentionResidual",
+      "shape": [
+        4,
+        512,
+        4,
+        2
+      ],
+      "dtype": "torch.float32",
+      "saves": 24,
+      "unpacks": 24,
+      "bytes_per_reference": 65536
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        180,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 2,
+      "unpacks": 2,
+      "bytes_per_reference": 737280
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        174,
+        128,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 2,
+      "unpacks": 2,
+      "bytes_per_reference": 712704
+    },
+    {
+      "owner": "Inkling2LoopShortConvolution",
+      "shape": [
+        1024,
+        1,
+        4
+      ],
+      "dtype": "torch.float32",
+      "saves": 80,
+      "unpacks": 80,
+      "bytes_per_reference": 16384
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        25984
+      ],
+      "dtype": "torch.int32",
+      "saves": 12,
+      "unpacks": 12,
+      "bytes_per_reference": 103936
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        4,
+        512,
+        4
+      ],
+      "dtype": "torch.float32",
+      "saves": 34,
+      "unpacks": 34,
+      "bytes_per_reference": 32768
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        26240
+      ],
+      "dtype": "torch.int32",
+      "saves": 10,
+      "unpacks": 10,
+      "bytes_per_reference": 104960
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        25600
+      ],
+      "dtype": "torch.int32",
+      "saves": 10,
+      "unpacks": 10,
+      "bytes_per_reference": 102400
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        4,
+        512,
+        1,
+        4
+      ],
+      "dtype": "torch.float32",
+      "saves": 31,
+      "unpacks": 31,
+      "bytes_per_reference": 32768
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        2304,
+        24
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 110592
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        4,
+        512,
+        3
+      ],
+      "dtype": "torch.float32",
+      "saves": 36,
+      "unpacks": 36,
+      "bytes_per_reference": 24576
+    },
+    {
+      "owner": "Inkling2LoopMessageAttentionResidual",
+      "shape": [
+        4,
+        2304
+      ],
+      "dtype": "torch.float32",
+      "saves": 24,
+      "unpacks": 24,
+      "bytes_per_reference": 36864
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        26112
+      ],
+      "dtype": "torch.int32",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 104448
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        1,
+        2304
+      ],
+      "dtype": "torch.float32",
+      "saves": 88,
+      "unpacks": 88,
+      "bytes_per_reference": 9216
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        4,
+        512,
+        1,
+        3
+      ],
+      "dtype": "torch.float32",
+      "saves": 33,
+      "unpacks": 33,
+      "bytes_per_reference": 24576
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        1,
+        3072,
+        16
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 98304
+    },
+    {
+      "owner": "Inkling2LoopRMSNorm",
+      "shape": [
+        2304
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 152,
+      "unpacks": 152,
+      "bytes_per_reference": 4608
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        16,
+        512
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 40,
+      "unpacks": 40,
+      "bytes_per_reference": 16384
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        26624
+      ],
+      "dtype": "torch.int32",
+      "saves": 6,
+      "unpacks": 6,
+      "bytes_per_reference": 106496
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        25472
+      ],
+      "dtype": "torch.int32",
+      "saves": 6,
+      "unpacks": 6,
+      "bytes_per_reference": 101888
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        1,
+        16,
+        2304
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 73728
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        1,
+        16,
+        1024
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 16,
+      "unpacks": 16,
+      "bytes_per_reference": 32768
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        24,
+        128
+      ],
+      "dtype": "torch.float32",
+      "saves": 40,
+      "unpacks": 40,
+      "bytes_per_reference": 12288
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        1,
+        16,
+        384
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 40,
+      "unpacks": 40,
+      "bytes_per_reference": 12288
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        4,
+        512,
+        5
+      ],
+      "dtype": "torch.float32",
+      "saves": 12,
+      "unpacks": 12,
+      "bytes_per_reference": 40960
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        4,
+        512,
+        1,
+        5
+      ],
+      "dtype": "torch.float32",
+      "saves": 11,
+      "unpacks": 11,
+      "bytes_per_reference": 40960
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        27008
+      ],
+      "dtype": "torch.int32",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 108032
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        26880
+      ],
+      "dtype": "torch.int32",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 107520
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        26752
+      ],
+      "dtype": "torch.int32",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 107008
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        26496
+      ],
+      "dtype": "torch.int32",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 105984
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        26368
+      ],
+      "dtype": "torch.int32",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 105472
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        25856
+      ],
+      "dtype": "torch.int32",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 103424
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        25728
+      ],
+      "dtype": "torch.int32",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 102912
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        25088
+      ],
+      "dtype": "torch.int32",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 100352
+    },
+    {
+      "owner": "Inkling2LoopTopKRouter",
+      "shape": [
+        2048,
+        1
+      ],
+      "dtype": "torch.float32",
+      "saves": 48,
+      "unpacks": 48,
+      "bytes_per_reference": 8192
+    },
+    {
+      "owner": "Inkling2LoopMessageAttentionResidual",
+      "shape": [
+        4,
+        512,
+        2
+      ],
+      "dtype": "torch.float32",
+      "saves": 24,
+      "unpacks": 24,
+      "bytes_per_reference": 16384
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        4,
+        512,
+        3,
+        4
+      ],
+      "dtype": "torch.float32",
+      "saves": 3,
+      "unpacks": 3,
+      "bytes_per_reference": 98304
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        4,
+        512,
+        2
+      ],
+      "dtype": "torch.float32",
+      "saves": 14,
+      "unpacks": 14,
+      "bytes_per_reference": 16384
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        3,
+        2304
+      ],
+      "dtype": "torch.float32",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 27648
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        4,
+        512,
+        3,
+        3
+      ],
+      "dtype": "torch.float32",
+      "saves": 3,
+      "unpacks": 3,
+      "bytes_per_reference": 73728
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        4,
+        512,
+        1,
+        2
+      ],
+      "dtype": "torch.float32",
+      "saves": 13,
+      "unpacks": 13,
+      "bytes_per_reference": 16384
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        25344
+      ],
+      "dtype": "torch.int32",
+      "saves": 2,
+      "unpacks": 2,
+      "bytes_per_reference": 101376
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        25216
+      ],
+      "dtype": "torch.int32",
+      "saves": 2,
+      "unpacks": 2,
+      "bytes_per_reference": 100864
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        24960
+      ],
+      "dtype": "torch.int32",
+      "saves": 2,
+      "unpacks": 2,
+      "bytes_per_reference": 99840
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        24704
+      ],
+      "dtype": "torch.int32",
+      "saves": 2,
+      "unpacks": 2,
+      "bytes_per_reference": 98816
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        23040
+      ],
+      "dtype": "torch.int32",
+      "saves": 2,
+      "unpacks": 2,
+      "bytes_per_reference": 92160
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        22272
+      ],
+      "dtype": "torch.int32",
+      "saves": 2,
+      "unpacks": 2,
+      "bytes_per_reference": 89088
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        16,
+        512
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 16384
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        4,
+        512,
+        3,
+        5
+      ],
+      "dtype": "torch.float32",
+      "saves": 1,
+      "unpacks": 1,
+      "bytes_per_reference": 122880
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        128
+      ],
+      "dtype": "torch.int32",
+      "saves": 192,
+      "unpacks": 192,
+      "bytes_per_reference": 512
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        24,
+        128
+      ],
+      "dtype": "torch.float32",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 12288
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        1,
+        16,
+        384
+      ],
+      "dtype": "torch.bfloat16",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 12288
+    },
+    {
+      "owner": "Inkling2LoopSlidingAttention",
+      "shape": [
+        24,
+        16
+      ],
+      "dtype": "torch.float32",
+      "saves": 40,
+      "unpacks": 40,
+      "bytes_per_reference": 1536
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        129
+      ],
+      "dtype": "torch.int32",
+      "saves": 96,
+      "unpacks": 96,
+      "bytes_per_reference": 516
+    },
+    {
+      "owner": "Inkling2LoopBlockAttentionResidual",
+      "shape": [
+        4,
+        512,
+        3,
+        2
+      ],
+      "dtype": "torch.float32",
+      "saves": 1,
+      "unpacks": 1,
+      "bytes_per_reference": 49152
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        1,
+        512,
+        1,
+        1
+      ],
+      "dtype": "torch.float32",
+      "saves": 16,
+      "unpacks": 16,
+      "bytes_per_reference": 2048
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        203
+      ],
+      "dtype": "torch.int64",
+      "saves": 12,
+      "unpacks": 12,
+      "bytes_per_reference": 1624
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        205
+      ],
+      "dtype": "torch.int64",
+      "saves": 10,
+      "unpacks": 10,
+      "bytes_per_reference": 1640
+    },
+    {
+      "owner": "loss or optimizer",
+      "shape": [
+        256
+      ],
+      "dtype": "torch.float32",
+      "saves": 16,
+      "unpacks": 16,
+      "bytes_per_reference": 1024
+    },
+    {
+      "owner": "loss or optimizer",
+      "shape": [
+        256
+      ],
+      "dtype": "torch.int64",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 2048
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        200
+      ],
+      "dtype": "torch.int64",
+      "saves": 10,
+      "unpacks": 10,
+      "bytes_per_reference": 1600
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        204
+      ],
+      "dtype": "torch.int64",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 1632
+    },
+    {
+      "owner": "Inkling2LoopFullAttention",
+      "shape": [
+        24,
+        16
+      ],
+      "dtype": "torch.float32",
+      "saves": 8,
+      "unpacks": 8,
+      "bytes_per_reference": 1536
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        208
+      ],
+      "dtype": "torch.int64",
+      "saves": 6,
+      "unpacks": 6,
+      "bytes_per_reference": 1664
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        199
+      ],
+      "dtype": "torch.int64",
+      "saves": 6,
+      "unpacks": 6,
+      "bytes_per_reference": 1592
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        211
+      ],
+      "dtype": "torch.int64",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 1688
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        210
+      ],
+      "dtype": "torch.int64",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 1680
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        209
+      ],
+      "dtype": "torch.int64",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 1672
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        207
+      ],
+      "dtype": "torch.int64",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 1656
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        206
+      ],
+      "dtype": "torch.int64",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 1648
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        202
+      ],
+      "dtype": "torch.int64",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 1616
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        201
+      ],
+      "dtype": "torch.int64",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 1608
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        196
+      ],
+      "dtype": "torch.int64",
+      "saves": 4,
+      "unpacks": 4,
+      "bytes_per_reference": 1568
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        198
+      ],
+      "dtype": "torch.int64",
+      "saves": 2,
+      "unpacks": 2,
+      "bytes_per_reference": 1584
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        197
+      ],
+      "dtype": "torch.int64",
+      "saves": 2,
+      "unpacks": 2,
+      "bytes_per_reference": 1576
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        195
+      ],
+      "dtype": "torch.int64",
+      "saves": 2,
+      "unpacks": 2,
+      "bytes_per_reference": 1560
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        193
+      ],
+      "dtype": "torch.int64",
+      "saves": 2,
+      "unpacks": 2,
+      "bytes_per_reference": 1544
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        180
+      ],
+      "dtype": "torch.int64",
+      "saves": 2,
+      "unpacks": 2,
+      "bytes_per_reference": 1440
+    },
+    {
+      "owner": "InklingExperts",
+      "shape": [
+        174
+      ],
+      "dtype": "torch.int64",
+      "saves": 2,
+      "unpacks": 2,
+      "bytes_per_reference": 1392
+    }
+  ]
+}

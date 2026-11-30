@@ -1,0 +1,6618 @@
+[
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.20364800095558167
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.2947840094566345
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.06995200365781784
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.2735680043697357
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.5702080130577087
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3787519931793213
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 7.006720066070557
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.484544038772583
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.3871360123157501
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.4657920002937317
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.3418880105018616
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.3378880023956299
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.3880000114440918
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.294048011302948
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 2.6889278888702393
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.9557440280914307
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.39321601390838623
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.07257600128650665
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.2999359965324402
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.26419198513031006
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.39103999733924866
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.4360960125923157
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 2.899872064590454
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.422208070755005
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.16780799627304077
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.3009600043296814
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.47910401225090027
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.2876160144805908
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.3850240111351013
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.18806399405002594
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 3.082751989364624
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.332576036453247
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.14585599303245544
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.4034560024738312
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.49241599440574646
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.04739199951291084
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.3859519958496094
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.37465599179267883
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 4.7942399978637695
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.841248035430908
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.1685439944267273
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.06790400296449661
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.2980799973011017
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.32972800731658936
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.16646400094032288
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.638975977897644
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 5.285056114196777
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.227679967880249
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.43507200479507446
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.07238399982452393
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.1554879993200302
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.1525759994983673
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.236735999584198
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.194240003824234
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 5.295135974884033
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.0281920433044434
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.38383999466896057
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.10835199803113937
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.22390399873256683
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.1449279934167862
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.2287680059671402
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.4215039908885956
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 4.898399829864502
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.2748160362243652
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.16172799468040466
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.2999359965324402
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.5075839757919312
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.12169600278139114
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.430431991815567
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.31756800413131714
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 4.865952014923096
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.4121921062469482
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.446368008852005
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.30112001299858093
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.07446400076150894
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.2096959948539734
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.6715520024299622
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.23104000091552734
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 5.891071796417236
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.356735944747925
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.1679999977350235
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.4801599979400635
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.0843840017914772
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.16540800034999847
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.1624639928340912
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3789120018482208
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 5.417856216430664
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.7279999256134033
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.1456640064716339
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.1807679980993271
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.16540800034999847
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.09276799857616425
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.2003519982099533
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.37673598527908325
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 5.380000114440918
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.7060799598693848
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.1637440025806427
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.2985279858112335
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.13711999356746674
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.12649600207805634
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.7238079905509949
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.17817600071430206
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 5.158783912658691
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.0036160945892334
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.1664000004529953
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.1502079963684082
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.17174400389194489
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.1995519995689392
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.5724480152130127
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.37363201379776
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 3.2920639514923096
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 1.720736026763916
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.17423999309539795
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.11267200112342834
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.06800000369548798
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.04710400104522705
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.4104959964752197
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15011200308799744
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 3.3924479484558105
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 1.643615961074829
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.6439359784126282
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.3000960052013397
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.43932801485061646
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.2348479926586151
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.6101440191268921
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.38489601016044617
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 4.787199974060059
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.1211841106414795
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.296640008687973
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.29817599058151245
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.3080959916114807
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.26419198513031006
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.578432023525238
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3819519877433777
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 5.010303974151611
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 1.5933760404586792
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 1.5174720287322998
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.30505600571632385
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.43727999925613403
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.5365440249443054
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.39529600739479065
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.38147199153900146
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 4.158271789550781
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 1.4477119445800781
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.39004799723625183
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.29708799719810486
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.06790400296449661
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.04505600035190582
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.38489601016044617
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.4391680061817169
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 3.101088047027588
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.5051519870758057
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.38387200236320496
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.3993600010871887
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.1281919926404953
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.2804799973964691
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.3675200045108795
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.4811840057373047
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 5.624927997589111
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.844127893447876
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.3161599934101105
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.26342400908470154
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.13471999764442444
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.04713600128889084
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.6076160073280334
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.37564799189567566
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 4.871007919311523
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 1.6773439645767212
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.38393598794937134
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.2967680096626282
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.29392001032829285
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.5292479991912842
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.5640959739685059
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.37571200728416443
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 5.3504319190979
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.7888638973236084
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.24294400215148926
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.11151999980211258
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.07807999849319458
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.04739199951291084
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.3818559944629669
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.5681920051574707
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 5.641183853149414
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 1.7018239498138428
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.618399977684021
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.295199990272522
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.30268800258636475
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.27852800488471985
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.17068800330162048
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.38390401005744934
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 5.775296211242676
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.533888101577759
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.14563199877738953
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.29894399642944336
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.31014400720596313
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.2439039945602417
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.2967680096626282
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.24243199825286865
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 5.848063945770264
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.4752960205078125
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.2361920028924942
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.12272000312805176
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.3044480085372925
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.10214400291442871
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.38387200236320496
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.33347201347351074
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 4.449312210083008
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.733311891555786
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.3819519877433777
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.5168319940567017
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.30502399802207947
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.045343998819589615
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.37571200728416443
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.21571199595928192
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 4.926303863525391
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.4210879802703857
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.8518720269203186
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.31968000531196594
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.1730560064315796
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.12988799810409546
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.5283200144767761
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.38284799456596375
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 5.12716817855835
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.443711996078491
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.5250880122184753
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.14211200177669525
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.3081279993057251
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.2793920040130615
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.17398400604724884
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.1311040073633194
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 2.4596800804138184
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 1.6424319744110107
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.16659200191497803
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.2999039888381958
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.3235200047492981
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.2664639949798584
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 1.3019520044326782
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.29788801074028015
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 4.761824131011963
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 1.7992639541625977
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.3879680037498474
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.30035200715065
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.30399999022483826
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.04710400104522705
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.2208320051431656
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.23926399648189545
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 4.508800029754639
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.809312105178833
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.8119360208511353
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.2937920093536377
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.3723199963569641
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.055424001067876816
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.38387200236320496
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3798080086708069
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 4.785056114196777
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.5359039306640625
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.14287999272346497
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.07036799937486649
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.2972800135612488
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.4901440143585205
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.5650879740715027
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.37673598527908325
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 4.937759876251221
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 4.898176193237305
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.39606401324272156
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.29811200499534607
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.8549439907073975
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.1812479943037033
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.38387200236320496
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.7850559949874878
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 4.338560104370117
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.7767999172210693
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.17686399817466736
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.30217599868774414
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.29919999837875366
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.04707200080156326
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.38387200236320496
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15350399911403656
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 4.9740800857543945
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.5479040145874023
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.27830401062965393
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.07680000364780426
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.2712959945201874
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.47651201486587524
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.16784000396728516
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15142400562763214
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 8.299551963806152
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 1.6403199434280396
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.16697600483894348
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.2979840040206909
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.5248640179634094
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.2749119997024536
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.3808319866657257
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3787519931793213
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 3.381920099258423
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.1068480014801025
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.3911040127277374
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.29894399642944336
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.30585598945617676
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.27961599826812744
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.24031999707221985
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3524160087108612
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 5.3504958152771
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.8104960918426514
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.26390400528907776
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 1.4283839464187622
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.3014400005340576
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.04710400104522705
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.6144319772720337
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3746879994869232
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 5.049600124359131
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.1735999584198
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.1616639941930771
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.30112001299858093
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.29894399642944336
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.047359999269247055
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.38387200236320496
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.37276801466941833
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 2.513535976409912
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 1.7104320526123047
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.1679680049419403
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.4639039933681488
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.33958399295806885
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.2619520127773285
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.16755199432373047
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.27907198667526245
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 11.430720329284668
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.2353599071502686
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 2.418368101119995
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.19167999923229218
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.3129599988460541
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.08502399921417236
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.2168319970369339
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.23526400327682495
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 10.159456253051758
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.87280011177063
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.39209601283073425
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.5364480018615723
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.07849600166082382
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.2855679988861084
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.3829120099544525
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15225599706172943
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 7.057024002075195
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.4313600063323975
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.16873599588871002
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.28115200996398926
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.31190401315689087
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.0453759990632534
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.39318400621414185
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.150176003575325
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 8.534144401550293
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 4.761919975280762
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.3972800076007843
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.29683199524879456
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.06796800345182419
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.04710400104522705
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.39817601442337036
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15296000242233276
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 9.714048385620117
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.557471990585327
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.16780799627304077
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.2921920120716095
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.3091520071029663
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.047488000243902206
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.1624639928340912
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.6204800009727478
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 14.779135704040527
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.404831886291504
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.16390399634838104
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.2959679961204529
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.07004799693822861
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.04710400104522705
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.5723199844360352
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.14947199821472168
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 6.755328178405762
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 2.7288320064544678
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.16873599588871002
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.07833600044250488
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 1024,
+    "k": 2304,
+    "ms": 0.30608001351356506
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 384,
+    "k": 2304,
+    "ms": 0.27955201268196106
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.27507200837135315
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.20953600108623505
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": false,
+    "ms": 8.670592308044434
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 1152,
+    "transpose": false,
+    "ms": 3.2198400497436523
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 256,
+    "n": 201024,
+    "k": 2304,
+    "ms": 6.544384002685547
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 256,
+    "n": 201024,
+    "k": 2304,
+    "ms": 5.544095993041992
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 256,
+    "n": 201024,
+    "k": 2304,
+    "ms": 6.802080154418945
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 256,
+    "n": 201024,
+    "k": 2304,
+    "ms": 4.260735988616943
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 256,
+    "n": 201024,
+    "k": 2304,
+    "ms": 5.222464084625244
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 256,
+    "n": 201024,
+    "k": 2304,
+    "ms": 5.256159782409668
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 256,
+    "n": 201024,
+    "k": 2304,
+    "ms": 3.870368003845215
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 256,
+    "n": 201024,
+    "k": 2304,
+    "ms": 4.810783863067627
+  },
+  {
+    "kernel": "grouped_nvfp4_wide",
+    "experts": 1,
+    "m": 256,
+    "n": 2304,
+    "k": 201024,
+    "ms": 15.675616264343262
+  },
+  {
+    "kernel": "grouped_nvfp4_wide",
+    "experts": 1,
+    "m": 256,
+    "n": 2304,
+    "k": 201024,
+    "ms": 8.81663990020752
+  },
+  {
+    "kernel": "grouped_nvfp4_wide",
+    "experts": 1,
+    "m": 256,
+    "n": 2304,
+    "k": 201024,
+    "ms": 12.297120094299316
+  },
+  {
+    "kernel": "grouped_nvfp4_wide",
+    "experts": 1,
+    "m": 256,
+    "n": 2304,
+    "k": 201024,
+    "ms": 11.714624404907227
+  },
+  {
+    "kernel": "grouped_nvfp4_wide",
+    "experts": 1,
+    "m": 256,
+    "n": 2304,
+    "k": 201024,
+    "ms": 12.604607582092285
+  },
+  {
+    "kernel": "grouped_nvfp4_wide",
+    "experts": 1,
+    "m": 256,
+    "n": 2304,
+    "k": 201024,
+    "ms": 11.769920349121094
+  },
+  {
+    "kernel": "grouped_nvfp4_wide",
+    "experts": 1,
+    "m": 256,
+    "n": 2304,
+    "k": 201024,
+    "ms": 12.19696044921875
+  },
+  {
+    "kernel": "grouped_nvfp4_wide",
+    "experts": 1,
+    "m": 256,
+    "n": 2304,
+    "k": 201024,
+    "ms": 12.054368019104004
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 1.963104009628296
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.474143981933594
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.38153600692749023
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3797760009765625
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.11456000059843063
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.21158400177955627
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.7347519993782043
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.1573760062456131
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 3.371040105819702
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.045248031616211
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.49961599707603455
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 1.8804800510406494
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.2937600016593933
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.32713600993156433
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3152639865875244
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.39107200503349304
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 3.0576961040496826
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.509151935577393
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.5712640285491943
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.5663040280342102
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.29760000109672546
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.09564799815416336
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.1923840045928955
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15334400534629822
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 3.0525760650634766
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.856351852416992
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.6752960085868835
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.37599998712539673
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.15065599977970123
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.19724799692630768
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.5679680109024048
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15222400426864624
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.929215908050537
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.973887920379639
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.2786239981651306
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.29654398560523987
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.07948800176382065
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.09305600076913834
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.0939520001411438
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15568000078201294
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.518944025039673
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.120031833648682
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.16784000396728516
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15836800634860992
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.13094399869441986
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.09612800180912018
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.09616000205278397
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.5609920024871826
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.480031967163086
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 4.947999954223633
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.26921600103378296
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15014399588108063
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.07974400371313095
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.32067200541496277
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.5036799907684326
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.38489601016044617
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.4647998809814453
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 4.793216228485107
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.5650879740715027
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.14921599626541138
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.1265919953584671
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.07238399982452393
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.2722559869289398
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.1525759994983673
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.2782719135284424
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 3.8493759632110596
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.3954879939556122
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.5104320049285889
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.07974400371313095
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3203839957714081
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.09411200135946274
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.1502079963684082
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.863136053085327
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.338143825531006
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.17071999609470367
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.5720639824867249
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.29785600304603577
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3071039915084839
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3214400112628937
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.47811201214790344
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.975584030151367
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.8133440017700195
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 1.067903995513916
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15228800475597382
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.29679998755455017
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3112320005893707
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3213759958744049
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.37376001477241516
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 1.4243839979171753
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.364799976348877
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.5683839917182922
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.47196799516677856
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.1258240044116974
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.13654400408267975
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.13913600146770477
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.1923840045928955
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.9899520874023438
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 8.48960018157959
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.5693439841270447
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3815680146217346
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.29785600304603577
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3162879943847656
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.2863360047340393
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.37571200728416443
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.9645121097564697
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.479423999786377
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.16870400309562683
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.1809920072555542
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.3102400004863739
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.09203200042247772
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.31731200218200684
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15347200632095337
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 1.4356800317764282
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.574592113494873
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.47920000553131104
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.5129280090332031
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.07769600301980972
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.09638399630784988
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.0931520015001297
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15248000621795654
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.5660479068756104
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.6313600540161133
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.5733439922332764
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.37670400738716125
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.2980160117149353
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.09510400146245956
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.32447999715805054
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3765439987182617
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.9633278846740723
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.912320137023926
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.18704000115394592
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.1555200070142746
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.7136319875717163
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.08723200112581253
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3163520097732544
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3787519931793213
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.9489920139312744
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.379136085510254
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.16844800114631653
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15219199657440186
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.4299519956111908
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.17497600615024567
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 1.4436479806900024
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.37775999307632446
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.2068159580230713
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 4.437888145446777
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.3901439905166626
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3808319866657257
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.294624000787735
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.06972800195217133
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3060480058193207
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15225599706172943
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.754784107208252
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.380288124084473
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.15775999426841736
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.37363201379776
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.2947840094566345
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.06966400146484375
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3164159953594208
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15142400562763214
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.7659199237823486
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.103616237640381
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.2947840094566345
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.16803200542926788
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.12121599912643433
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.12201599776744843
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.6020159721374512
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.5015360116958618
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 1.4040000438690186
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.034560203552246
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.5611839890480042
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.5580480098724365
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 4.044672012329102
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.20774400234222412
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.13504000008106232
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3818880021572113
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 1.709920048713684
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.3862080574035645
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.1635199934244156
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3787519931793213
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.2701759934425354
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.23129600286483765
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.09600000083446503
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.2614400088787079
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.8742079734802246
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.614367961883545
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.39001598954200745
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3787519931793213
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.28966400027275085
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.30527999997138977
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.31116798520088196
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3911359906196594
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.8651840686798096
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.529664039611816
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.44019201397895813
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.152319997549057
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.11363200098276138
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.32256001234054565
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.31407999992370605
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15647999942302704
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.814016103744507
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.587679862976074
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.38383999466896057
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.13728000223636627
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.29814401268959045
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3132160007953644
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.30399999022483826
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3798080086708069
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 3.1080639362335205
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.837823867797852
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.358271986246109
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3763520121574402
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.3577280044555664
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.31219199299812317
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.08879999816417694
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15014399588108063
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.89302396774292
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.42739200592041
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.39817601442337036
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.1998080015182495
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.1526080071926117
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.09715200215578079
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.09612800180912018
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.5640959739685059
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 1.4163199663162231
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.6246399879455566
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 1.0187840461730957
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.13516800105571747
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.2938239872455597
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3102079927921295
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.09577599912881851
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15222400426864624
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.8547840118408203
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 7.816224098205566
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.5670400261878967
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3715839982032776
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.29683199524879456
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.1791040003299713
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3162879943847656
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.37993600964546204
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 1.7918399572372437
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 3.8564798831939697
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.3940800130367279
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.13891200721263885
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.13327999413013458
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.1356160044670105
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.2176000028848648
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 1.6980160474777222
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 3.090303897857666
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.193632125854492
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.5262399911880493
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.36956799030303955
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.30035200715065
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.07100799679756165
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3197120130062103
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3798080086708069
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 1.3474559783935547
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 6.336383819580078
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.5622079968452454
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.5600000023841858
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.29471999406814575
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3078719973564148
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3120959997177124
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.4235840141773224
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 1.3742719888687134
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.504960060119629
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.39820799231529236
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.376800000667572
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.08169600367546082
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.13116799294948578
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.40006399154663086
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15145599842071533
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.541759967803955
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.955455780029297
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.5661439895629883
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15238399803638458
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.10742399841547012
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.16457599401474
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.13414399325847626
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15638400614261627
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.808896064758301
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.394559860229492
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.1656319946050644
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15804800391197205
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.10035199671983719
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.08822400122880936
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.07260800153017044
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.38182398676872253
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.7494399547576904
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.307456016540527
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.14486399292945862
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.37775999307632446
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.07212799787521362
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.08614400029182434
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.305184006690979
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3818559944629669
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.367647886276245
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.300735950469971
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.1709119975566864
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.32918399572372437
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.46454399824142456
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.13571199774742126
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3060480058193207
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.37481600046157837
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 3.3487040996551514
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 6.058784008026123
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.39081600308418274
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3755840063095093
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.05392000079154968
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.31968000531196594
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.06947200000286102
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3789120018482208
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.430527925491333
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.6113600730896
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.15760000050067902
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.22288000583648682
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.37593600153923035
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.09408000111579895
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.14390400052070618
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.24348799884319305
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.8662400245666504
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.659776210784912
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.3096959888935089
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.2499839961528778
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.5331519842147827
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.0697920024394989
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3954240083694458
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.13737599551677704
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.9035840034484863
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 7.163680076599121
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.18086400628089905
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3736959993839264
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.2962239980697632
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.1475840061903
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.06623999774456024
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3829120099544525
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 3.196928024291992
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 7.666848182678223
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.385888010263443
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.5599039793014526
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.2925119996070862
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.31094399094581604
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.30796799063682556
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.23852799832820892
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 4.145023822784424
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.55731201171875
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.38182398676872253
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.22723199427127838
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.12147200107574463
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.21743999421596527
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.1528320014476776
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15433600544929504
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 3.147615909576416
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.448703765869141
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.31910398602485657
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.24422399699687958
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.29580798745155334
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3230400085449219
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.39820799231529236
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3818559944629669
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 3.0073280334472656
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 8.252384185791016
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.19312000274658203
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.15638400614261627
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.3062720000743866
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.31116798520088196
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.44739198684692383
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.36134400963783264
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 3.2748160362243652
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 6.422560214996338
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.16784000396728516
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.3746879994869232
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 384,
+    "ms": 0.32528001070022583
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.30803200602531433
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 1024,
+    "ms": 0.3099519908428192
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 2304,
+    "k": 3072,
+    "ms": 0.5109440088272095
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 1152,
+    "k": 2304,
+    "transpose": true,
+    "ms": 2.995136022567749
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "schedule": "cooperative",
+    "experts": 128,
+    "assignments": 16384,
+    "n": 2304,
+    "k": 2304,
+    "transpose": true,
+    "ms": 5.7999677658081055
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "experts": 1,
+    "m": 2048,
+    "n": 3072,
+    "k": 2304,
+    "ms": 0.16790400445461273
+  }
+]

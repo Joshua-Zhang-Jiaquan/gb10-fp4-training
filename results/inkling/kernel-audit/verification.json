@@ -1,0 +1,109 @@
+{
+  "checkpoint": "selected round 3",
+  "identical_development_documents": 30,
+  "predicted_targets": 15360,
+  "nats_per_target": 1.7441009799639384,
+  "identical_prompts": 8,
+  "correct_prompts": 4,
+  "sample_logits_sha256": "d55bca098213123c513b9f9e1227c8d329d61e7fe55b138c166176351c13e6ad",
+  "reduced": {
+    "projection": {
+      "native_forward_rel_l2": 0.003453710349276662,
+      "native_input_grad_rel_l2": 0.003615519031882286,
+      "native_launches": 2,
+      "changed_codes": 5793,
+      "untouched_experts": 2
+    },
+    "reduced_width_loop": {
+      "shared_passes": 3,
+      "gradient_identity": {
+        "a": {
+          "rel_l2": 0.0023001946974545717,
+          "pass_grad_norm": [
+            2.959809251024126e-07,
+            6.31455986876972e-06,
+            3.068698424613103e-05
+          ]
+        },
+        "b": {
+          "rel_l2": 0.0022342195734381676,
+          "pass_grad_norm": [
+            3.253778118050832e-07,
+            8.147622793330811e-06,
+            3.107675729552284e-05
+          ]
+        }
+      },
+      "window_cache_rel_l2": 0.004776162561029196
+    },
+    "reduced_width_checkpoint": {
+      "packed_reload_max_abs": 0.0,
+      "routed_experts_with_gradient": 4
+    }
+  },
+  "resume": {
+    "fixture": "24 physical layers, 3 passes, reduced width, 4 experts",
+    "fresh_process": true,
+    "update_positions": 2048,
+    "optimizer_step": 2,
+    "exact_adapter_tensors": 288,
+    "optimizer_and_rng_bitwise_equal": true
+  },
+  "granite_native": [
+    {
+      "role": "fprop",
+      "e": 2,
+      "m": 103,
+      "n": 512,
+      "k": 1536,
+      "relative_l2": 0.0016609251033514738
+    },
+    {
+      "role": "dgrad",
+      "e": 2,
+      "m": 103,
+      "n": 1536,
+      "k": 512,
+      "relative_l2": 0.0016595844645053148
+    },
+    {
+      "role": "wgrad",
+      "e": 2,
+      "m": 512,
+      "n": 1536,
+      "k": 128,
+      "relative_l2": 0.0016546412371098995
+    },
+    {
+      "role": "tail",
+      "e": 1,
+      "m": 1,
+      "n": 40,
+      "k": 64,
+      "relative_l2": 0.0013076396426185966
+    },
+    {
+      "role": "empty",
+      "e": 1,
+      "m": 0,
+      "n": 8,
+      "k": 64,
+      "relative_l2": 0
+    },
+    {
+      "role": "dW_from_routed_activations",
+      "relative_l2": 0.0016608110163360834
+    }
+  ],
+  "granite_routing": [
+    "output 5.6387150834780186e-05",
+    "input_grad 0.0",
+    "router_grad 0.0"
+  ],
+  "binary_sha256": {
+    "libcutlass_fp4.so": "6f6afacf171e8978289f67a4b53c714b2d6f01539b022ff063ba0098746ea8d3",
+    "libinkling_unpack.so": "1552799068d34031ada50ff82f48ebe19d6c4f9603d08f84fbb6ec2f56f001e1",
+    "libnvfp4.so": "d30bd6721c6443f5bfa2693c49859f90e32a070237f943c6a14b43ec36f8e898"
+  },
+  "cutlass_example_sha256": "804f35444e903e25ed534d03cd7181991e7d5556bf500d8743d1aa6ee3681533"
+}

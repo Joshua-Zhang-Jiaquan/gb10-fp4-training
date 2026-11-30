@@ -1,0 +1,5 @@
+Static global-memory instructions per register-packer specialization
+32 threads: 2 LDG.E.128, 1 STG.E, 1 STG.E.64, 1 STG.E.U8
+64 threads: 2 LDG.E.128, 1 STG.E, 1 STG.E.64, 1 STG.E.U8
+128 threads: 2 LDG.E.128, 1 STG.E, 1 STG.E.64, 1 STG.E.U8
+256 threads: 2 LDG.E.128, 1 STG.E, 1 STG.E.64, 1 STG.E.U8

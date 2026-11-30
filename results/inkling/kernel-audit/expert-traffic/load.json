@@ -1,0 +1,138 @@
+{
+  "0-a": [
+    {
+      "load": "cold",
+      "elapsed_s": 5.664615130999664,
+      "prefetch_next_shard": false,
+      "mmap_load": true,
+      "sentinel_logits_sha256": "688d6999b66a6f164e5204ee61c7ca2191c04aeb9f07cf28a764209522e29557",
+      "weight_file_bytes": 14665463048,
+      "host_peak_rss_bytes": 1666961408,
+      "cuda_peak_allocated_bytes": 14755377664,
+      "proc_read_bytes": 14665656572,
+      "proc_read_chars": 5094291,
+      "sentinel_top_token": 220,
+      "cold_policy": "per-weight POSIX_FADV_DONTNEED hint",
+      "source_placement": "/root/inkling-runs/round-3/packed",
+      "cpu_offload_modules": 0
+    },
+    {
+      "load": "warm",
+      "elapsed_s": 5.609725557999809,
+      "prefetch_next_shard": false,
+      "mmap_load": true,
+      "sentinel_logits_sha256": "688d6999b66a6f164e5204ee61c7ca2191c04aeb9f07cf28a764209522e29557",
+      "weight_file_bytes": 14665463048,
+      "host_peak_rss_bytes": 1666342912,
+      "cuda_peak_allocated_bytes": 14755377664,
+      "proc_read_bytes": 14464579836,
+      "proc_read_chars": 5094293,
+      "sentinel_top_token": 220,
+      "cold_policy": "no eviction hint",
+      "source_placement": "/root/inkling-runs/round-3/packed",
+      "cpu_offload_modules": 0
+    }
+  ],
+  "1-a": [
+    {
+      "load": "cold",
+      "elapsed_s": 6.783499865000067,
+      "prefetch_next_shard": true,
+      "mmap_load": true,
+      "sentinel_logits_sha256": "688d6999b66a6f164e5204ee61c7ca2191c04aeb9f07cf28a764209522e29557",
+      "weight_file_bytes": 14665463048,
+      "host_peak_rss_bytes": 1665880064,
+      "cuda_peak_allocated_bytes": 14755377664,
+      "proc_read_bytes": 14665644284,
+      "proc_read_chars": 5094291,
+      "sentinel_top_token": 220,
+      "cold_policy": "per-weight POSIX_FADV_DONTNEED hint",
+      "source_placement": "/root/inkling-runs/round-3/packed",
+      "cpu_offload_modules": 0
+    },
+    {
+      "load": "warm",
+      "elapsed_s": 6.300281738000194,
+      "prefetch_next_shard": true,
+      "mmap_load": true,
+      "sentinel_logits_sha256": "688d6999b66a6f164e5204ee61c7ca2191c04aeb9f07cf28a764209522e29557",
+      "weight_file_bytes": 14665463048,
+      "host_peak_rss_bytes": 1666224128,
+      "cuda_peak_allocated_bytes": 14755377664,
+      "proc_read_bytes": 14468655356,
+      "proc_read_chars": 5094293,
+      "sentinel_top_token": 220,
+      "cold_policy": "no eviction hint",
+      "source_placement": "/root/inkling-runs/round-3/packed",
+      "cpu_offload_modules": 0
+    }
+  ],
+  "1-b": [
+    {
+      "load": "cold",
+      "elapsed_s": 6.647367926999777,
+      "prefetch_next_shard": true,
+      "mmap_load": true,
+      "sentinel_logits_sha256": "688d6999b66a6f164e5204ee61c7ca2191c04aeb9f07cf28a764209522e29557",
+      "weight_file_bytes": 14665463048,
+      "host_peak_rss_bytes": 1666658304,
+      "cuda_peak_allocated_bytes": 14755377664,
+      "proc_read_bytes": 14665644284,
+      "proc_read_chars": 5094291,
+      "sentinel_top_token": 220,
+      "cold_policy": "per-weight POSIX_FADV_DONTNEED hint",
+      "source_placement": "/root/inkling-runs/round-3/packed",
+      "cpu_offload_modules": 0
+    },
+    {
+      "load": "warm",
+      "elapsed_s": 6.273722067000108,
+      "prefetch_next_shard": true,
+      "mmap_load": true,
+      "sentinel_logits_sha256": "688d6999b66a6f164e5204ee61c7ca2191c04aeb9f07cf28a764209522e29557",
+      "weight_file_bytes": 14665463048,
+      "host_peak_rss_bytes": 1666355200,
+      "cuda_peak_allocated_bytes": 14755377664,
+      "proc_read_bytes": 14468655356,
+      "proc_read_chars": 5094293,
+      "sentinel_top_token": 220,
+      "cold_policy": "no eviction hint",
+      "source_placement": "/root/inkling-runs/round-3/packed",
+      "cpu_offload_modules": 0
+    }
+  ],
+  "0-b": [
+    {
+      "load": "cold",
+      "elapsed_s": 5.672522153000045,
+      "prefetch_next_shard": false,
+      "mmap_load": true,
+      "sentinel_logits_sha256": "688d6999b66a6f164e5204ee61c7ca2191c04aeb9f07cf28a764209522e29557",
+      "weight_file_bytes": 14665463048,
+      "host_peak_rss_bytes": 1666424832,
+      "cuda_peak_allocated_bytes": 14755377664,
+      "proc_read_bytes": 14665644284,
+      "proc_read_chars": 5094291,
+      "sentinel_top_token": 220,
+      "cold_policy": "per-weight POSIX_FADV_DONTNEED hint",
+      "source_placement": "/root/inkling-runs/round-3/packed",
+      "cpu_offload_modules": 0
+    },
+    {
+      "load": "warm",
+      "elapsed_s": 5.859885768999902,
+      "prefetch_next_shard": false,
+      "mmap_load": true,
+      "sentinel_logits_sha256": "688d6999b66a6f164e5204ee61c7ca2191c04aeb9f07cf28a764209522e29557",
+      "weight_file_bytes": 14665463048,
+      "host_peak_rss_bytes": 1666768896,
+      "cuda_peak_allocated_bytes": 14755377664,
+      "proc_read_bytes": 14464583932,
+      "proc_read_chars": 5094293,
+      "sentinel_top_token": 220,
+      "cold_policy": "no eviction hint",
+      "source_placement": "/root/inkling-runs/round-3/packed",
+      "cpu_offload_modules": 0
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "matched_tensor_bytes": 14664618804,
+  "matched_tensors": 2578,
+  "matched_shards": 30,
+  "manifest_equal": true,
+  "fresh_reload_matches": true,
+  "remerge_matches": true,
+  "live_dev_nats": 1.7544527212778727,
+  "merged_dev_nats": 1.7559788902600606,
+  "merged_sample_sha256": "b2399989a3838a389c44de3177edbc7fc9f7cd0657a0cbcd911d7362a584f33d"
+}

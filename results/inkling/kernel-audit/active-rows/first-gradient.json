@@ -1,0 +1,23 @@
+{
+  "seed": 20261129,
+  "model": "initial packed, newly initialized rank-16 adapters, no optimizer step",
+  "predicted_positions": 2048,
+  "losses": {
+    "False": 2.648512840270996,
+    "True": 2.648512840270996
+  },
+  "trainable_tensors": 384,
+  "total_elements": 406142976,
+  "mismatched_elements": 1316,
+  "mismatched_tensors": 1,
+  "details": [
+    {
+      "name": "model.layers.6.mlp.experts.up.b",
+      "mismatches": 1316,
+      "elements": 4718592,
+      "max_abs": 1.862645149230957e-09,
+      "squared_diff": 1.5304452018319775e-16,
+      "squared_ref": 0.000246596202487126
+    }
+  ]
+}

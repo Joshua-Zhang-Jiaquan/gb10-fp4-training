@@ -1,0 +1,40 @@
+test_gather_input (test_inkling_route.RouteTests.test_gather_input) ... ok
+test_ordered_combine (test_inkling_route.RouteTests.test_ordered_combine) ... ok
+test_ordered_rms (test_inkling_route.RouteTests.test_ordered_rms) ... ok
+test_ordered_weight_gradient (test_inkling_route.RouteTests.test_ordered_weight_gradient) ... ok
+test_pointer_gradient_isolates_partial_experts (test_inkling_route.RouteTests.test_pointer_gradient_isolates_partial_experts) ... ok
+test_pointer_layout (test_inkling_route.RouteTests.test_pointer_layout) ... ok
+test_shared_normalization_input (test_inkling_route.RouteTests.test_shared_normalization_input) ... ok
+test_tiled_projection (test_inkling_route.RouteTests.test_tiled_projection) ... ok
+test_activation (test_inkling_grouped.GroupedTest.test_activation) ... ok
+test_adapter_tiles (test_inkling_grouped.GroupedTest.test_adapter_tiles) ... ok
+test_checkpoint_trace_across_backward (test_inkling_grouped.GroupedTest.test_checkpoint_trace_across_backward) ... ok
+test_chunked_loss (test_inkling_grouped.GroupedTest.test_chunked_loss) ... ok
+test_compact_head_across_streams (test_inkling_grouped.GroupedTest.test_compact_head_across_streams) ... ok
+test_fused_head_loss (test_inkling_grouped.GroupedTest.test_fused_head_loss) ... ok
+test_layout_invalidation (test_inkling_grouped.GroupedTest.test_layout_invalidation) ... ok
+test_projections (test_inkling_grouped.GroupedTest.test_projections) ... ok
+test_routed_token_pack (test_inkling_grouped.GroupedTest.test_routed_token_pack) ... ok
+test_trace_counts_active_rows_once (test_inkling_grouped.GroupedTest.test_trace_counts_active_rows_once) ... ok
+test_weighted_route (test_inkling_grouped.GroupedTest.test_weighted_route) ... ok
+test_probabilities_and_learned_gradients (test_inkling_sink.SinkTests.test_probabilities_and_learned_gradients) ... ok
+test_shared_kv_training_with_learned_bias_and_sink (test_inkling_sink.SinkTests.test_shared_kv_training_with_learned_bias_and_sink) ... ok
+test_message_gate (test_inkling_residual.ResidualTests.test_message_gate) ... ok
+test_message_source_reuse (test_inkling_residual.ResidualTests.test_message_source_reuse) ... ok
+test_stack_and_attention (test_inkling_residual.ResidualTests.test_stack_and_attention) ... ok
+test_kernel_change_invalidates_truncated_run (test_inkling_benchmark.BenchmarkResume.test_kernel_change_invalidates_truncated_run) ... ok
+test_pipelined_save_propagates_writer_failure (test_inkling_benchmark.BenchmarkResume.test_pipelined_save_propagates_writer_failure) ... ok
+test_replay_compares_losses_and_document_identity (test_inkling_benchmark.BenchmarkResume.test_replay_compares_losses_and_document_identity) ... ok
+test_conv_input_gradient (test_inkling_backward.BackwardTests.test_conv_input_gradient) ... ok
+test_relative_bias (test_inkling_backward.BackwardTests.test_relative_bias) ... ok
+test_trim_width_and_cache (test_inkling_backward.BackwardTests.test_trim_width_and_cache) ... ok
+test_cancelling_gate_gradient (test_inkling_elementwise.ElementwiseTests.test_cancelling_gate_gradient) ... ok
+test_compact_tiled_adapter (test_inkling_elementwise.ElementwiseTests.test_compact_tiled_adapter) ... ok
+test_frozen_rms (test_inkling_elementwise.ElementwiseTests.test_frozen_rms) ... ok
+test_lookup (test_inkling_elementwise.ElementwiseTests.test_lookup) ... ok
+test_native_transpose (test_inkling_elementwise.ElementwiseTests.test_native_transpose) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 9.013s
+
+OK

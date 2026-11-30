@@ -1,0 +1,65 @@
+{
+  "checkpoint_every": 1,
+  "loss_chunk_rows": 256,
+  "checkpoint_regions": "mixers",
+  "fast_relative_bias": true,
+  "short_conv_dx": true,
+  "native_transpose": true,
+  "fused_rms": false,
+  "predicted_positions": 2048,
+  "grouped_products": true,
+  "segmented_adapter": false,
+  "tiled_adapter": "compact",
+  "fused_swiglu": "lookup-scalar",
+  "fused_combine": false,
+  "forward_s": 6.21882080078125,
+  "ce_s": 0.22561984252929687,
+  "backward_s": 11.938287109375,
+  "opt_s": 0.056640575408935544,
+  "forward_modules_inclusive_s": {
+    "model": 6.21881787109375,
+    "InklingExperts": 2.5565524482727042,
+    "Inkling2LoopSlidingAttention": 1.2601030979156496,
+    "Inkling2LoopMessageGate": 0.7085006403923036,
+    "Inkling2LoopBlockAttentionResidual": 0.6327739841938019,
+    "Inkling2LoopShortConvolution": 0.32246764793992044,
+    "Inkling2LoopFullAttention": 0.31309446334838864,
+    "Inkling2LoopRMSNorm": 0.14100441622734064,
+    "Inkling2LoopMessageAttentionResidual": 0.14077759981155394,
+    "logit_softcap": 0.07962188911437988,
+    "Inkling2LoopDynamicShortConvolution": 0.0667473599910736,
+    "lm_head": 0.05344953632354736,
+    "Inkling2LoopTopKRouter": 0.05199711978435517
+  },
+  "checkpoint_recomputation_modules_inclusive_s": {
+    "logit_softcap": 0.08523465633392333,
+    "lm_head": 0.06208592081069946
+  },
+  "loss": 2.5705318450927734,
+  "inclusive_projection_stream_intervals": {
+    "activation_pack": {
+      "calls": 787,
+      "seconds": 0.26940713573619723
+    },
+    "dense_base_product": {
+      "calls": 595,
+      "seconds": 0.3838267179615796
+    },
+    "row_scaling": {
+      "calls": 787,
+      "seconds": 0.2755292800809257
+    },
+    "grouped_base_including_pack_and_scale": {
+      "calls": 192,
+      "seconds": 1.1851254765987396
+    },
+    "adapter_forward_including_rematerialization": {
+      "calls": 96,
+      "seconds": 0.968629889011383
+    },
+    "adapter_weight_gradient": {
+      "calls": 192,
+      "seconds": 0.750884416103363
+    }
+  }
+}

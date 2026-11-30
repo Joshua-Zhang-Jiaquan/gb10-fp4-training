@@ -1,0 +1,30 @@
+{
+  "cooperative": {
+    "binary_sha256": "33682551ffd75a23fbd9da7d2d48e8428398145da6f8bf2d37829ba889dc8624",
+    "resource_usage": "REG:168 STACK:32 SHARED:1024 LOCAL:0 CONSTANT[2]:16 CONSTANT[0]:2688 TEXTURE:0 SURFACE:0 SAMPLER:0",
+    "sm121a_mma_sample": [
+      "        /*a560*/                   OMMA.SF.16864.F32.E2M1.E2M1.UE4M3.4X R4, R88, R92.reuse, R4, R0, R8.reuse, URZ ;        /* 0x7088005c5804747f */"
+    ]
+  },
+  "pingpong": {
+    "binary_sha256": "e95172d611a223c551d8fc799baf241f8b42e7f9d150fc59fdf08ecfe671a997",
+    "resource_usage": "REG:168 STACK:64 SHARED:1024 LOCAL:0 CONSTANT[2]:16 CONSTANT[0]:2688 TEXTURE:0 SURFACE:0 SAMPLER:0",
+    "sm121a_mma_sample": [
+      "        /*4210*/                   OMMA.SF.16864.F32.E2M1.E2M1.UE4M3.4X R4, R156, R160.reuse, R4, R8, R12.reuse, URZ ;         /* 0x70c808a09c04747f */"
+    ]
+  },
+  "rejected_m64": {
+    "tile": [
+      64,
+      128,
+      128
+    ],
+    "compile_diagnostic": "static assertion failed with \"TMA requires CTA_Tile and SLayout top-level size equivalence.\""
+  },
+  "route_grad_resources": [
+    "REG:37 STACK:0 SHARED:1152 LOCAL:0 CONSTANT[0]:944 TEXTURE:0 SURFACE:0 SAMPLER:0",
+    "REG:37 STACK:0 SHARED:1152 LOCAL:0 CONSTANT[0]:944 TEXTURE:0 SURFACE:0 SAMPLER:0",
+    "REG:37 STACK:0 SHARED:1152 LOCAL:0 CONSTANT[0]:944 TEXTURE:0 SURFACE:0 SAMPLER:0",
+    "REG:37 STACK:0 SHARED:1152 LOCAL:0 CONSTANT[0]:944 TEXTURE:0 SURFACE:0 SAMPLER:0"
+  ]
+}

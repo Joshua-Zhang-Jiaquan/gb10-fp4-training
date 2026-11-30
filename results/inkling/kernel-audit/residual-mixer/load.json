@@ -1,0 +1,122 @@
+{
+  "read-1": [
+    {
+      "load": "cold",
+      "elapsed_s": 6.935334107000017,
+      "mmap_load": false,
+      "sentinel_logits_sha256": "688d6999b66a6f164e5204ee61c7ca2191c04aeb9f07cf28a764209522e29557",
+      "weight_file_bytes": 14665463048,
+      "host_peak_rss_bytes": 2041417728,
+      "cuda_peak_allocated_bytes": 14755377664,
+      "proc_read_bytes": 14666057980,
+      "proc_read_chars": 14666402360,
+      "sentinel_top_token": 220,
+      "cold_policy": "per-weight POSIX_FADV_DONTNEED hint",
+      "cpu_offload_modules": 0
+    },
+    {
+      "load": "warm",
+      "elapsed_s": 6.826163235999957,
+      "mmap_load": false,
+      "sentinel_logits_sha256": "688d6999b66a6f164e5204ee61c7ca2191c04aeb9f07cf28a764209522e29557",
+      "weight_file_bytes": 14665463048,
+      "host_peak_rss_bytes": 2050560000,
+      "cuda_peak_allocated_bytes": 14755377664,
+      "proc_read_bytes": 14665611516,
+      "proc_read_chars": 14666402362,
+      "sentinel_top_token": 220,
+      "cold_policy": "no eviction hint",
+      "cpu_offload_modules": 0
+    }
+  ],
+  "mmap-1": [
+    {
+      "load": "cold",
+      "elapsed_s": 5.901800169000126,
+      "mmap_load": true,
+      "sentinel_logits_sha256": "688d6999b66a6f164e5204ee61c7ca2191c04aeb9f07cf28a764209522e29557",
+      "weight_file_bytes": 14665463048,
+      "host_peak_rss_bytes": 1630814208,
+      "cuda_peak_allocated_bytes": 14755377664,
+      "proc_read_bytes": 14666545404,
+      "proc_read_chars": 5094292,
+      "sentinel_top_token": 220,
+      "cold_policy": "per-weight POSIX_FADV_DONTNEED hint",
+      "cpu_offload_modules": 0
+    },
+    {
+      "load": "warm",
+      "elapsed_s": 5.567847970999992,
+      "mmap_load": true,
+      "sentinel_logits_sha256": "688d6999b66a6f164e5204ee61c7ca2191c04aeb9f07cf28a764209522e29557",
+      "weight_file_bytes": 14665463048,
+      "host_peak_rss_bytes": 1669550080,
+      "cuda_peak_allocated_bytes": 14755377664,
+      "proc_read_bytes": 14464596220,
+      "proc_read_chars": 5094293,
+      "sentinel_top_token": 220,
+      "cold_policy": "no eviction hint",
+      "cpu_offload_modules": 0
+    }
+  ],
+  "mmap-2": [
+    {
+      "load": "cold",
+      "elapsed_s": 6.3296651499999825,
+      "mmap_load": true,
+      "sentinel_logits_sha256": "688d6999b66a6f164e5204ee61c7ca2191c04aeb9f07cf28a764209522e29557",
+      "weight_file_bytes": 14665463048,
+      "host_peak_rss_bytes": 1670692864,
+      "cuda_peak_allocated_bytes": 14755377664,
+      "proc_read_bytes": 14665656572,
+      "proc_read_chars": 5094291,
+      "sentinel_top_token": 220,
+      "cold_policy": "per-weight POSIX_FADV_DONTNEED hint",
+      "cpu_offload_modules": 0
+    },
+    {
+      "load": "warm",
+      "elapsed_s": 5.790596587999971,
+      "mmap_load": true,
+      "sentinel_logits_sha256": "688d6999b66a6f164e5204ee61c7ca2191c04aeb9f07cf28a764209522e29557",
+      "weight_file_bytes": 14665463048,
+      "host_peak_rss_bytes": 1671700480,
+      "cuda_peak_allocated_bytes": 14755377664,
+      "proc_read_bytes": 14464588028,
+      "proc_read_chars": 5094293,
+      "sentinel_top_token": 220,
+      "cold_policy": "no eviction hint",
+      "cpu_offload_modules": 0
+    }
+  ],
+  "read-2": [
+    {
+      "load": "cold",
+      "elapsed_s": 6.828936385999896,
+      "mmap_load": false,
+      "sentinel_logits_sha256": "688d6999b66a6f164e5204ee61c7ca2191c04aeb9f07cf28a764209522e29557",
+      "weight_file_bytes": 14665463048,
+      "host_peak_rss_bytes": 2050375680,
+      "cuda_peak_allocated_bytes": 14755377664,
+      "proc_read_bytes": 14665656572,
+      "proc_read_chars": 14666402360,
+      "sentinel_top_token": 220,
+      "cold_policy": "per-weight POSIX_FADV_DONTNEED hint",
+      "cpu_offload_modules": 0
+    },
+    {
+      "load": "warm",
+      "elapsed_s": 6.844540983000115,
+      "mmap_load": false,
+      "sentinel_logits_sha256": "688d6999b66a6f164e5204ee61c7ca2191c04aeb9f07cf28a764209522e29557",
+      "weight_file_bytes": 14665463048,
+      "host_peak_rss_bytes": 2050932736,
+      "cuda_peak_allocated_bytes": 14755377664,
+      "proc_read_bytes": 14665054460,
+      "proc_read_chars": 14666402362,
+      "sentinel_top_token": 220,
+      "cold_policy": "no eviction hint",
+      "cpu_offload_modules": 0
+    }
+  ]
+}

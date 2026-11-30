@@ -1,0 +1,193 @@
+{
+  "split": "test",
+  "reference": {
+    "nats_per_target": 1.903494362036387,
+    "perplexity": 6.709298244862821,
+    "documents": 30,
+    "predicted_tokens": 15360,
+    "prompts_correct": 5,
+    "prompts_total": 8
+  },
+  "initial": {
+    "nats_per_target": 1.9740830898284911,
+    "perplexity": 7.200014859422001,
+    "documents": 30,
+    "predicted_tokens": 15360,
+    "prompts_correct": 7,
+    "prompts_total": 8
+  },
+  "conversion_cost": {
+    "nats_per_target": 0.07058872779210408,
+    "paired_document_95ci": [
+      0.06211935619513194,
+      0.07944174786408742
+    ]
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "live": {
+        "nats_per_target": 1.7658359289169312,
+        "perplexity": 5.846457538887941,
+        "documents": 30,
+        "predicted_tokens": 15360,
+        "prompts_correct": 5,
+        "prompts_total": 8
+      },
+      "merged": {
+        "nats_per_target": 1.76762721935908,
+        "perplexity": 5.856939627827805,
+        "documents": 30,
+        "predicted_tokens": 15360,
+        "prompts_correct": 6,
+        "prompts_total": 8
+      },
+      "learning_gain": {
+        "nats_per_target": 0.20824716091156006,
+        "paired_document_95ci": [
+          0.193324649532636,
+          0.22333993752797443
+        ]
+      },
+      "merge_cost": {
+        "nats_per_target": 0.0017912904421488443,
+        "paired_document_95ci": [
+          -0.0026663466294606524,
+          0.006501487890879309
+        ]
+      },
+      "retained_gain": {
+        "nats_per_target": 0.20645587046941122,
+        "paired_document_95ci": [
+          0.19278683255116144,
+          0.22075415074825286
+        ]
+      },
+      "cumulative_gain_from_initial": {
+        "nats_per_target": 0.20645587046941122,
+        "paired_document_95ci": [
+          0.19278683255116144,
+          0.22075415074825286
+        ]
+      },
+      "merged_loss_minus_reference": {
+        "nats_per_target": -0.13586714267730712,
+        "paired_document_95ci": [
+          -0.15193265924851102,
+          -0.12046210060516993
+        ]
+      },
+      "retained_fraction_of_live_gain": 0.9913982479554208
+    },
+    {
+      "round": 2,
+      "live": {
+        "nats_per_target": 1.7592991789182026,
+        "perplexity": 5.808365342796436,
+        "documents": 30,
+        "predicted_tokens": 15360,
+        "prompts_correct": 5,
+        "prompts_total": 8
+      },
+      "merged": {
+        "nats_per_target": 1.7592955708503724,
+        "perplexity": 5.808344385858103,
+        "documents": 30,
+        "predicted_tokens": 15360,
+        "prompts_correct": 5,
+        "prompts_total": 8
+      },
+      "learning_gain": {
+        "nats_per_target": 0.00832804044087728,
+        "paired_document_95ci": [
+          0.002577621241410574,
+          0.014014239807923634
+        ]
+      },
+      "merge_cost": {
+        "nats_per_target": -3.6080678304036457e-06,
+        "paired_document_95ci": [
+          -0.004594665467739106,
+          0.004431826174259182
+        ]
+      },
+      "retained_gain": {
+        "nats_per_target": 0.008331648508707682,
+        "paired_document_95ci": [
+          0.0024317108591397608,
+          0.013833150267601008
+        ]
+      },
+      "cumulative_gain_from_initial": {
+        "nats_per_target": 0.2147875189781189,
+        "paired_document_95ci": [
+          0.2016745376586914,
+          0.22742743094762166
+        ]
+      },
+      "merged_loss_minus_reference": {
+        "nats_per_target": -0.1441987911860148,
+        "paired_document_95ci": [
+          -0.15902864863475163,
+          -0.12981758962074916
+        ]
+      },
+      "retained_fraction_of_live_gain": 1.00043324331288
+    },
+    {
+      "round": 3,
+      "live": {
+        "nats_per_target": 1.7517269134521485,
+        "perplexity": 5.76454896249482,
+        "documents": 30,
+        "predicted_tokens": 15360,
+        "prompts_correct": 5,
+        "prompts_total": 8
+      },
+      "merged": {
+        "nats_per_target": 1.7575903336207073,
+        "perplexity": 5.7984482208211805,
+        "documents": 30,
+        "predicted_tokens": 15360,
+        "prompts_correct": 4,
+        "prompts_total": 8
+      },
+      "learning_gain": {
+        "nats_per_target": 0.007568657398223877,
+        "paired_document_95ci": [
+          0.0026728980739911395,
+          0.01234737435976664
+        ]
+      },
+      "merge_cost": {
+        "nats_per_target": 0.005863420168558757,
+        "paired_document_95ci": [
+          0.0004971069097518922,
+          0.010798246860504145
+        ]
+      },
+      "retained_gain": {
+        "nats_per_target": 0.0017052372296651205,
+        "paired_document_95ci": [
+          -0.0028127402067184447,
+          0.00618440796931584
+        ]
+      },
+      "cumulative_gain_from_initial": {
+        "nats_per_target": 0.21649275620778402,
+        "paired_document_95ci": [
+          0.20075435330470404,
+          0.23192322701215742
+        ]
+      },
+      "merged_loss_minus_reference": {
+        "nats_per_target": -0.14590402841567993,
+        "paired_document_95ci": [
+          -0.1631629929939906,
+          -0.12915381530920667
+        ]
+      },
+      "retained_fraction_of_live_gain": 0.22530247307339946
+    }
+  ]
+}

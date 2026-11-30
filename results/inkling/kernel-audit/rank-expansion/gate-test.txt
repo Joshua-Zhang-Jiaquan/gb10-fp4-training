@@ -1,0 +1,6 @@
+test_attention_output_gate (test_inkling_elementwise.ElementwiseTests.test_attention_output_gate) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.294s
+
+OK

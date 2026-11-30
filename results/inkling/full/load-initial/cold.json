@@ -1,0 +1,13 @@
+{
+  "load": "cold",
+  "elapsed_s": 7.752056133998849,
+  "weight_file_bytes": 14665463048,
+  "host_peak_rss_bytes": 2218496000,
+  "cuda_peak_allocated_bytes": 14755377664,
+  "proc_read_bytes": 14665498624,
+  "proc_read_chars": 14666297660,
+  "sentinel_top_token": 16,
+  "cold_policy": "per-weight POSIX_FADV_DONTNEED hint",
+  "source_placement": "/root/inkling-runs/prepare-01/packed-initial",
+  "cpu_offload_modules": 0
+}

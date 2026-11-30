@@ -1,0 +1,12 @@
+{
+  "unique_documents": 64,
+  "predicted_tokens": 32768,
+  "overlap": {
+    "train": 0,
+    "dev": 0,
+    "test": 0
+  },
+  "array_sha256": "147039f4f8b0d988546168fd095d75e1fe9515c6b4f4ef095168f80d547b94cb",
+  "tokenizer_sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+  "excluded_manifest_sha256": "38d1a08b7fd21c54c038fe74e30821d6dcec93bc98b10d29de9a875398660e38"
+}

@@ -47,17 +47,21 @@ __global__ void grouped_nvfp4(const uint32_t* a, const uint32_t* b,
 }
 
 // Reuse an A fragment across four adjacent N fragments. Each warp owns 16x32.
+template<bool Indexed>
 __global__ void grouped_nvfp4_wide(const uint32_t* a, const uint32_t* b,
                                    const uint32_t* sa, const uint32_t* sb,
                                    const float* ga,const float* gb,
-                                   __nv_bfloat16* out,int m,int n,int k) {
+                                   __nv_bfloat16* out,int m,int n,int k,
+                                   const int64_t* expert_ids=nullptr,int expert_count=0) {
     const int lane=threadIdx.x%32, quad=lane/4, slot=lane%4;
     const int row=blockIdx.y*16 + quad;
     const int first_col=(blockIdx.x*4+threadIdx.x/32)*32;
     if (first_col>=n) return;
     const int e=blockIdx.z;
-    a+=(size_t)e*m*(k/8); b+=(size_t)e*n*(k/8);
-    sa+=(size_t)e*m*(k/64); sb+=(size_t)e*n*(k/64);
+    const int64_t expert=Indexed ? expert_ids[e] : e;
+    if (Indexed && (expert<0 || expert>=expert_count)) return;
+    a+=(size_t)e*m*(k/8); b+=(size_t)expert*n*(k/8);
+    sa+=(size_t)e*m*(k/64); sb+=(size_t)expert*n*(k/64);
     out+=(size_t)e*m*n;
     float acc[4][4]={};
     for (int t=0;t<k/64;t++) {
@@ -77,7 +81,7 @@ __global__ void grouped_nvfp4_wide(const uint32_t* a, const uint32_t* b,
                 : "r"(a0),"r"(a1),"r"(a2),"r"(a3),"r"(b[br]),"r"(b[br+4]),"r"(as),"r"(bs));
         }
     }
-    float g=ga[e]*gb[e];
+    float g=ga[e]*gb[expert];
     #pragma unroll
     for(int f=0;f<4;f++) {
         #pragma unroll
@@ -88,13 +92,24 @@ __global__ void grouped_nvfp4_wide(const uint32_t* a, const uint32_t* b,
     }
 }
 
+extern "C" int launch_indexed(const void* a,const void* b,const void* sa,const void* sb,
+                              const void* ga,const void* gb,const void* ids,void* out,
+                              int assignments,int experts,int n,int k,cudaStream_t stream) {
+    if (assignments<1 || assignments>65535 || experts<1 || n<32 || n%32 || k<64 || k%64)
+        return cudaErrorInvalidValue;
+    grouped_nvfp4_wide<true><<<dim3((n+127)/128,1,assignments),128,0,stream>>>(
+        (const uint32_t*)a,(const uint32_t*)b,(const uint32_t*)sa,(const uint32_t*)sb,
+        (const float*)ga,(const float*)gb,(__nv_bfloat16*)out,1,n,k,(const int64_t*)ids,experts);
+    return cudaGetLastError();
+}
+
 extern "C" int launch(const void* a,const void* b,const void* sa,const void* sb,
                       const void* ga,const void* gb,void* out,int e,int m,int n,int k,
                       cudaStream_t stream) {
     if (e<=0 || e>65535 || m<0 || n<=0 || n%8 || k<=0 || k%64) return cudaErrorInvalidValue;
     if (!m) return cudaSuccess;
     if (n%32==0) {
-        grouped_nvfp4_wide<<<dim3((n+127)/128,(m+15)/16,e),128,0,stream>>>(
+        grouped_nvfp4_wide<false><<<dim3((n+127)/128,(m+15)/16,e),128,0,stream>>>(
             (const uint32_t*)a,(const uint32_t*)b,(const uint32_t*)sa,(const uint32_t*)sb,
             (const float*)ga,(const float*)gb,(__nv_bfloat16*)out,m,n,k);
         return cudaGetLastError();
@@ -106,6 +121,7 @@ extern "C" int launch(const void* a,const void* b,const void* sa,const void* sb,
 }
 #include <cuda_fp8.h>
 #include <cuda_fp4.h>
+#include <math_constants.h>
 
 // One thread owns one complete 16-value NVFP4 block and its scale.
 __global__ void pack16(const __nv_bfloat16* x, uint8_t* q, uint8_t* scales,
@@ -133,5 +149,26 @@ extern "C" int pack(const void* x,void* q,void* scales,const void* g,
     if (!count) return cudaSuccess;
     pack16<<<(count+127)/128,128,0,stream>>>((const __nv_bfloat16*)x,(uint8_t*)q,
         (uint8_t*)scales,(const float*)g,blocks_per_expert,count);
+    return cudaGetLastError();
+}
+
+#include "inkling_pack.cuh"
+
+extern "C" int pack_tokens(const void* x, void* q, void* s, void* g,
+                           int rows, int cols, cudaStream_t stream) {
+    if (rows <= 0 || cols <= 0 || cols % 16) return cudaErrorInvalidValue;
+    pack_token_46<1><<<rows, 128, 0, stream>>>(
+        static_cast<const __nv_bfloat16*>(x), static_cast<uint8_t*>(q),
+        static_cast<uint8_t*>(s), static_cast<float*>(g), cols, nullptr, LinearTokenScale{});
+    return cudaGetLastError();
+}
+
+extern "C" int pack_routed_tokens(const void* x, void* q, void* s, void* g,
+                                  const int64_t* restore, int rows, int cols,
+                                  cudaStream_t stream) {
+    if (!restore || rows <= 0 || cols <= 0 || cols % 16) return cudaErrorInvalidValue;
+    pack_token_46<8><<<rows, 128, 0, stream>>>(
+        static_cast<const __nv_bfloat16*>(x), static_cast<uint8_t*>(q),
+        static_cast<uint8_t*>(s), static_cast<float*>(g), cols, restore, LinearTokenScale{});
     return cudaGetLastError();
 }

@@ -1,0 +1,6 @@
+test_topk_weight_gather (test_inkling_elementwise.ElementwiseTests.test_topk_weight_gather) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.401s
+
+OK

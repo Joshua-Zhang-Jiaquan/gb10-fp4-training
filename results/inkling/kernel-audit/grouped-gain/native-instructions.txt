@@ -1,0 +1,2 @@
+        /*9cf0*/                   OMMA.SF.16864.F32.E2M1.E2M1.UE4M3.4X R4, R88, R92.reuse, R4, R0, R8.reuse, URZ ;        /* 0x7088005c5804747f */
+Static OMMA.SF.E2M1 instructions 64

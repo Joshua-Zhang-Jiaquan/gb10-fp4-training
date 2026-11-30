@@ -1,0 +1,38 @@
+[
+  {
+    "run": "bench-b1",
+    "reason": "CUDA allocation failed",
+    "torch_allocated": "78.14 GiB",
+    "attempted": "270.00 MiB"
+  },
+  {
+    "run": "bench-b1-fused",
+    "reason": "CUDA allocation failed",
+    "torch_allocated": "67.03 GiB",
+    "attempted": "216.00 MiB"
+  },
+  {
+    "run": "matched-bf16-b1",
+    "reason": "CUDA allocation failed",
+    "torch_allocated": "68.51 GiB",
+    "attempted": "1.05 GiB"
+  },
+  {
+    "run": "matched-bf16-b2",
+    "reason": "CUDA allocation failed",
+    "torch_allocated": "67.99 GiB",
+    "attempted": "444.00 MiB"
+  },
+  {
+    "run": "matched-bf16-b4",
+    "reason": "CUDA allocation failed",
+    "torch_allocated": "65.79 GiB",
+    "attempted": "1.34 GiB"
+  },
+  {
+    "run": "matched-bf16-b4-ckpt",
+    "reason": "CUDA allocation failed",
+    "torch_allocated": "64.65 GiB",
+    "attempted": "2.10 GiB"
+  }
+]

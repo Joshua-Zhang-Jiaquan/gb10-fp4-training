@@ -1,0 +1,89 @@
+{
+  "batch": 1,
+  "prompt_tokens": 512,
+  "feature": "lookup-scalar",
+  "new_tokens": 32,
+  "checkpoint_manifest_sha256": "719c99146dd8ed7b888aa7f7fcd0d5301757753267854b047f4e84f290f13611",
+  "prompt_ids_sha256": "911e92a23fe55485623f4b6fc9e28c55eb39dcbf6317b88d3f1aad0e5341d237",
+  "correctness": {
+    "max_abs": 0.0,
+    "relative_l2": 0.0,
+    "all_top1_equal": true,
+    "identical_logits": true,
+    "positions_per_sequence": 9,
+    "logits_compared": 1800522
+  },
+  "trials": [
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 32,
+      "ttft_s": 1.3145064960008312,
+      "prefill_tokens_s": 389.49978684599535,
+      "decode_tokens_s": 2.918218799821414,
+      "end_to_end_s": 11.937424833000478,
+      "lookup-scalar": false,
+      "repeat": 1
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 32,
+      "ttft_s": 1.1678510689998802,
+      "prefill_tokens_s": 438.41206605090883,
+      "decode_tokens_s": 3.3541383364421113,
+      "end_to_end_s": 10.410165156999938,
+      "lookup-scalar": true,
+      "repeat": 1
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 32,
+      "ttft_s": 1.2244948919997114,
+      "prefill_tokens_s": 418.1315931533675,
+      "decode_tokens_s": 3.192857898391927,
+      "end_to_end_s": 10.93366485399929,
+      "lookup-scalar": true,
+      "repeat": 2
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 32,
+      "ttft_s": 1.319161419000011,
+      "prefill_tokens_s": 388.1253595091654,
+      "decode_tokens_s": 3.1028296323091955,
+      "end_to_end_s": 11.310041897000701,
+      "lookup-scalar": false,
+      "repeat": 2
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 32,
+      "ttft_s": 1.3501856679995399,
+      "prefill_tokens_s": 379.20710620383693,
+      "decode_tokens_s": 3.2016213284709742,
+      "end_to_end_s": 11.032779835000838,
+      "lookup-scalar": false,
+      "repeat": 3
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 32,
+      "ttft_s": 1.1823096690004604,
+      "prefill_tokens_s": 433.05067481419763,
+      "decode_tokens_s": 3.113321157147751,
+      "end_to_end_s": 11.139522059000228,
+      "lookup-scalar": true,
+      "repeat": 3
+    }
+  ],
+  "median_decode_tokens_s": {
+    "eager": 3.1028296323091955,
+    "lookup-scalar": 3.192857898391927
+  },
+  "median_decode_speedup": 1.0290148918088458
+}

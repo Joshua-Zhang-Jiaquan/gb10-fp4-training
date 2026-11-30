@@ -1,0 +1,9923 @@
+{
+  "loss": 2.5705318450927734,
+  "checkpoint_regions": "residuals-4",
+  "tiled_adapter": "serial",
+  "fused_rms": "ordered-apply",
+  "fused_sink": true,
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "forward": [
+    {
+      "operator": "aten.mm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        2048,
+        4608
+      ],
+      "input_strides": [
+        4608,
+        1
+      ],
+      "rhs": [
+        [
+          4608,
+          64
+        ],
+        [
+          1,
+          4608
+        ]
+      ],
+      "calls": 96,
+      "logical_output_bytes": 25165824,
+      "stream_ms": 133.471136033535
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 280,
+      "logical_output_bytes": 5284823040,
+      "stream_ms": 124.4585919380188
+    },
+    {
+      "operator": "aten.convolution.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        2304,
+        512
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 1822556160,
+      "stream_ms": 112.40620756149292
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 312,
+      "logical_output_bytes": 5888802816,
+      "stream_ms": 111.27103977650404
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        2304
+      ],
+      "input_strides": [
+        4718592,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          1,
+          2304,
+          16
+        ],
+        [
+          2304,
+          1,
+          2304
+        ]
+      ],
+      "calls": 240,
+      "logical_output_bytes": 15728640,
+      "stream_ms": 93.29900820553303
+    },
+    {
+      "operator": "aten.mm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        64
+      ],
+      "input_strides": [
+        64,
+        1
+      ],
+      "rhs": [
+        [
+          64,
+          2304
+        ],
+        [
+          1,
+          64
+        ]
+      ],
+      "calls": 192,
+      "logical_output_bytes": 3623878656,
+      "stream_ms": 90.95254465937614
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 316,
+      "logical_output_bytes": 2982150144,
+      "stream_ms": 88.65849638730288
+    },
+    {
+      "operator": "aten.index_select.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        2048,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 3623878656,
+      "stream_ms": 85.13782346248627
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        24,
+        512,
+        512
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 2415919104,
+      "stream_ms": 82.53395146131516
+    },
+    {
+      "operator": "aten._softmax.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        24,
+        512,
+        513
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 4841275392,
+      "stream_ms": 75.24697589874268
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 186,
+      "logical_output_bytes": 3510632448,
+      "stream_ms": 63.83849585056305
+    },
+    {
+      "operator": "aten.cat.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 3623878656,
+      "stream_ms": 63.29932799935341
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        96,
+        512,
+        512
+      ],
+      "input_strides": [
+        262144,
+        512,
+        1
+      ],
+      "rhs": [
+        [
+          96,
+          512,
+          128
+        ],
+        [
+          65536,
+          128,
+          1
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 603979776,
+      "stream_ms": 62.865663945674896
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        96,
+        512,
+        128
+      ],
+      "input_strides": [
+        65536,
+        128,
+        1
+      ],
+      "rhs": [
+        [
+          96,
+          128,
+          512
+        ],
+        [
+          65536,
+          1,
+          128
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 2415919104,
+      "stream_ms": 62.53539192676544
+    },
+    {
+      "operator": "aten.mm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        49152,
+        16
+      ],
+      "input_strides": [
+        16,
+        1
+      ],
+      "rhs": [
+        [
+          16,
+          1024
+        ],
+        [
+          1024,
+          1
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 4831838208,
+      "stream_ms": 55.779487669467926
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        4608
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 1811939328,
+      "stream_ms": 54.33926406502724
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        1,
+        3
+      ],
+      "input_strides": [
+        3,
+        3,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          3,
+          2304
+        ],
+        [
+          6912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 33,
+      "logical_output_bytes": 622854144,
+      "stream_ms": 53.31113576889038
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        3072
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 2415919104,
+      "stream_ms": 46.7742078602314
+    },
+    {
+      "operator": "aten.clone.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 24,
+      "logical_output_bytes": 1811939328,
+      "stream_ms": 46.49900817871094
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        1,
+        4
+      ],
+      "input_strides": [
+        4,
+        4,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          4,
+          2304
+        ],
+        [
+          9216,
+          2304,
+          1
+        ]
+      ],
+      "calls": 31,
+      "logical_output_bytes": 585105408,
+      "stream_ms": 45.667776346206665
+    },
+    {
+      "operator": "aten.tanh.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 192,
+      "logical_output_bytes": 3623878656,
+      "stream_ms": 40.99302381277084
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        24,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 104,
+      "logical_output_bytes": 2617245696,
+      "stream_ms": 39.364511892199516
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        256,
+        200058
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 8,
+      "logical_output_bytes": 1638875136,
+      "stream_ms": 37.98012852668762
+    },
+    {
+      "operator": "aten.clone.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        8,
+        3,
+        512,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 1207959552,
+      "stream_ms": 37.190464317798615
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        3072
+      ],
+      "input_strides": [
+        6291456,
+        3072,
+        1
+      ],
+      "rhs": [
+        [
+          1,
+          3072,
+          16
+        ],
+        [
+          3072,
+          1,
+          3072
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 3145728,
+      "stream_ms": 34.95254421234131
+    },
+    {
+      "operator": "aten.pow.Tensor_Scalar",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 120,
+      "logical_output_bytes": 2264924160,
+      "stream_ms": 33.950336039066315
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        256,
+        200058
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 8,
+      "logical_output_bytes": 1638875136,
+      "stream_ms": 33.74310374259949
+    },
+    {
+      "operator": "aten.cat.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        3,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 36,
+      "logical_output_bytes": 2038431744,
+      "stream_ms": 33.65686398744583
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3072
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 1207959552,
+      "stream_ms": 33.16867184638977
+    },
+    {
+      "operator": "aten.cat.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        2,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 42,
+      "logical_output_bytes": 1698693120,
+      "stream_ms": 32.374656021595
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        24,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 56,
+      "logical_output_bytes": 1409286144,
+      "stream_ms": 32.296544045209885
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 1811939328,
+      "stream_ms": 29.76294405013323
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        4,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 16,
+      "logical_output_bytes": 1207959552,
+      "stream_ms": 29.515647888183594
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3072
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 603979776,
+      "stream_ms": 27.490335762500763
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        4,
+        2
+      ],
+      "input_strides": [
+        8,
+        2,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2,
+          2304
+        ],
+        [
+          4608,
+          2304,
+          1
+        ]
+      ],
+      "calls": 24,
+      "logical_output_bytes": 1811939328,
+      "stream_ms": 26.708032190799713
+    },
+    {
+      "operator": "aten.tanh.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        256,
+        200058
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 8,
+      "logical_output_bytes": 1638875136,
+      "stream_ms": 25.929983854293823
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        1,
+        2304
+      ],
+      "input_strides": [
+        0,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          4
+        ],
+        [
+          9216,
+          1,
+          2304
+        ]
+      ],
+      "calls": 31,
+      "logical_output_bytes": 1015808,
+      "stream_ms": 25.330751657485962
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        256,
+        200058
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 8,
+      "logical_output_bytes": 1638875136,
+      "stream_ms": 24.88057577610016
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        2,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 32,
+      "logical_output_bytes": 1207959552,
+      "stream_ms": 24.56352013349533
+    },
+    {
+      "operator": "aten.sub.Tensor",
+      "dtype": "torch.int32",
+      "input_shape": [
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 144,
+      "logical_output_bytes": 73728,
+      "stream_ms": 22.91974439425394
+    },
+    {
+      "operator": "aten.mm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        2304
+      ],
+      "input_strides": [
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2304,
+          128
+        ],
+        [
+          1,
+          2304
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 50331648,
+      "stream_ms": 22.523679971694946
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        3,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 18,
+      "logical_output_bytes": 1019215872,
+      "stream_ms": 22.03865611553192
+    },
+    {
+      "operator": "aten.cat.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        1,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 44,
+      "logical_output_bytes": 943718400,
+      "stream_ms": 21.76700796186924
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        24,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 56,
+      "logical_output_bytes": 176160768,
+      "stream_ms": 21.598400013521314
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        1,
+        2304
+      ],
+      "input_strides": [
+        0,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          3
+        ],
+        [
+          6912,
+          1,
+          2304
+        ]
+      ],
+      "calls": 33,
+      "logical_output_bytes": 811008,
+      "stream_ms": 21.14643205702305
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        1,
+        5
+      ],
+      "input_strides": [
+        5,
+        5,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          5,
+          2304
+        ],
+        [
+          11520,
+          2304,
+          1
+        ]
+      ],
+      "calls": 11,
+      "logical_output_bytes": 207618048,
+      "stream_ms": 20.865696012973785
+    },
+    {
+      "operator": "aten.mm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        2048,
+        2304
+      ],
+      "input_strides": [
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2304,
+          24
+        ],
+        [
+          1,
+          2304
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 4718592,
+      "stream_ms": 20.470400035381317
+    },
+    {
+      "operator": "aten.convolution.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        1024,
+        512
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 80,
+      "logical_output_bytes": 675020800,
+      "stream_ms": 20.422079980373383
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128,
+        4
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 16,
+      "logical_output_bytes": 536870912,
+      "stream_ms": 19.57823997735977
+    },
+    {
+      "operator": "aten.cat.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        4,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 12,
+      "logical_output_bytes": 849346560,
+      "stream_ms": 19.461823880672455
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        1,
+        2
+      ],
+      "input_strides": [
+        2,
+        2,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2,
+          2304
+        ],
+        [
+          4608,
+          2304,
+          1
+        ]
+      ],
+      "calls": 13,
+      "logical_output_bytes": 245366784,
+      "stream_ms": 19.269920110702515
+    },
+    {
+      "operator": "aten.clone.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        24,
+        512,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 603979776,
+      "stream_ms": 18.68787196278572
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        5,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 6,
+      "logical_output_bytes": 566231040,
+      "stream_ms": 18.541599988937378
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        24,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 56,
+      "logical_output_bytes": 704643072,
+      "stream_ms": 18.143360003829002
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        2048,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 905969664,
+      "stream_ms": 17.146368011832237
+    },
+    {
+      "operator": "aten.clone.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        24,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 603979776,
+      "stream_ms": 16.807360023260117
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        3072
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 1207959552,
+      "stream_ms": 15.782687991857529
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 805306368,
+      "stream_ms": 15.128160040825605
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        203,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          203,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 6,
+      "logical_output_bytes": 4988928,
+      "stream_ms": 14.881823897361755
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        4,
+        2304
+      ],
+      "input_strides": [
+        0,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          2
+        ],
+        [
+          4608,
+          1,
+          2304
+        ]
+      ],
+      "calls": 24,
+      "logical_output_bytes": 1572864,
+      "stream_ms": 13.143519878387451
+    },
+    {
+      "operator": "aten.index_select.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        128,
+        16,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 715235328,
+      "stream_ms": 12.967551954090595
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1024
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 402653184,
+      "stream_ms": 12.616384018212557
+    },
+    {
+      "operator": "aten.clone.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        3,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 8,
+      "logical_output_bytes": 452984832,
+      "stream_ms": 12.305343985557556
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        3072
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 1207959552,
+      "stream_ms": 12.1258878223598
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 296,
+      "logical_output_bytes": 1184,
+      "stream_ms": 11.691679952200502
+    },
+    {
+      "operator": "aten.sum.dim_IntList",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128,
+        4
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 16,
+      "logical_output_bytes": 134217728,
+      "stream_ms": 11.457056015729904
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1024
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 805306368,
+      "stream_ms": 10.81891206651926
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        1,
+        2304
+      ],
+      "input_strides": [
+        0,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          5
+        ],
+        [
+          11520,
+          1,
+          2304
+        ]
+      ],
+      "calls": 11,
+      "logical_output_bytes": 450560,
+      "stream_ms": 10.356384009122849
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1024
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 805306368,
+      "stream_ms": 10.355584103614092
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        1024
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 402653184,
+      "stream_ms": 10.201056028716266
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        205,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          205,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 5,
+      "logical_output_bytes": 4198400,
+      "stream_ms": 9.918464124202728
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        200,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          200,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 5,
+      "logical_output_bytes": 4096000,
+      "stream_ms": 9.67087984085083
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.int64",
+      "input_shape": [
+        16384
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 6291456,
+      "stream_ms": 9.34518403490074
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 88,
+      "logical_output_bytes": 738197504,
+      "stream_ms": 9.019680013880134
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.int32",
+      "input_shape": [
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 24576,
+      "stream_ms": 8.929887973703444
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        211,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          211,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1728512,
+      "stream_ms": 8.657504081726074
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 452984832,
+      "stream_ms": 8.492031946778297
+    },
+    {
+      "operator": "aten.sum.dim_IntList",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        8
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 393216,
+      "stream_ms": 8.086143975611776
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 88,
+      "logical_output_bytes": 369098752,
+      "stream_ms": 8.080512050539255
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        1024
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 402653184,
+      "stream_ms": 8.074912033975124
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        1024
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 805306368,
+      "stream_ms": 7.603968005627394
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        16
+      ],
+      "input_strides": [
+        32768,
+        16,
+        1
+      ],
+      "rhs": [
+        [
+          1,
+          16,
+          3072
+        ],
+        [
+          16,
+          1,
+          16
+        ]
+      ],
+      "calls": 96,
+      "logical_output_bytes": 1207959552,
+      "stream_ms": 7.482719913125038
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        16
+      ],
+      "input_strides": [
+        32768,
+        16,
+        1
+      ],
+      "rhs": [
+        [
+          1,
+          16,
+          1024
+        ],
+        [
+          16,
+          1,
+          16
+        ]
+      ],
+      "calls": 96,
+      "logical_output_bytes": 402653184,
+      "stream_ms": 6.900352003052831
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 12,
+      "logical_output_bytes": 226492416,
+      "stream_ms": 6.601855993270874
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        204,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          204,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 3342336,
+      "stream_ms": 6.58243191242218
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        204,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          204,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 3342336,
+      "stream_ms": 6.241984009742737
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        203,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          203,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 6,
+      "logical_output_bytes": 4988928,
+      "stream_ms": 6.112416088581085
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        208,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          208,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 2555904,
+      "stream_ms": 5.853760004043579
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        1,
+        2304
+      ],
+      "input_strides": [
+        0,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          2
+        ],
+        [
+          4608,
+          1,
+          2304
+        ]
+      ],
+      "calls": 13,
+      "logical_output_bytes": 212992,
+      "stream_ms": 5.837408006191254
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        205,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          205,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 5,
+      "logical_output_bytes": 4198400,
+      "stream_ms": 5.569984078407288
+    },
+    {
+      "operator": "aten.mean.dim",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 120,
+      "logical_output_bytes": 983040,
+      "stream_ms": 5.148959994316101
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        209,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          209,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1712128,
+      "stream_ms": 4.92195200920105
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        199,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          199,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 2445312,
+      "stream_ms": 4.595935881137848
+    },
+    {
+      "operator": "aten.mm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        2048,
+        2304
+      ],
+      "input_strides": [
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2304,
+          32
+        ],
+        [
+          1,
+          2304
+        ]
+      ],
+      "calls": 16,
+      "logical_output_bytes": 2097152,
+      "stream_ms": 4.575295999646187
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        201,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          201,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1646592,
+      "stream_ms": 4.5208001136779785
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        206,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          206,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1687552,
+      "stream_ms": 4.371648073196411
+    },
+    {
+      "operator": "aten.index.Tensor",
+      "dtype": "torch.int32",
+      "input_shape": [
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 6291456,
+      "stream_ms": 4.215456057805568
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        210,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          210,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1720320,
+      "stream_ms": 4.173151969909668
+    },
+    {
+      "operator": "aten.index_select.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        128,
+        16,
+        1152
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 357617664,
+      "stream_ms": 4.137984050437808
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        3,
+        4
+      ],
+      "input_strides": [
+        12,
+        4,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          4,
+          2304
+        ],
+        [
+          9216,
+          2304,
+          1
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 169869312,
+      "stream_ms": 4.076735973358154
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        200,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          200,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 5,
+      "logical_output_bytes": 4096000,
+      "stream_ms": 3.8483840227127075
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        3,
+        3
+      ],
+      "input_strides": [
+        9,
+        3,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          3,
+          2304
+        ],
+        [
+          6912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 169869312,
+      "stream_ms": 3.4804800152778625
+    },
+    {
+      "operator": "aten.pow.Tensor_Scalar",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 40,
+      "logical_output_bytes": 335544320,
+      "stream_ms": 3.242367994040251
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        16
+      ],
+      "input_strides": [
+        32768,
+        16,
+        1
+      ],
+      "rhs": [
+        [
+          1,
+          16,
+          2304
+        ],
+        [
+          16,
+          1,
+          16
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 452984832,
+      "stream_ms": 2.970527973026037
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        174,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          174,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 712704,
+      "stream_ms": 2.9517760276794434
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        196,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          196,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1605632,
+      "stream_ms": 2.9312000274658203
+    },
+    {
+      "operator": "aten.mean.dim",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 40,
+      "logical_output_bytes": 2621440,
+      "stream_ms": 2.914656013250351
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        210,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          210,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1720320,
+      "stream_ms": 2.8584319353103638
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        193,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          193,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 790528,
+      "stream_ms": 2.8282558917999268
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        199,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          199,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 2445312,
+      "stream_ms": 2.81004798412323
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        207,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          207,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1695744,
+      "stream_ms": 2.5107200145721436
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        208,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          208,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 2555904,
+      "stream_ms": 2.51065593957901
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        3,
+        2304
+      ],
+      "input_strides": [
+        0,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          4
+        ],
+        [
+          9216,
+          1,
+          2304
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 294912,
+      "stream_ms": 2.4761279821395874
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        201,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          201,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1646592,
+      "stream_ms": 2.4616000056266785
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 120,
+      "logical_output_bytes": 983040,
+      "stream_ms": 2.404223993886262
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 452984832,
+      "stream_ms": 2.3189440071582794
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        8,
+        128,
+        4
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 16,
+      "logical_output_bytes": 536870912,
+      "stream_ms": 2.2935680150985718
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        1,
+        512
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 16,
+      "logical_output_bytes": 32768,
+      "stream_ms": 2.256928033893928
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.int64",
+      "input_shape": [
+        16384
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 6291456,
+      "stream_ms": 2.2224959938321263
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 3145728,
+      "stream_ms": 2.1845120205543935
+    },
+    {
+      "operator": "aten.constant_pad_nd.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        1024,
+        512
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 16,
+      "logical_output_bytes": 135004160,
+      "stream_ms": 2.13900800794363
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.int32",
+      "input_shape": [
+        16384
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 6291456,
+      "stream_ms": 2.115296013187617
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        196,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          196,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1605632,
+      "stream_ms": 2.0893120169639587
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        1,
+        512
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 16,
+      "logical_output_bytes": 32768,
+      "stream_ms": 2.0603200010955334
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        180,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          180,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 737280,
+      "stream_ms": 2.0252480506896973
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        202,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          202,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1654784,
+      "stream_ms": 2.022271990776062
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        174,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          174,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 712704,
+      "stream_ms": 1.9989759922027588
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        209,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          209,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1712128,
+      "stream_ms": 1.9284159541130066
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        8
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 3145728,
+      "stream_ms": 1.8714879751205444
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        197,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          197,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 806912,
+      "stream_ms": 1.8636480569839478
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        3,
+        2304
+      ],
+      "input_strides": [
+        0,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          3
+        ],
+        [
+          6912,
+          1,
+          2304
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 221184,
+      "stream_ms": 1.7859520018100739
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        24,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 56,
+      "logical_output_bytes": 88080384,
+      "stream_ms": 1.7524160044267774
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 88,
+      "logical_output_bytes": 5767168,
+      "stream_ms": 1.7460799755062908
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        24,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 104,
+      "logical_output_bytes": 327155712,
+      "stream_ms": 1.7223680247552693
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        211,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          211,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1728512,
+      "stream_ms": 1.6791679859161377
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        202,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          202,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1654784,
+      "stream_ms": 1.6648959517478943
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        3,
+        5
+      ],
+      "input_strides": [
+        15,
+        5,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          5,
+          2304
+        ],
+        [
+          11520,
+          2304,
+          1
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 56623104,
+      "stream_ms": 1.5439039468765259
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        207,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          207,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1695744,
+      "stream_ms": 1.4261760115623474
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        180,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          180,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 737280,
+      "stream_ms": 1.4240000247955322
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        195,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          195,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 798720,
+      "stream_ms": 1.257215976715088
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        198,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          198,
+          2304,
+          16
+        ],
+        [
+          36864,
+          1,
+          2304
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 811008,
+      "stream_ms": 1.0285120010375977
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        206,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          206,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1687552,
+      "stream_ms": 0.9867839813232422
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        64
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 50331648,
+      "stream_ms": 0.9411200061440468
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        3,
+        2304
+      ],
+      "input_strides": [
+        0,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          5
+        ],
+        [
+          11520,
+          1,
+          2304
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 122880,
+      "stream_ms": 0.9318400025367737
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        193,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          193,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 790528,
+      "stream_ms": 0.9097599983215332
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        195,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          195,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 798720,
+      "stream_ms": 0.90447998046875
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.int64",
+      "input_shape": [
+        1,
+        512
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 16,
+      "logical_output_bytes": 32768,
+      "stream_ms": 0.8998719877563417
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        3,
+        2
+      ],
+      "input_strides": [
+        6,
+        2,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2,
+          2304
+        ],
+        [
+          4608,
+          2304,
+          1
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 56623104,
+      "stream_ms": 0.841152012348175
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        8
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 3145728,
+      "stream_ms": 0.8293440116103739
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 393216,
+      "stream_ms": 0.8015680008102208
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        16
+      ],
+      "input_strides": [
+        32768,
+        16,
+        1
+      ],
+      "rhs": [
+        [
+          1,
+          16,
+          384
+        ],
+        [
+          16,
+          1,
+          16
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 75497472,
+      "stream_ms": 0.7912000035867095
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        197,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          197,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 806912,
+      "stream_ms": 0.7428159713745117
+    },
+    {
+      "operator": "aten.sub.Tensor",
+      "dtype": "torch.int64",
+      "input_shape": [
+        16384
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 6291456,
+      "stream_ms": 0.6920640007592738
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        24,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 73728,
+      "stream_ms": 0.6805120036005974
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        24,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 18874368,
+      "stream_ms": 0.6718080034479499
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        24,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 589824,
+      "stream_ms": 0.6301760021597147
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        24,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 18874368,
+      "stream_ms": 0.5361599975731224
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 50331648,
+      "stream_ms": 0.5239999960176647
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.int64",
+      "input_shape": [
+        512
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 9,
+      "logical_output_bytes": 36864,
+      "stream_ms": 0.5072320057079196
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        198,
+        128,
+        1152
+      ],
+      "input_strides": [
+        147456,
+        1152,
+        1
+      ],
+      "rhs": [
+        [
+          198,
+          1152,
+          16
+        ],
+        [
+          18432,
+          1,
+          1152
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 811008,
+      "stream_ms": 0.48764801025390625
+    },
+    {
+      "operator": "aten.constant_pad_nd.default",
+      "dtype": "torch.int32",
+      "input_shape": [
+        127
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 24576,
+      "stream_ms": 0.36694399919360876
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        384
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 75497472,
+      "stream_ms": 0.3624320039525628
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        384
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 75497472,
+      "stream_ms": 0.3149119964800775
+    },
+    {
+      "operator": "aten.clone.default",
+      "dtype": "torch.int64",
+      "input_shape": [
+        4,
+        512
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 2,
+      "logical_output_bytes": 32768,
+      "stream_ms": 0.2910719960927963
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        1024
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 16,
+      "logical_output_bytes": 262144,
+      "stream_ms": 0.24646399496123195
+    },
+    {
+      "operator": "aten.cat.default",
+      "dtype": "torch.int64",
+      "input_shape": [
+        4,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 2,
+      "logical_output_bytes": 32832,
+      "stream_ms": 0.20124799385666847
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        3,
+        2304
+      ],
+      "input_strides": [
+        0,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          2
+        ],
+        [
+          4608,
+          1,
+          2304
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 49152,
+      "stream_ms": 0.19049599766731262
+    },
+    {
+      "operator": "aten.where.self",
+      "dtype": "torch.bool",
+      "input_shape": [
+        4,
+        1,
+        512,
+        512
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 2,
+      "logical_output_bytes": 4194304,
+      "stream_ms": 0.17827199399471283
+    },
+    {
+      "operator": "aten.cat.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        0,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 2,
+      "logical_output_bytes": 18874368,
+      "stream_ms": 0.1732800006866455
+    },
+    {
+      "operator": "aten.sub.Tensor",
+      "dtype": "torch.int64",
+      "input_shape": [
+        4,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 2,
+      "logical_output_bytes": 64,
+      "stream_ms": 0.1480639949440956
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        32
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 16,
+      "logical_output_bytes": 4194304,
+      "stream_ms": 0.13673599949106574
+    },
+    {
+      "operator": "aten._softmax.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1,
+        3
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 33,
+      "logical_output_bytes": 811008,
+      "stream_ms": 0.1259200016502291
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.int64",
+      "input_shape": [
+        1,
+        512
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 16,
+      "logical_output_bytes": 65536,
+      "stream_ms": 0.1246720002964139
+    },
+    {
+      "operator": "aten._softmax.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1,
+        4
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 31,
+      "logical_output_bytes": 1015808,
+      "stream_ms": 0.12147200084291399
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1,
+        3
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 33,
+      "logical_output_bytes": 811008,
+      "stream_ms": 0.12063999893143773
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1,
+        4
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 31,
+      "logical_output_bytes": 1015808,
+      "stream_ms": 0.11043199943378568
+    },
+    {
+      "operator": "aten.sub.Tensor",
+      "dtype": "torch.int64",
+      "input_shape": [
+        4,
+        512
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 2,
+      "logical_output_bytes": 32768,
+      "stream_ms": 0.0912959985435009
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        4,
+        2
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 24,
+      "logical_output_bytes": 1572864,
+      "stream_ms": 0.08812799979932606
+    },
+    {
+      "operator": "aten._softmax.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        4,
+        2
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 24,
+      "logical_output_bytes": 1572864,
+      "stream_ms": 0.08736000116914511
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        1,
+        512
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 16,
+      "logical_output_bytes": 32768,
+      "stream_ms": 0.0673599997535348
+    },
+    {
+      "operator": "aten._softmax.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1,
+        5
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 11,
+      "logical_output_bytes": 450560,
+      "stream_ms": 0.058687999844551086
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1,
+        5
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 11,
+      "logical_output_bytes": 450560,
+      "stream_ms": 0.05081599950790405
+    },
+    {
+      "operator": "aten.sub.Tensor",
+      "dtype": "torch.int64",
+      "input_shape": [
+        1,
+        1,
+        512,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 1,
+      "logical_output_bytes": 4096,
+      "stream_ms": 0.049247998744249344
+    },
+    {
+      "operator": "aten._softmax.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1,
+        2
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 13,
+      "logical_output_bytes": 212992,
+      "stream_ms": 0.04489600006490946
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1,
+        2
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 13,
+      "logical_output_bytes": 212992,
+      "stream_ms": 0.044287999626249075
+    },
+    {
+      "operator": "aten.sub.Tensor",
+      "dtype": "torch.int64",
+      "input_shape": [
+        512,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 2,
+      "logical_output_bytes": 4194304,
+      "stream_ms": 0.021472000516951084
+    },
+    {
+      "operator": "aten.index.Tensor",
+      "dtype": "torch.uint8",
+      "input_shape": [
+        201024,
+        1152
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 1,
+      "logical_output_bytes": 2359296,
+      "stream_ms": 0.013663999736309052
+    },
+    {
+      "operator": "aten._softmax.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        3
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 3,
+      "logical_output_bytes": 221184,
+      "stream_ms": 0.010912000201642513
+    },
+    {
+      "operator": "aten._softmax.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        4
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 3,
+      "logical_output_bytes": 294912,
+      "stream_ms": 0.010880000190809369
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        4
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 3,
+      "logical_output_bytes": 294912,
+      "stream_ms": 0.01004799990914762
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        3
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 3,
+      "logical_output_bytes": 221184,
+      "stream_ms": 0.009791999822482467
+    },
+    {
+      "operator": "aten.index.Tensor",
+      "dtype": "torch.uint8",
+      "input_shape": [
+        201024,
+        144
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 1,
+      "logical_output_bytes": 294912,
+      "stream_ms": 0.00687999976798892
+    },
+    {
+      "operator": "aten.sum.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        8
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 1,
+      "logical_output_bytes": 4,
+      "stream_ms": 0.006144000217318535
+    },
+    {
+      "operator": "aten._softmax.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        2
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 1,
+      "logical_output_bytes": 49152,
+      "stream_ms": 0.0037440001033246517
+    },
+    {
+      "operator": "aten._softmax.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        5
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 1,
+      "logical_output_bytes": 122880,
+      "stream_ms": 0.003648000070825219
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 1,
+      "logical_output_bytes": 4,
+      "stream_ms": 0.003648000070825219
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        5
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 1,
+      "logical_output_bytes": 122880,
+      "stream_ms": 0.0033919999841600657
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        2
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 1,
+      "logical_output_bytes": 49152,
+      "stream_ms": 0.0031999999191612005
+    }
+  ],
+  "backward": [
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 740,
+      "logical_output_bytes": 13967032320,
+      "stream_ms": 382.06051237881184
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 756,
+      "logical_output_bytes": 14269022208,
+      "stream_ms": 331.3015043735504
+    },
+    {
+      "operator": "aten._softmax_backward_data.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        24,
+        512,
+        513
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 4841275392,
+      "stream_ms": 240.60636973381042
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        4,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 68,
+      "logical_output_bytes": 5133828096,
+      "stream_ms": 137.14889693260193
+    },
+    {
+      "operator": "aten.clone.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        24,
+        1024
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 4831838208,
+      "stream_ms": 137.07446444034576
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 316,
+      "logical_output_bytes": 5964300288,
+      "stream_ms": 132.1392641365528
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2304,
+        2048
+      ],
+      "input_strides": [
+        4718592,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          1,
+          2048,
+          16
+        ],
+        [
+          32768,
+          16,
+          1
+        ]
+      ],
+      "calls": 240,
+      "logical_output_bytes": 17694720,
+      "stream_ms": 106.69971159100533
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        2304,
+        4
+      ],
+      "input_strides": [
+        0,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          2048,
+          4,
+          2
+        ],
+        [
+          8,
+          2,
+          1
+        ]
+      ],
+      "calls": 24,
+      "logical_output_bytes": 905969664,
+      "stream_ms": 102.63708806037903
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 72,
+      "logical_output_bytes": 4076863488,
+      "stream_ms": 101.95209610462189
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        4608
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 3623878656,
+      "stream_ms": 91.5716803073883
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        16384,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 3623878656,
+      "stream_ms": 90.33436816930771
+    },
+    {
+      "operator": "aten.mm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        49152,
+        1024
+      ],
+      "input_strides": [
+        1024,
+        1
+      ],
+      "rhs": [
+        [
+          1024,
+          16
+        ],
+        [
+          1,
+          1024
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 75497472,
+      "stream_ms": 86.95657646656036
+    },
+    {
+      "operator": "aten.tanh_backward.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 192,
+      "logical_output_bytes": 3623878656,
+      "stream_ms": 86.828928232193
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        96,
+        512,
+        512
+      ],
+      "input_strides": [
+        262144,
+        512,
+        1
+      ],
+      "rhs": [
+        [
+          96,
+          512,
+          128
+        ],
+        [
+          65536,
+          128,
+          1
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 603979776,
+      "stream_ms": 77.53286397457123
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 232,
+      "logical_output_bytes": 2189426688,
+      "stream_ms": 74.0648000985384
+    },
+    {
+      "operator": "aten.sum.dim_IntList",
+      "dtype": "torch.float32",
+      "input_shape": [
+        16384,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 3145728,
+      "stream_ms": 71.28163248300552
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        3072
+      ],
+      "input_strides": [
+        6291456,
+        3072,
+        1
+      ],
+      "rhs": [
+        [
+          1,
+          3072,
+          16
+        ],
+        [
+          16,
+          16,
+          1
+        ]
+      ],
+      "calls": 96,
+      "logical_output_bytes": 6291456,
+      "stream_ms": 70.31699231266975
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        96,
+        512,
+        128
+      ],
+      "input_strides": [
+        65536,
+        128,
+        1
+      ],
+      "rhs": [
+        [
+          96,
+          128,
+          512
+        ],
+        [
+          65536,
+          1,
+          128
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 2415919104,
+      "stream_ms": 70.2983677983284
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        24,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 152,
+      "logical_output_bytes": 3825205248,
+      "stream_ms": 65.05967989563942
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 76,
+      "logical_output_bytes": 2868903936,
+      "stream_ms": 64.9870722591877
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3072
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 2415919104,
+      "stream_ms": 56.58499178290367
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        96,
+        128,
+        512
+      ],
+      "input_strides": [
+        65536,
+        1,
+        128
+      ],
+      "rhs": [
+        [
+          96,
+          512,
+          512
+        ],
+        [
+          262144,
+          512,
+          1
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 603979776,
+      "stream_ms": 55.399551689624786
+    },
+    {
+      "operator": "aten.clone.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 84,
+      "logical_output_bytes": 1585446912,
+      "stream_ms": 53.777407974004745
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 224,
+      "logical_output_bytes": 1835008,
+      "stream_ms": 52.84128003567457
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        256,
+        200058
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 16,
+      "logical_output_bytes": 3277750272,
+      "stream_ms": 52.352479457855225
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        256,
+        200058
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 16,
+      "logical_output_bytes": 3277750272,
+      "stream_ms": 50.78271961212158
+    },
+    {
+      "operator": "aten.mm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        2304
+      ],
+      "input_strides": [
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2304,
+          64
+        ],
+        [
+          64,
+          1
+        ]
+      ],
+      "calls": 192,
+      "logical_output_bytes": 100663296,
+      "stream_ms": 50.45907161384821
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        96,
+        512,
+        512
+      ],
+      "input_strides": [
+        262144,
+        1,
+        512
+      ],
+      "rhs": [
+        [
+          96,
+          512,
+          128
+        ],
+        [
+          65536,
+          128,
+          1
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 603979776,
+      "stream_ms": 50.11782366037369
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        5,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 24,
+      "logical_output_bytes": 2264924160,
+      "stream_ms": 46.52496016025543
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        24,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 384,
+      "logical_output_bytes": 1415577600,
+      "stream_ms": 46.12588812294416
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        2,
+        4
+      ],
+      "input_strides": [
+        8,
+        1,
+        2
+      ],
+      "rhs": [
+        [
+          2048,
+          4,
+          2304
+        ],
+        [
+          9216,
+          2304,
+          1
+        ]
+      ],
+      "calls": 24,
+      "logical_output_bytes": 905969664,
+      "stream_ms": 45.93772774934769
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        16384,
+        1152
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 1811939328,
+      "stream_ms": 44.83670377731323
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        4,
+        1
+      ],
+      "input_strides": [
+        4,
+        1,
+        4
+      ],
+      "rhs": [
+        [
+          2048,
+          1,
+          2304
+        ],
+        [
+          2304,
+          2304,
+          1
+        ]
+      ],
+      "calls": 31,
+      "logical_output_bytes": 2340421632,
+      "stream_ms": 41.65702387690544
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 253,
+      "logical_output_bytes": 2387607552,
+      "stream_ms": 41.59820793569088
+    },
+    {
+      "operator": "aten.tanh_backward.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        256,
+        200058
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 8,
+      "logical_output_bytes": 1638875136,
+      "stream_ms": 41.23107194900513
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        16,
+        2048
+      ],
+      "input_strides": [
+        32768,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          1,
+          2048,
+          3072
+        ],
+        [
+          6291456,
+          3072,
+          1
+        ]
+      ],
+      "calls": 96,
+      "logical_output_bytes": 9437184,
+      "stream_ms": 40.26780807971954
+    },
+    {
+      "operator": "aten.cat.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        3,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 34,
+      "logical_output_bytes": 1962934272,
+      "stream_ms": 39.23187166452408
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        2304,
+        1
+      ],
+      "input_strides": [
+        0,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          2048,
+          1,
+          4
+        ],
+        [
+          4,
+          4,
+          1
+        ]
+      ],
+      "calls": 31,
+      "logical_output_bytes": 2340421632,
+      "stream_ms": 35.89260804653168
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 36,
+      "logical_output_bytes": 1019215872,
+      "stream_ms": 35.6905922293663
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        24,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 1207959552,
+      "stream_ms": 35.640224158763885
+    },
+    {
+      "operator": "aten.div.Scalar",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 120,
+      "logical_output_bytes": 2264924160,
+      "stream_ms": 35.12268794327974
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3072
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 1207959552,
+      "stream_ms": 34.357248067855835
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        256,
+        200058
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 8,
+      "logical_output_bytes": 1638875136,
+      "stream_ms": 34.316831827163696
+    },
+    {
+      "operator": "aten.mm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        2048,
+        64
+      ],
+      "input_strides": [
+        64,
+        1
+      ],
+      "rhs": [
+        [
+          64,
+          4608
+        ],
+        [
+          4608,
+          1
+        ]
+      ],
+      "calls": 96,
+      "logical_output_bytes": 1811939328,
+      "stream_ms": 33.77830381691456
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        24,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 56,
+      "logical_output_bytes": 1409286144,
+      "stream_ms": 32.95686396956444
+    },
+    {
+      "operator": "aten.sum.dim_IntList",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 120,
+      "logical_output_bytes": 983040,
+      "stream_ms": 32.54227201640606
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 452984832,
+      "stream_ms": 32.444416001439095
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 50,
+      "logical_output_bytes": 943718400,
+      "stream_ms": 31.86211207509041
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        3072
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 1207959552,
+      "stream_ms": 31.23440009355545
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        16,
+        2048
+      ],
+      "input_strides": [
+        32768,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          1,
+          2048,
+          1024
+        ],
+        [
+          2097152,
+          1024,
+          1
+        ]
+      ],
+      "calls": 96,
+      "logical_output_bytes": 3145728,
+      "stream_ms": 31.098399937152863
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 1811939328,
+      "stream_ms": 30.504352033138275
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        256,
+        200058
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 8,
+      "logical_output_bytes": 819437568,
+      "stream_ms": 29.447935938835144
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 235,
+      "logical_output_bytes": 2217738240,
+      "stream_ms": 29.282399840652943
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        1,
+        2304
+      ],
+      "input_strides": [
+        2304,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          3
+        ],
+        [
+          6912,
+          1,
+          2304
+        ]
+      ],
+      "calls": 33,
+      "logical_output_bytes": 811008,
+      "stream_ms": 29.22652769088745
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        2304,
+        1
+      ],
+      "input_strides": [
+        0,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          2048,
+          1,
+          3
+        ],
+        [
+          3,
+          3,
+          1
+        ]
+      ],
+      "calls": 33,
+      "logical_output_bytes": 1868562432,
+      "stream_ms": 29.188896030187607
+    },
+    {
+      "operator": "aten.index_select.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        128,
+        2304,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 1430470656,
+      "stream_ms": 28.58668813109398
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        4,
+        2304
+      ],
+      "input_strides": [
+        9216,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          2
+        ],
+        [
+          4608,
+          1,
+          2304
+        ]
+      ],
+      "calls": 24,
+      "logical_output_bytes": 1572864,
+      "stream_ms": 28.039648175239563
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        3,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 32,
+      "logical_output_bytes": 905969664,
+      "stream_ms": 27.91446402668953
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        3,
+        1
+      ],
+      "input_strides": [
+        3,
+        1,
+        3
+      ],
+      "rhs": [
+        [
+          2048,
+          1,
+          2304
+        ],
+        [
+          2304,
+          2304,
+          1
+        ]
+      ],
+      "calls": 33,
+      "logical_output_bytes": 1868562432,
+      "stream_ms": 27.781567990779877
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 216,
+      "logical_output_bytes": 1811939328,
+      "stream_ms": 27.247103936970234
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        1,
+        2304
+      ],
+      "input_strides": [
+        2304,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          4
+        ],
+        [
+          9216,
+          1,
+          2304
+        ]
+      ],
+      "calls": 31,
+      "logical_output_bytes": 1015808,
+      "stream_ms": 26.78425619006157
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        4,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 16,
+      "logical_output_bytes": 1207959552,
+      "stream_ms": 26.442719995975494
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        2304
+      ],
+      "input_strides": [
+        4718592,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          1,
+          2304,
+          16
+        ],
+        [
+          16,
+          16,
+          1
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 3145728,
+      "stream_ms": 26.149312272667885
+    },
+    {
+      "operator": "aten.tanh.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        256,
+        200058
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 8,
+      "logical_output_bytes": 1638875136,
+      "stream_ms": 25.389824151992798
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        4,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 22,
+      "logical_output_bytes": 830472192,
+      "stream_ms": 25.21939206123352
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        16
+      ],
+      "input_strides": [
+        32768,
+        16,
+        1
+      ],
+      "rhs": [
+        [
+          1,
+          16,
+          2304
+        ],
+        [
+          2304,
+          2304,
+          1
+        ]
+      ],
+      "calls": 235,
+      "logical_output_bytes": 2217738240,
+      "stream_ms": 24.62601611763239
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        24,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 56,
+      "logical_output_bytes": 704643072,
+      "stream_ms": 23.781184300780296
+    },
+    {
+      "operator": "aten.mul.Scalar",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 120,
+      "logical_output_bytes": 2264924160,
+      "stream_ms": 23.72502399981022
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        1,
+        2304
+      ],
+      "input_strides": [
+        0,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          4
+        ],
+        [
+          9216,
+          1,
+          2304
+        ]
+      ],
+      "calls": 31,
+      "logical_output_bytes": 1015808,
+      "stream_ms": 22.321311980485916
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        16,
+        2048
+      ],
+      "input_strides": [
+        32768,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          1,
+          2048,
+          2304
+        ],
+        [
+          4718592,
+          2304,
+          1
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 3538944,
+      "stream_ms": 22.129535853862762
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        203,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          203,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 12,
+      "logical_output_bytes": 359202816,
+      "stream_ms": 22.007168173789978
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        200,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          200,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 10,
+      "logical_output_bytes": 8192000,
+      "stream_ms": 21.770143866539
+    },
+    {
+      "operator": "aten.sum.dim_IntList",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        24,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 9437184,
+      "stream_ms": 21.45539177954197
+    },
+    {
+      "operator": "aten.pow.Tensor_Scalar",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 120,
+      "logical_output_bytes": 2264924160,
+      "stream_ms": 20.065087988972664
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        205,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          205,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 10,
+      "logical_output_bytes": 8396800,
+      "stream_ms": 18.966304004192352
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        1024
+      ],
+      "input_strides": [
+        2097152,
+        1024,
+        1
+      ],
+      "rhs": [
+        [
+          1,
+          1024,
+          16
+        ],
+        [
+          16,
+          16,
+          1
+        ]
+      ],
+      "calls": 96,
+      "logical_output_bytes": 6291456,
+      "stream_ms": 18.945312149822712
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        203,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          203,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 12,
+      "logical_output_bytes": 9977856,
+      "stream_ms": 18.878463804721832
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        205,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          205,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 10,
+      "logical_output_bytes": 302284800,
+      "stream_ms": 18.338111877441406
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128,
+        4
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 32,
+      "logical_output_bytes": 1073741824,
+      "stream_ms": 17.984768092632294
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        204,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          204,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 8,
+      "logical_output_bytes": 6684672,
+      "stream_ms": 17.660064101219177
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 248,
+      "logical_output_bytes": 415760384,
+      "stream_ms": 17.196032009320334
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        2,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 36,
+      "logical_output_bytes": 679477248,
+      "stream_ms": 17.10480009019375
+    },
+    {
+      "operator": "aten.clone.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        24,
+        512,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 603979776,
+      "stream_ms": 16.34992004930973
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        200,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          200,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 10,
+      "logical_output_bytes": 294912000,
+      "stream_ms": 16.09744018316269
+    },
+    {
+      "operator": "aten.mm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        128
+      ],
+      "input_strides": [
+        128,
+        1
+      ],
+      "rhs": [
+        [
+          128,
+          2304
+        ],
+        [
+          2304,
+          1
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 905969664,
+      "stream_ms": 15.641440004110336
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        204,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          204,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 8,
+      "logical_output_bytes": 240648192,
+      "stream_ms": 15.57039988040924
+    },
+    {
+      "operator": "aten.sum.dim_IntList",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        8,
+        3,
+        512,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 402653184,
+      "stream_ms": 15.508639980107546
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        3072,
+        2048
+      ],
+      "input_strides": [
+        6291456,
+        1,
+        3072
+      ],
+      "rhs": [
+        [
+          1,
+          2048,
+          16
+        ],
+        [
+          32768,
+          16,
+          1
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 4718592,
+      "stream_ms": 15.262943983078003
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        1024
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 805306368,
+      "stream_ms": 15.105535946786404
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        1,
+        2304
+      ],
+      "input_strides": [
+        2304,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          2
+        ],
+        [
+          4608,
+          1,
+          2304
+        ]
+      ],
+      "calls": 13,
+      "logical_output_bytes": 212992,
+      "stream_ms": 14.40569606423378
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        4,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 10,
+      "logical_output_bytes": 377487360,
+      "stream_ms": 14.379776060581207
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        208,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          208,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 6,
+      "logical_output_bytes": 184025088,
+      "stream_ms": 14.105087995529175
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        208,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          208,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 6,
+      "logical_output_bytes": 5111808,
+      "stream_ms": 14.08847975730896
+    },
+    {
+      "operator": "aten.cat.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        4,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 12,
+      "logical_output_bytes": 849346560,
+      "stream_ms": 13.341791987419128
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        8
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 6291456,
+      "stream_ms": 13.18543997243978
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        128,
+        2304,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 452984832,
+      "stream_ms": 13.059040009975433
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        199,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          199,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 6,
+      "logical_output_bytes": 4890624,
+      "stream_ms": 12.868000030517578
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        2304,
+        3
+      ],
+      "input_strides": [
+        0,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          2048,
+          3,
+          3
+        ],
+        [
+          9,
+          3,
+          1
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 169869312,
+      "stream_ms": 12.705440044403076
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        5,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 6,
+      "logical_output_bytes": 566231040,
+      "stream_ms": 12.619712114334106
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        5,
+        1
+      ],
+      "input_strides": [
+        5,
+        1,
+        5
+      ],
+      "rhs": [
+        [
+          2048,
+          1,
+          2304
+        ],
+        [
+          2304,
+          2304,
+          1
+        ]
+      ],
+      "calls": 11,
+      "logical_output_bytes": 1038090240,
+      "stream_ms": 12.612607777118683
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        2304,
+        3
+      ],
+      "input_strides": [
+        0,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          2048,
+          3,
+          4
+        ],
+        [
+          12,
+          4,
+          1
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 226492416,
+      "stream_ms": 12.304352283477783
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        210,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          210,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 61931520,
+      "stream_ms": 12.102752208709717
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        1,
+        2304
+      ],
+      "input_strides": [
+        0,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          5
+        ],
+        [
+          11520,
+          1,
+          2304
+        ]
+      ],
+      "calls": 11,
+      "logical_output_bytes": 450560,
+      "stream_ms": 11.951296120882034
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        2304,
+        1
+      ],
+      "input_strides": [
+        0,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          2048,
+          1,
+          5
+        ],
+        [
+          5,
+          5,
+          1
+        ]
+      ],
+      "calls": 11,
+      "logical_output_bytes": 1038090240,
+      "stream_ms": 11.761568009853363
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        200,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          200,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 5,
+      "logical_output_bytes": 147456000,
+      "stream_ms": 11.651999950408936
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        3072
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 1207959552,
+      "stream_ms": 11.639999948441982
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        24,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 1207959552,
+      "stream_ms": 10.829632073640823
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        206,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          206,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 3375104,
+      "stream_ms": 10.191616177558899
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        203,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          203,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 6,
+      "logical_output_bytes": 179601408,
+      "stream_ms": 10.13539206981659
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        4,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 34,
+      "logical_output_bytes": 1114112,
+      "stream_ms": 10.13235192745924
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 36,
+      "logical_output_bytes": 884736,
+      "stream_ms": 9.722912008175626
+    },
+    {
+      "operator": "aten.mm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        2048,
+        24
+      ],
+      "input_strides": [
+        24,
+        1
+      ],
+      "rhs": [
+        [
+          24,
+          2304
+        ],
+        [
+          2304,
+          1
+        ]
+      ],
+      "calls": 47,
+      "logical_output_bytes": 443547648,
+      "stream_ms": 9.70659202337265
+    },
+    {
+      "operator": "aten.clone.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 402653184,
+      "stream_ms": 9.652863977476954
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        1,
+        2304
+      ],
+      "input_strides": [
+        2304,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          5
+        ],
+        [
+          11520,
+          1,
+          2304
+        ]
+      ],
+      "calls": 11,
+      "logical_output_bytes": 450560,
+      "stream_ms": 9.581535965204239
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        24,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 56,
+      "logical_output_bytes": 88080384,
+      "stream_ms": 9.454944010823965
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        199,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          199,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 6,
+      "logical_output_bytes": 176062464,
+      "stream_ms": 9.266240119934082
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        16,
+        2048
+      ],
+      "input_strides": [
+        32768,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          1,
+          2048,
+          384
+        ],
+        [
+          786432,
+          384,
+          1
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 589824,
+      "stream_ms": 9.204640045762062
+    },
+    {
+      "operator": "aten.clone.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        24,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 603979776,
+      "stream_ms": 9.108544021844864
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 291,
+      "logical_output_bytes": 1164,
+      "stream_ms": 8.946047947276384
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        2304,
+        1
+      ],
+      "input_strides": [
+        0,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          2048,
+          1,
+          2
+        ],
+        [
+          2,
+          2,
+          1
+        ]
+      ],
+      "calls": 13,
+      "logical_output_bytes": 490733568,
+      "stream_ms": 8.919295966625214
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        210,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          210,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 123863040,
+      "stream_ms": 8.597696185112
+    },
+    {
+      "operator": "aten.where.self",
+      "dtype": "torch.bool",
+      "input_shape": [
+        4,
+        512,
+        8,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 3145728,
+      "stream_ms": 8.07968003116548
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 402653184,
+      "stream_ms": 8.062271811068058
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        2,
+        1
+      ],
+      "input_strides": [
+        2,
+        1,
+        2
+      ],
+      "rhs": [
+        [
+          2048,
+          1,
+          2304
+        ],
+        [
+          2304,
+          2304,
+          1
+        ]
+      ],
+      "calls": 13,
+      "logical_output_bytes": 490733568,
+      "stream_ms": 7.997023969888687
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        205,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          205,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 5,
+      "logical_output_bytes": 151142400,
+      "stream_ms": 7.973759949207306
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 38,
+      "logical_output_bytes": 622592,
+      "stream_ms": 7.9667199668474495
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        5,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 6,
+      "logical_output_bytes": 283115520,
+      "stream_ms": 7.7287681102752686
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1024
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 402653184,
+      "stream_ms": 7.706848064437509
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        210,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          210,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 3440640,
+      "stream_ms": 7.664704084396362
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        207,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          207,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 3391488,
+      "stream_ms": 7.5946561098098755
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        211,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          211,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 124452864,
+      "stream_ms": 7.5475199818611145
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        207,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          207,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 122093568,
+      "stream_ms": 7.466239929199219
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        206,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          206,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 121503744,
+      "stream_ms": 7.2534719705581665
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        209,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          209,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 3424256,
+      "stream_ms": 7.203136146068573
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 805306368,
+      "stream_ms": 7.0480320155620575
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1024
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 805306368,
+      "stream_ms": 7.014336008578539
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        208,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          208,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 92012544,
+      "stream_ms": 6.852447986602783
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        5,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 12,
+      "logical_output_bytes": 491520,
+      "stream_ms": 6.540832042694092
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 88,
+      "logical_output_bytes": 738197504,
+      "stream_ms": 6.526239980012178
+    },
+    {
+      "operator": "aten.sum.dim_IntList",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128,
+        4
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 16,
+      "logical_output_bytes": 4194304,
+      "stream_ms": 6.438495963811874
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        3072
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 603979776,
+      "stream_ms": 6.387231960892677
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        211,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          211,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 3457024,
+      "stream_ms": 6.365887939929962
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1024
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 805306368,
+      "stream_ms": 6.285727974027395
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        201,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          201,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 3293184,
+      "stream_ms": 6.161056041717529
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        1,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 22,
+      "logical_output_bytes": 207618048,
+      "stream_ms": 6.022079914808273
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        202,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          202,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 119144448,
+      "stream_ms": 5.951039969921112
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        204,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          204,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 120324096,
+      "stream_ms": 5.935295939445496
+    },
+    {
+      "operator": "aten.sum.dim_IntList",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 88,
+      "logical_output_bytes": 5767168,
+      "stream_ms": 5.914399962872267
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 452984832,
+      "stream_ms": 5.8019519709050655
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        201,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          201,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 118554624,
+      "stream_ms": 5.703711926937103
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        16
+      ],
+      "input_strides": [
+        32768,
+        16,
+        1
+      ],
+      "rhs": [
+        [
+          1,
+          16,
+          3072
+        ],
+        [
+          3072,
+          3072,
+          1
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 603979776,
+      "stream_ms": 5.651519954204559
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        196,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          196,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 115605504,
+      "stream_ms": 5.649184048175812
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        199,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          199,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 88031232,
+      "stream_ms": 5.579039931297302
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        209,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          209,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 123273216,
+      "stream_ms": 5.4778560400009155
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        202,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          202,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 3309568,
+      "stream_ms": 5.371104001998901
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        196,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          196,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 3211264,
+      "stream_ms": 5.314432084560394
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        4,
+        3
+      ],
+      "input_strides": [
+        12,
+        1,
+        4
+      ],
+      "rhs": [
+        [
+          2048,
+          3,
+          2304
+        ],
+        [
+          6912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 226492416,
+      "stream_ms": 5.297567963600159
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 402653184,
+      "stream_ms": 5.275808058679104
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 568,
+      "logical_output_bytes": 4653056,
+      "stream_ms": 5.267583989305422
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        203,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          203,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 6,
+      "logical_output_bytes": 89800704,
+      "stream_ms": 5.223584026098251
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        128,
+        16,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 24,
+      "logical_output_bytes": 226492416,
+      "stream_ms": 4.864959955215454
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        2048,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 452984832,
+      "stream_ms": 4.796799972653389
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        3,
+        3
+      ],
+      "input_strides": [
+        9,
+        1,
+        3
+      ],
+      "rhs": [
+        [
+          2048,
+          3,
+          2304
+        ],
+        [
+          6912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 169869312,
+      "stream_ms": 4.793152093887329
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        211,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          211,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 62226432,
+      "stream_ms": 4.722560167312622
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        206,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          206,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 60751872,
+      "stream_ms": 4.431455850601196
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        195,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          195,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 57507840,
+      "stream_ms": 4.115616083145142
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        200,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          200,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 5,
+      "logical_output_bytes": 73728000,
+      "stream_ms": 4.05647999048233
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        198,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          198,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 58392576,
+      "stream_ms": 4.007200002670288
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        3,
+        2304
+      ],
+      "input_strides": [
+        6912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          4
+        ],
+        [
+          9216,
+          1,
+          2304
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 294912,
+      "stream_ms": 3.960319995880127
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        2304,
+        3
+      ],
+      "input_strides": [
+        0,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          2048,
+          3,
+          5
+        ],
+        [
+          15,
+          5,
+          1
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 94371840,
+      "stream_ms": 3.8571839332580566
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        197,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          197,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 58097664,
+      "stream_ms": 3.849440097808838
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        195,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          195,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1597440,
+      "stream_ms": 3.808095932006836
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        174,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          174,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1425408,
+      "stream_ms": 3.7884480953216553
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        209,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          209,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 61636608,
+      "stream_ms": 3.7165439128875732
+    },
+    {
+      "operator": "aten.constant_pad_nd.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        1024,
+        515
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 16,
+      "logical_output_bytes": 134217728,
+      "stream_ms": 3.6804159954190254
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        197,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          197,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1613824,
+      "stream_ms": 3.6366080045700073
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        24,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 152,
+      "logical_output_bytes": 478150656,
+      "stream_ms": 3.5303680282086134
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        207,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          207,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 61046784,
+      "stream_ms": 3.471328020095825
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        174,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          174,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 51314688,
+      "stream_ms": 3.466368079185486
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        202,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          202,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 59572224,
+      "stream_ms": 3.4302719831466675
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        180,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          180,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1474560,
+      "stream_ms": 3.4124480485916138
+    },
+    {
+      "operator": "aten.mm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        2048,
+        32
+      ],
+      "input_strides": [
+        32,
+        1
+      ],
+      "rhs": [
+        [
+          32,
+          2304
+        ],
+        [
+          2304,
+          1
+        ]
+      ],
+      "calls": 16,
+      "logical_output_bytes": 150994944,
+      "stream_ms": 3.3967359885573387
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        193,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          193,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 56918016,
+      "stream_ms": 3.380352020263672
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        205,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          205,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 5,
+      "logical_output_bytes": 75571200,
+      "stream_ms": 3.373792052268982
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        193,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          193,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1581056,
+      "stream_ms": 3.3691840171813965
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        199,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          199,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 44015616,
+      "stream_ms": 3.3104960918426514
+    },
+    {
+      "operator": "aten.pow.Tensor_Scalar",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 3145728,
+      "stream_ms": 3.204704022500664
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        204,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          204,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 4,
+      "logical_output_bytes": 60162048,
+      "stream_ms": 3.2028159499168396
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        197,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          197,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 29048832,
+      "stream_ms": 3.187743902206421
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        198,
+        128,
+        2304
+      ],
+      "input_strides": [
+        294912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          198,
+          2304,
+          16
+        ],
+        [
+          36864,
+          16,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 1622016,
+      "stream_ms": 3.1861120462417603
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        208,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          208,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 46006272,
+      "stream_ms": 3.16102397441864
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        201,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          201,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 59277312,
+      "stream_ms": 3.0836800932884216
+    },
+    {
+      "operator": "aten.pow.Tensor_Scalar",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 40,
+      "logical_output_bytes": 335544320,
+      "stream_ms": 3.0299519822001457
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        3,
+        2304
+      ],
+      "input_strides": [
+        6912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          3
+        ],
+        [
+          6912,
+          1,
+          2304
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 221184,
+      "stream_ms": 2.930079996585846
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        1024
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 402653184,
+      "stream_ms": 2.890303995460272
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        180,
+        2304,
+        128
+      ],
+      "input_strides": [
+        294912,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          180,
+          128,
+          16
+        ],
+        [
+          2048,
+          16,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 53084160,
+      "stream_ms": 2.8581119775772095
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        384
+      ],
+      "input_strides": [
+        786432,
+        384,
+        1
+      ],
+      "rhs": [
+        [
+          1,
+          384,
+          16
+        ],
+        [
+          16,
+          16,
+          1
+        ]
+      ],
+      "calls": 48,
+      "logical_output_bytes": 3145728,
+      "stream_ms": 2.6739520207047462
+    },
+    {
+      "operator": "aten.sum.dim_IntList",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        24,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 9437184,
+      "stream_ms": 2.563903985545039
+    },
+    {
+      "operator": "aten.pow.Tensor_Scalar",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 344,
+      "logical_output_bytes": 2818048,
+      "stream_ms": 2.348768002120778
+    },
+    {
+      "operator": "aten.div.Scalar",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 40,
+      "logical_output_bytes": 335544320,
+      "stream_ms": 2.313248010352254
+    },
+    {
+      "operator": "aten.mul.Scalar",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        128
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 40,
+      "logical_output_bytes": 335544320,
+      "stream_ms": 2.270559996366501
+    },
+    {
+      "operator": "aten.where.self",
+      "dtype": "torch.bool",
+      "input_shape": [
+        4,
+        512,
+        24,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 18874368,
+      "stream_ms": 2.24873601924628
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        3,
+        2304
+      ],
+      "input_strides": [
+        0,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          4
+        ],
+        [
+          9216,
+          1,
+          2304
+        ]
+      ],
+      "calls": 3,
+      "logical_output_bytes": 294912,
+      "stream_ms": 2.2279040813446045
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        128,
+        16,
+        1152
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 24,
+      "logical_output_bytes": 113246208,
+      "stream_ms": 2.2184959948062897
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        196,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          196,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 57802752,
+      "stream_ms": 2.1055039763450623
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        24,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 56,
+      "logical_output_bytes": 176160768,
+      "stream_ms": 2.0823999978601933
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        210,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          210,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 30965760,
+      "stream_ms": 1.9998080730438232
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        201,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          201,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 29638656,
+      "stream_ms": 1.9852799773216248
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        196,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          196,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 28901376,
+      "stream_ms": 1.884223997592926
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        2304,
+        3
+      ],
+      "input_strides": [
+        0,
+        1,
+        2304
+      ],
+      "rhs": [
+        [
+          2048,
+          3,
+          2
+        ],
+        [
+          6,
+          2,
+          1
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 37748736,
+      "stream_ms": 1.8779200315475464
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        3,
+        2304
+      ],
+      "input_strides": [
+        6912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          5
+        ],
+        [
+          11520,
+          1,
+          2304
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 122880,
+      "stream_ms": 1.8403840065002441
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        64
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 25165824,
+      "stream_ms": 1.7318400111980736
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        195,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          195,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 28753920,
+      "stream_ms": 1.7111680507659912
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        193,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          193,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 28459008,
+      "stream_ms": 1.649791955947876
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        180,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          180,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 26542080,
+      "stream_ms": 1.639456033706665
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        209,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          209,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 30818304,
+      "stream_ms": 1.633471965789795
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        207,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          207,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 30523392,
+      "stream_ms": 1.619104027748108
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        174,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          174,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 25657344,
+      "stream_ms": 1.3700799942016602
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        3,
+        2304
+      ],
+      "input_strides": [
+        0,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          5
+        ],
+        [
+          11520,
+          1,
+          2304
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 122880,
+      "stream_ms": 1.3445760011672974
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        211,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          211,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 31113216,
+      "stream_ms": 1.3372159898281097
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        206,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          206,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 30375936,
+      "stream_ms": 1.3181119561195374
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        24,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 150994944,
+      "stream_ms": 1.2849600003100932
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 8,
+      "logical_output_bytes": 524288,
+      "stream_ms": 1.2300159831065685
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        5,
+        3
+      ],
+      "input_strides": [
+        15,
+        1,
+        5
+      ],
+      "rhs": [
+        [
+          2048,
+          3,
+          2304
+        ],
+        [
+          6912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 94371840,
+      "stream_ms": 1.1741759777069092
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        24,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 150994944,
+      "stream_ms": 1.1604160033166409
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        8
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 144,
+      "logical_output_bytes": 9437184,
+      "stream_ms": 1.121824002591893
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        8
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 3145728,
+      "stream_ms": 1.0674239976797253
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2048,
+        384
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 75497472,
+      "stream_ms": 1.0098240030929446
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        202,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          202,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 2,
+      "logical_output_bytes": 29786112,
+      "stream_ms": 0.8986879885196686
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        64
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 96,
+      "logical_output_bytes": 50331648,
+      "stream_ms": 0.898016017396003
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        198,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          198,
+          128,
+          2304
+        ],
+        [
+          294912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 29196288,
+      "stream_ms": 0.8783360123634338
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        193,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          193,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 14229504,
+      "stream_ms": 0.8642560243606567
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        197,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          197,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 14524416,
+      "stream_ms": 0.8550400137901306
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        180,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          180,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 13271040,
+      "stream_ms": 0.8222079873085022
+    },
+    {
+      "operator": "aten.copy_.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        16,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 120,
+      "logical_output_bytes": 8847360,
+      "stream_ms": 0.7799360060598701
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 76,
+      "logical_output_bytes": 1245184,
+      "stream_ms": 0.7624320089817047
+    },
+    {
+      "operator": "aten.mul.Scalar",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 120,
+      "logical_output_bytes": 983040,
+      "stream_ms": 0.7567679919302464
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        2,
+        3
+      ],
+      "input_strides": [
+        6,
+        1,
+        2
+      ],
+      "rhs": [
+        [
+          2048,
+          3,
+          2304
+        ],
+        [
+          6912,
+          2304,
+          1
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 37748736,
+      "stream_ms": 0.7149760127067566
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        174,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          174,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 12828672,
+      "stream_ms": 0.7146880030632019
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        3072,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 4718592,
+      "stream_ms": 0.670304000377655
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        195,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          195,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 14376960,
+      "stream_ms": 0.6482239961624146
+    },
+    {
+      "operator": "aten.bmm.dtype",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        198,
+        16,
+        128
+      ],
+      "input_strides": [
+        2048,
+        1,
+        16
+      ],
+      "rhs": [
+        [
+          198,
+          128,
+          1152
+        ],
+        [
+          147456,
+          1152,
+          1
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 14598144,
+      "stream_ms": 0.6297280192375183
+    },
+    {
+      "operator": "aten._softmax_backward_data.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1,
+        3
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 33,
+      "logical_output_bytes": 811008,
+      "stream_ms": 0.5984320011921227
+    },
+    {
+      "operator": "aten.clone.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        4,
+        512,
+        24
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 47,
+      "logical_output_bytes": 4620288,
+      "stream_ms": 0.5721599976532161
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        16,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 120,
+      "logical_output_bytes": 8847360,
+      "stream_ms": 0.5585599986370653
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1,
+        3
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 33,
+      "logical_output_bytes": 811008,
+      "stream_ms": 0.5112960007973015
+    },
+    {
+      "operator": "aten.mul.Scalar",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        8,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 40,
+      "logical_output_bytes": 2621440,
+      "stream_ms": 0.4746560009662062
+    },
+    {
+      "operator": "aten.copy_.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        1024,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 1572864,
+      "stream_ms": 0.426303994609043
+    },
+    {
+      "operator": "aten.sum.dim_IntList",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        8
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 393216,
+      "stream_ms": 0.4088960012886673
+    },
+    {
+      "operator": "aten.bmm.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        2048,
+        3,
+        2304
+      ],
+      "input_strides": [
+        6912,
+        2304,
+        1
+      ],
+      "rhs": [
+        [
+          2048,
+          2304,
+          2
+        ],
+        [
+          4608,
+          1,
+          2304
+        ]
+      ],
+      "calls": 1,
+      "logical_output_bytes": 49152,
+      "stream_ms": 0.4026559889316559
+    },
+    {
+      "operator": "aten.pow.Tensor_Scalar",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 36,
+      "logical_output_bytes": 884736,
+      "stream_ms": 0.36396800400689244
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 72,
+      "logical_output_bytes": 1769472,
+      "stream_ms": 0.3059200015850365
+    },
+    {
+      "operator": "aten._to_copy.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        32
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 16,
+      "logical_output_bytes": 2097152,
+      "stream_ms": 0.2906240071170032
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        4,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 68,
+      "logical_output_bytes": 2228224,
+      "stream_ms": 0.2700159994419664
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1,
+        4
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 62,
+      "logical_output_bytes": 2031616,
+      "stream_ms": 0.21699200058355927
+    },
+    {
+      "operator": "aten.copy_.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        3072,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 4718592,
+      "stream_ms": 0.20076800044625998
+    },
+    {
+      "operator": "aten._softmax_backward_data.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1,
+        4
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 31,
+      "logical_output_bytes": 1015808,
+      "stream_ms": 0.17772800009697676
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        1024,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 48,
+      "logical_output_bytes": 1572864,
+      "stream_ms": 0.17599999904632568
+    },
+    {
+      "operator": "aten._softmax_backward_data.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        4,
+        2
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 24,
+      "logical_output_bytes": 1572864,
+      "stream_ms": 0.16828800179064274
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        384,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 24,
+      "logical_output_bytes": 294912,
+      "stream_ms": 0.16611199802719057
+    },
+    {
+      "operator": "aten.pow.Tensor_Scalar",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        2,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 38,
+      "logical_output_bytes": 622592,
+      "stream_ms": 0.16028800047934055
+    },
+    {
+      "operator": "aten.pow.Tensor_Scalar",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        4,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 34,
+      "logical_output_bytes": 1114112,
+      "stream_ms": 0.12342399917542934
+    },
+    {
+      "operator": "aten._softmax.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1,
+        4
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 31,
+      "logical_output_bytes": 1015808,
+      "stream_ms": 0.11904000258073211
+    },
+    {
+      "operator": "aten.copy_.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        16,
+        3072
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 24,
+      "logical_output_bytes": 2359296,
+      "stream_ms": 0.10662399977445602
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2304,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 24,
+      "logical_output_bytes": 1769472,
+      "stream_ms": 0.10505599970929325
+    },
+    {
+      "operator": "aten.copy_.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        384,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 24,
+      "logical_output_bytes": 294912,
+      "stream_ms": 0.10409599915146828
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        5,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 24,
+      "logical_output_bytes": 983040,
+      "stream_ms": 0.10224000038579106
+    },
+    {
+      "operator": "aten.add.Tensor",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        16,
+        3072
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 24,
+      "logical_output_bytes": 2359296,
+      "stream_ms": 0.09948799991980195
+    },
+    {
+      "operator": "aten.copy_.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        1,
+        2304,
+        16
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 24,
+      "logical_output_bytes": 1769472,
+      "stream_ms": 0.09820800088346004
+    },
+    {
+      "operator": "aten._softmax_backward_data.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1,
+        2
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 13,
+      "logical_output_bytes": 212992,
+      "stream_ms": 0.09193599922582507
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        4,
+        2
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 24,
+      "logical_output_bytes": 1572864,
+      "stream_ms": 0.09158400143496692
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1,
+        5
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 22,
+      "logical_output_bytes": 901120,
+      "stream_ms": 0.08374400087632239
+    },
+    {
+      "operator": "aten._softmax_backward_data.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1,
+        5
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 11,
+      "logical_output_bytes": 450560,
+      "stream_ms": 0.0577920014038682
+    },
+    {
+      "operator": "aten.pow.Tensor_Scalar",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        5,
+        1
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 12,
+      "logical_output_bytes": 491520,
+      "stream_ms": 0.048928000032901764
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1,
+        2
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 13,
+      "logical_output_bytes": 212992,
+      "stream_ms": 0.04889600072056055
+    },
+    {
+      "operator": "aten._softmax.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        1,
+        5
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 11,
+      "logical_output_bytes": 450560,
+      "stream_ms": 0.045664000092074275
+    },
+    {
+      "operator": "aten.cat.default",
+      "dtype": "torch.bfloat16",
+      "input_shape": [
+        256,
+        2304
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 1,
+      "logical_output_bytes": 9437184,
+      "stream_ms": 0.04339199885725975
+    },
+    {
+      "operator": "aten._softmax_backward_data.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        3
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 3,
+      "logical_output_bytes": 221184,
+      "stream_ms": 0.023327999748289585
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        4
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 6,
+      "logical_output_bytes": 589824,
+      "stream_ms": 0.02070400002412498
+    },
+    {
+      "operator": "aten._softmax_backward_data.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        4
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 3,
+      "logical_output_bytes": 294912,
+      "stream_ms": 0.020160000771284103
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        3
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 3,
+      "logical_output_bytes": 221184,
+      "stream_ms": 0.011968000093474984
+    },
+    {
+      "operator": "aten._softmax.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        4
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 3,
+      "logical_output_bytes": 294912,
+      "stream_ms": 0.011008000234141946
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        5
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 2,
+      "logical_output_bytes": 245760,
+      "stream_ms": 0.008928000228479505
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 2,
+      "logical_output_bytes": 8,
+      "stream_ms": 0.0081599997356534
+    },
+    {
+      "operator": "aten._softmax_backward_data.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        5
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 1,
+      "logical_output_bytes": 122880,
+      "stream_ms": 0.007391999941319227
+    },
+    {
+      "operator": "aten._softmax_backward_data.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        2
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 1,
+      "logical_output_bytes": 49152,
+      "stream_ms": 0.007104000076651573
+    },
+    {
+      "operator": "aten.div.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 1,
+      "logical_output_bytes": 4,
+      "stream_ms": 0.003648000070825219
+    },
+    {
+      "operator": "aten.mul.Tensor",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        2
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 1,
+      "logical_output_bytes": 49152,
+      "stream_ms": 0.003648000070825219
+    },
+    {
+      "operator": "aten._softmax.default",
+      "dtype": "torch.float32",
+      "input_shape": [
+        4,
+        512,
+        3,
+        5
+      ],
+      "input_strides": [],
+      "rhs": [],
+      "calls": 1,
+      "logical_output_bytes": 122880,
+      "stream_ms": 0.0033279999624937773
+    }
+  ]
+}

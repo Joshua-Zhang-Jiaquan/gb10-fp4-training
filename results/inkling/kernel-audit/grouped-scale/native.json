@@ -1,0 +1,20 @@
+{
+  "cutlass_sm121a": {
+    "calls": 579,
+    "wrapper_ms": 220.06761637702584,
+    "submitted_flops": 12368901832704,
+    "submitted_tflops_per_second": 56.20500660812021
+  },
+  "grouped_cutlass_sm121a": {
+    "calls": 192,
+    "wrapper_ms": 807.6952983140945,
+    "submitted_flops": 25048249270272,
+    "submitted_tflops_per_second": 31.01200331678952
+  },
+  "grouped_nvfp4_wide": {
+    "calls": 8,
+    "wrapper_ms": 97.12985706329346,
+    "submitted_flops": 1897100476416,
+    "submitted_tflops_per_second": 19.5315892947292
+  }
+}

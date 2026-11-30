@@ -1,0 +1,88 @@
+{
+  "native-joined": {
+    "exit_code": 1,
+    "updates": [
+      {
+        "stage": "update",
+        "step": 1,
+        "loss": 2.648512840270996,
+        "seconds": 13.988853832000132,
+        "predicted_tokens_s": 146.40227316659124,
+        "peak_cuda_allocated_bytes": 56028563456,
+        "peak_cuda_reserved_bytes": 68390223872,
+        "process_peak_host_rss_bytes": 2550628352,
+        "traced": false
+      }
+    ],
+    "torch_allocator_limit_gib": 68,
+    "diagnostic": "torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 48.00 MiB. GPU 0 has a total capacity of 110.48 GiB of which 35.11 GiB is free. 68.00 GiB allowed; Of the allocated memory 66.93 GiB is allocated by PyTorch, and 1.07 GiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+  },
+  "gate-remat": {
+    "exit_code": 0,
+    "updates": [
+      {
+        "stage": "update",
+        "step": 1,
+        "loss": 2.648512840270996,
+        "seconds": 14.219520747999923,
+        "predicted_tokens_s": 144.02735762301032,
+        "peak_cuda_allocated_bytes": 52475594752,
+        "peak_cuda_reserved_bytes": 64757956608,
+        "process_peak_host_rss_bytes": 2542256128,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 2,
+        "loss": 2.5705318450927734,
+        "seconds": 9.383039576000101,
+        "predicted_tokens_s": 218.26615814755442,
+        "peak_cuda_allocated_bytes": 69887953408,
+        "peak_cuda_reserved_bytes": 71665975296,
+        "process_peak_host_rss_bytes": 2547023872,
+        "traced": true
+      },
+      {
+        "stage": "update",
+        "step": 3,
+        "loss": 2.3559651374816895,
+        "seconds": 9.203542131000177,
+        "predicted_tokens_s": 222.52302112050393,
+        "peak_cuda_allocated_bytes": 69893318144,
+        "peak_cuda_reserved_bytes": 71668072448,
+        "process_peak_host_rss_bytes": 2547187712,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 4,
+        "loss": 2.3590688705444336,
+        "seconds": 9.315383868000026,
+        "predicted_tokens_s": 219.85138014926454,
+        "peak_cuda_allocated_bytes": 69893318144,
+        "peak_cuda_reserved_bytes": 71668072448,
+        "process_peak_host_rss_bytes": 2547351552,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 5,
+        "loss": 2.299084186553955,
+        "seconds": 9.246013850999589,
+        "predicted_tokens_s": 221.50085788359382,
+        "peak_cuda_allocated_bytes": 69893318144,
+        "peak_cuda_reserved_bytes": 71668072448,
+        "process_peak_host_rss_bytes": 2547515392,
+        "traced": false
+      }
+    ],
+    "torch_allocator_limit_gib": 68,
+    "state": {
+      "loss": 2.299084186553955,
+      "parameter_and_optimizer_sha256": "beb88eb9c7df82da99acbe60780db465cf52fc86ae5b70931cbfe4f8bd489f37",
+      "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+    },
+    "dev": 1.9226694583892823,
+    "matches_unrestricted_state": true
+  }
+}

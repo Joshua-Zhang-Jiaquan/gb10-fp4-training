@@ -1,0 +1,222 @@
+{
+  "layer": 11,
+  "block_shape": [
+    4,
+    512,
+    2,
+    2304
+  ],
+  "queries": 3,
+  "variants": {
+    "reference": {
+      "first_invocation_s": 0.019655571000384953,
+      "comparison": {
+        "output": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "blocks_grad": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "partial_grad": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "ms": [
+        23.636032104492188,
+        22.964895248413086,
+        23.09529685974121,
+        25.952224731445312,
+        27.247007369995117,
+        26.21660804748535,
+        25.75993537902832
+      ],
+      "median_ms": 25.75993537902832
+    },
+    "direct": {
+      "first_invocation_s": 0.03946834199996374,
+      "comparison": {
+        "output": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "blocks_grad": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "partial_grad": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "ms": [
+        15.801568031311035,
+        10.39094352722168,
+        13.411040306091309,
+        14.190143585205078,
+        6.932096004486084,
+        10.56550407409668,
+        12.426112174987793
+      ],
+      "median_ms": 12.426112174987793
+    },
+    "block": {
+      "first_invocation_s": 0.01854147299991382,
+      "comparison": {
+        "output": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "blocks_grad": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "partial_grad": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "ms": [
+        10.083231925964355,
+        11.755999565124512,
+        14.117183685302734,
+        12.00928020477295,
+        10.277215957641602,
+        12.822272300720215,
+        7.700607776641846
+      ],
+      "median_ms": 11.755999565124512
+    },
+    "mix": {
+      "first_invocation_s": 0.0073856900003193005,
+      "comparison": {
+        "output": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "blocks_grad": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "partial_grad": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "ms": [
+        12.753824234008789,
+        9.199935913085938,
+        14.001407623291016,
+        15.276415824890137,
+        15.285856246948242,
+        13.070816040039062,
+        15.359071731567383
+      ],
+      "median_ms": 14.001407623291016
+    },
+    "remat": {
+      "first_invocation_s": 0.02055116999963502,
+      "comparison": {
+        "output": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "blocks_grad": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "partial_grad": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "ms": [
+        18.84022331237793,
+        16.92451286315918,
+        15.242815971374512,
+        16.616735458374023,
+        19.67203140258789,
+        16.197568893432617,
+        22.148639678955078
+      ],
+      "median_ms": 16.92451286315918
+    },
+    "joined_norm": {
+      "first_invocation_s": 0.01704627499975686,
+      "comparison": {
+        "output": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "blocks_grad": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "partial_grad": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "ms": [
+        19.63257598876953,
+        14.42569637298584,
+        19.257312774658203,
+        18.47350311279297,
+        16.15228843688965,
+        14.133919715881348,
+        12.394111633300781
+      ],
+      "median_ms": 16.15228843688965
+    },
+    "shared_query": {
+      "first_invocation_s": 0.022274567000295065,
+      "comparison": {
+        "output": {
+          "exact": false,
+          "max_abs": 9.5367431640625e-06,
+          "relative_l2": 1.0030485242396026e-07
+        },
+        "blocks_grad": {
+          "exact": false,
+          "max_abs": 0.0009765625,
+          "relative_l2": 3.0040740966796875e-05
+        },
+        "partial_grad": {
+          "exact": false,
+          "max_abs": 0.015625,
+          "relative_l2": 2.2649765014648438e-05
+        }
+      },
+      "ms": [
+        16.526880264282227,
+        22.08710479736328,
+        24.70185661315918,
+        27.44476890563965,
+        18.092416763305664,
+        23.390304565429688,
+        15.386528015136719
+      ],
+      "median_ms": 22.08710479736328
+    }
+  }
+}

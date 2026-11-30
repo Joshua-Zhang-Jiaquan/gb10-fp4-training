@@ -54,8 +54,18 @@ extern "C" int cutlass_product(const void* a,const void* b,const uint8_t* sa,con
     if(op.can_implement(args)!=cutlass::Status::kSuccess) return -1;
     if(op.get_workspace_size(args)>space) return -2;
     reorder<<<(e*m*(k/16)+255)/256,256,0,stream>>>(sa,sw_a,la,m,k,e*m*(k/16));
-    reorder<<<(e*n*(k/16)+255)/256,256,0,stream>>>(sb,sw_b,lb,n,k,e*n*(k/16));
+    if (sb != nullptr) {
+        reorder<<<(e*n*(k/16)+255)/256,256,0,stream>>>(sb,sw_b,lb,n,k,e*n*(k/16));
+    }
     auto status=op.initialize(args,workspace,stream);
     if(status!=cutlass::Status::kSuccess)return int(status);
     return int(op.run(stream));
+}
+
+// A distinct entry point lets Python safely detect older shared libraries.
+extern "C" int cutlass_product_prepared(const void* a, const void* b, const uint8_t* sa,
+        const uint8_t*, uint8_t* sw_a, uint8_t* sw_b, const float* gains, void* out,
+        void* workspace, size_t space, int e, int m, int n, int k, cudaStream_t stream) {
+    return cutlass_product(a, b, sa, nullptr, sw_a, sw_b, gains, out, workspace,
+                           space, e, m, n, k, stream);
 }

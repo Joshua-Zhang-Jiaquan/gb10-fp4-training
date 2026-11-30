@@ -1,0 +1,90 @@
+{
+  "control_values_checked": 38797824,
+  "sentinel_logits_compared": 400116,
+  "sentinel_logit_sha256": "d83e1caf284d31d0e5f5c2c1175bcbb97fcb54080b19233fdebade33bc35e7c9",
+  "all_exact": true,
+  "decode_tokens_per_sequence": 16,
+  "trials": [
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 16,
+      "ttft_s": 6.044617005000873,
+      "prefill_tokens_s": 84.7034641858051,
+      "decode_tokens_s": 1.1207802767441575,
+      "end_to_end_s": 19.428150166000705,
+      "fused_unpack": false,
+      "repeat": 1
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 16,
+      "ttft_s": 5.531117524000365,
+      "prefill_tokens_s": 92.5671887784618,
+      "decode_tokens_s": 3.122820666731569,
+      "end_to_end_s": 10.334467316000882,
+      "fused_unpack": true,
+      "repeat": 1
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 16,
+      "ttft_s": 5.462966869999946,
+      "prefill_tokens_s": 93.72196686962612,
+      "decode_tokens_s": 3.093510419508949,
+      "end_to_end_s": 10.31182721499954,
+      "fused_unpack": true,
+      "repeat": 2
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 16,
+      "ttft_s": 6.214664938000169,
+      "prefill_tokens_s": 82.38577704637406,
+      "decode_tokens_s": 1.1876402056718567,
+      "end_to_end_s": 18.844752677000542,
+      "fused_unpack": false,
+      "repeat": 2
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 16,
+      "ttft_s": 6.173190069000157,
+      "prefill_tokens_s": 82.9392897800288,
+      "decode_tokens_s": 1.1813324658631603,
+      "end_to_end_s": 18.870716323000124,
+      "fused_unpack": false,
+      "repeat": 3
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 16,
+      "ttft_s": 5.490694194000753,
+      "prefill_tokens_s": 93.24868257267394,
+      "decode_tokens_s": 3.1791893655272383,
+      "end_to_end_s": 10.208878069000093,
+      "fused_unpack": true,
+      "repeat": 3
+    }
+  ],
+  "medians": {
+    "ttft_s": {
+      "false": 6.173190069000157,
+      "true": 5.490694194000753
+    },
+    "decode_tokens_s": {
+      "false": 1.1813324658631603,
+      "true": 3.122820666731569
+    },
+    "end_to_end_s": {
+      "false": 18.870716323000124,
+      "true": 10.31182721499954
+    }
+  },
+  "decode_speedup": 2.6434731601571855
+}

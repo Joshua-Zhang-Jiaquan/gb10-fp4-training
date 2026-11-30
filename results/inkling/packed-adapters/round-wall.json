@@ -1,0 +1,18 @@
+{
+  "clean-bf16": {
+    "boot_start_ticks": 338618,
+    "ticks_per_second": 100,
+    "exit_observed_uptime_s": 4388.8,
+    "process_wall_s": 1002.6200000000003,
+    "inside_trainer_s": 987.7783421199997,
+    "exit_poll_interval_s": 0.05
+  },
+  "clean-packed": {
+    "boot_start_ticks": 438882,
+    "ticks_per_second": 100,
+    "exit_observed_uptime_s": 5503.79,
+    "process_wall_s": 1114.9700000000003,
+    "inside_trainer_s": 1100.33868213,
+    "exit_poll_interval_s": 0.05
+  }
+}

@@ -1,0 +1,537 @@
+{
+  "adapter_storage": "nvfp4",
+  "adapter_kernel": "hybrid",
+  "adapter_scales": "refit",
+  "bf16_development_nats": 1.8383337696393331,
+  "selection": "lowest-NLL decoded scale policy, then fastest arithmetic meeting both decoded and BF16 development NLL when available; final confirmation is independent",
+  "training_seed": 20261128,
+  "round": 1,
+  "qualification_updates": 16,
+  "runs": {
+    "packed-b": {
+      "storage": "nvfp4",
+      "kernel": "decoded",
+      "scales": "refit",
+      "inventory": {
+        "rank": 16,
+        "alpha": 32,
+        "adapted_projection_modules": 192,
+        "adapted_physical_matrices": 6288,
+        "trainable_parameters": 406142976,
+        "adapter_bytes": 228505728
+      },
+      "warm_tokens_s": 582.5077231969397,
+      "replay_seconds": [
+        3.4744523980000395,
+        3.410858157000007,
+        3.4190604980000217,
+        3.389593450999996,
+        3.3871280509999906,
+        3.5978520549999757,
+        3.6044001549999507,
+        3.570789063999996,
+        3.7182114400000046,
+        3.5603823170000055,
+        3.547621951999986,
+        3.5331592189999697,
+        3.4923230109999963
+      ],
+      "capture_inclusive_tokens_s": 558.3306888826826,
+      "all_update_tokens_s": 521.0498536172596,
+      "peak_allocated_gib": 67.6725902557373,
+      "invocation_seconds": 167.590178592,
+      "losses": [
+        2.648512840270996,
+        2.583865165710449,
+        2.3692917823791504,
+        2.365446090698242,
+        2.2992851734161377,
+        2.5467519760131836,
+        1.827704906463623,
+        1.8873509168624878,
+        2.167802095413208,
+        2.0841314792633057,
+        2.4096968173980713,
+        1.9051299095153809,
+        2.0864713191986084,
+        2.170823335647583,
+        2.1397104263305664,
+        1.8832991123199463
+      ],
+      "dev_nats": 1.8402321696281434,
+      "dev_prompt_accuracy": 0.75,
+      "dev_sample_sha256": "f7d3eff894a56adee40978f27aab7c7ae2bcfd657f743addedc46c6bc8f6c467",
+      "device_samples_utilization_at_least_90pct": {
+        "clock_mhz": {
+          "samples": 28,
+          "min": 1722.0,
+          "median": 2408.0,
+          "max": 2470.0
+        },
+        "utilization_pct": {
+          "samples": 28,
+          "min": 92.0,
+          "median": 96.0,
+          "max": 96.0
+        },
+        "power_w": {
+          "samples": 28,
+          "min": 34.26,
+          "median": 47.285,
+          "max": 51.49
+        },
+        "temperature_c": {
+          "samples": 28,
+          "min": 51.0,
+          "median": 65.5,
+          "max": 69.0
+        }
+      },
+      "state": {
+        "loss": 1.8832991123199463,
+        "parameter_and_optimizer_sha256": "dc759cdc53f0c57bfbfd476cfdff2495edb71c1ad640664f97ea215d1fb87ae1",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      }
+    },
+    "packed-preserve": {
+      "storage": "nvfp4",
+      "kernel": "decoded",
+      "scales": "preserve",
+      "inventory": {
+        "rank": 16,
+        "alpha": 32,
+        "adapted_projection_modules": 192,
+        "adapted_physical_matrices": 6288,
+        "trainable_parameters": 406142976,
+        "adapter_bytes": 228505728
+      },
+      "warm_tokens_s": 573.1323647999812,
+      "replay_seconds": [
+        3.582607509000013,
+        3.557646687999977,
+        3.557679943000039,
+        3.5558467120000614,
+        3.5484017530000074,
+        3.560099336999997,
+        3.6016569129999425,
+        3.621901063999985,
+        3.5207638290000887,
+        3.5863550139999916,
+        3.6217601329999525,
+        3.575647549999985,
+        3.563126038000064
+      ],
+      "capture_inclusive_tokens_s": 545.414107385424,
+      "all_update_tokens_s": 240.21839615475594,
+      "peak_allocated_gib": 67.67256593704224,
+      "invocation_seconds": 179.4303305159999,
+      "losses": [
+        2.648512840270996,
+        2.570634365081787,
+        2.3571035861968994,
+        2.3629279136657715,
+        2.3051633834838867,
+        2.541928768157959,
+        1.8354238271713257,
+        1.878502607345581,
+        2.164346933364868,
+        2.082737445831299,
+        2.3998172283172607,
+        1.9040378332138062,
+        2.0765509605407715,
+        2.172529697418213,
+        2.145559310913086,
+        1.889310359954834
+      ],
+      "dev_nats": 1.8408327976862588,
+      "dev_prompt_accuracy": 0.625,
+      "dev_sample_sha256": "c917113deed4493ef5b399391e48caa865c7bfc81c53ee3f6391df11d2d56c29",
+      "device_samples_utilization_at_least_90pct": {
+        "clock_mhz": {
+          "samples": 28,
+          "min": 2255.0,
+          "median": 2404.5,
+          "max": 2470.0
+        },
+        "utilization_pct": {
+          "samples": 28,
+          "min": 91.0,
+          "median": 96.0,
+          "max": 96.0
+        },
+        "power_w": {
+          "samples": 28,
+          "min": 41.26,
+          "median": 46.635,
+          "max": 50.23
+        },
+        "temperature_c": {
+          "samples": 28,
+          "min": 53.0,
+          "median": 67.0,
+          "max": 69.0
+        }
+      },
+      "state": {
+        "loss": 1.889310359954834,
+        "parameter_and_optimizer_sha256": "366d080fde541887a2980d3ffc59b4abac81f9d3368e9aebb003da3eeb1bbc06",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      }
+    },
+    "abba-c1": {
+      "storage": "nvfp4",
+      "kernel": "fused",
+      "scales": "refit",
+      "inventory": {
+        "rank": 16,
+        "alpha": 32,
+        "adapted_projection_modules": 192,
+        "adapted_physical_matrices": 6288,
+        "trainable_parameters": 406142976,
+        "adapter_bytes": 228505728
+      },
+      "warm_tokens_s": 518.91318481023,
+      "replay_seconds": [
+        4.482919981000009,
+        4.709891002000063,
+        4.039615682999965,
+        4.180619209000042,
+        4.099631557999942,
+        3.8383852119999347,
+        3.7606961620000448,
+        3.704451291000055,
+        3.706395231999977,
+        3.6772196040000154,
+        3.68015958400008,
+        3.7005123509999294,
+        3.7267367480000075
+      ],
+      "capture_inclusive_tokens_s": 490.3796379226194,
+      "all_update_tokens_s": 451.73435726380677,
+      "peak_allocated_gib": 67.6725902557373,
+      "invocation_seconds": 111.49097362600003,
+      "losses": [
+        2.648512840270996,
+        2.583865165710449,
+        2.3692917823791504,
+        2.365446090698242,
+        2.2992851734161377,
+        2.5467519760131836,
+        1.827704906463623,
+        1.8873509168624878,
+        2.167802095413208,
+        2.0841314792633057,
+        2.4096968173980713,
+        1.9051299095153809,
+        2.0864713191986084,
+        2.170823335647583,
+        2.1397104263305664,
+        1.8832991123199463
+      ],
+      "dev_nats": 1.8402321696281434,
+      "dev_prompt_accuracy": 0.75,
+      "dev_sample_sha256": "f7d3eff894a56adee40978f27aab7c7ae2bcfd657f743addedc46c6bc8f6c467",
+      "device_samples_utilization_at_least_90pct": {
+        "clock_mhz": {
+          "samples": 32,
+          "min": 2119.0,
+          "median": 2314.0,
+          "max": 2431.0
+        },
+        "utilization_pct": {
+          "samples": 32,
+          "min": 93.0,
+          "median": 96.0,
+          "max": 96.0
+        },
+        "power_w": {
+          "samples": 32,
+          "min": 30.63,
+          "median": 40.394999999999996,
+          "max": 47.16
+        },
+        "temperature_c": {
+          "samples": 32,
+          "min": 59.0,
+          "median": 66.0,
+          "max": 67.0
+        }
+      },
+      "state": {
+        "loss": 1.8832991123199463,
+        "parameter_and_optimizer_sha256": "dc759cdc53f0c57bfbfd476cfdff2495edb71c1ad640664f97ea215d1fb87ae1",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      }
+    },
+    "abba-c2": {
+      "storage": "nvfp4",
+      "kernel": "fused",
+      "scales": "refit",
+      "inventory": {
+        "rank": 16,
+        "alpha": 32,
+        "adapted_projection_modules": 192,
+        "adapted_physical_matrices": 6288,
+        "trainable_parameters": 406142976,
+        "adapter_bytes": 228505728
+      },
+      "warm_tokens_s": 557.1273870374079,
+      "replay_seconds": [
+        3.655378168000084,
+        3.6624908960000084,
+        3.651030644000002,
+        3.6729771220000202,
+        3.667385609000007,
+        3.655499187000032,
+        3.6644930559999693,
+        3.6993680269999913,
+        3.6821180499999855,
+        3.673140945,
+        3.679208657999993,
+        3.726008843000045,
+        3.6988943839999138
+      ],
+      "capture_inclusive_tokens_s": 532.4482621077113,
+      "all_update_tokens_s": 501.91467441672347,
+      "peak_allocated_gib": 67.6725902557373,
+      "invocation_seconds": 106.05933427600007,
+      "losses": [
+        2.648512840270996,
+        2.583865165710449,
+        2.3692917823791504,
+        2.365446090698242,
+        2.2992851734161377,
+        2.5467519760131836,
+        1.827704906463623,
+        1.8873509168624878,
+        2.167802095413208,
+        2.0841314792633057,
+        2.4096968173980713,
+        1.9051299095153809,
+        2.0864713191986084,
+        2.170823335647583,
+        2.1397104263305664,
+        1.8832991123199463
+      ],
+      "dev_nats": 1.8402321696281434,
+      "dev_prompt_accuracy": 0.75,
+      "dev_sample_sha256": "f7d3eff894a56adee40978f27aab7c7ae2bcfd657f743addedc46c6bc8f6c467",
+      "device_samples_utilization_at_least_90pct": {
+        "clock_mhz": {
+          "samples": 30,
+          "min": 2216.0,
+          "median": 2392.0,
+          "max": 2502.0
+        },
+        "utilization_pct": {
+          "samples": 30,
+          "min": 90.0,
+          "median": 96.0,
+          "max": 96.0
+        },
+        "power_w": {
+          "samples": 30,
+          "min": 37.61,
+          "median": 46.415000000000006,
+          "max": 49.74
+        },
+        "temperature_c": {
+          "samples": 30,
+          "min": 58.0,
+          "median": 68.0,
+          "max": 69.0
+        }
+      },
+      "state": {
+        "loss": 1.8832991123199463,
+        "parameter_and_optimizer_sha256": "dc759cdc53f0c57bfbfd476cfdff2495edb71c1ad640664f97ea215d1fb87ae1",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      }
+    },
+    "packed-direct": {
+      "storage": "nvfp4",
+      "kernel": "direct",
+      "scales": "refit",
+      "inventory": {
+        "rank": 16,
+        "alpha": 32,
+        "adapted_projection_modules": 192,
+        "adapted_physical_matrices": 6288,
+        "trainable_parameters": 406142976,
+        "adapter_bytes": 228505728
+      },
+      "warm_tokens_s": 570.3711817277563,
+      "replay_seconds": [
+        3.576764737000019,
+        3.583000397999996,
+        3.5873630779999814,
+        3.596459839000005,
+        3.570623729999994,
+        3.619086388999989,
+        3.5772838409999963,
+        3.581016075000008,
+        3.6167215500000225,
+        3.5948268459999895,
+        3.5830644010000015,
+        3.598096431999977,
+        3.5940678420000154
+      ],
+      "capture_inclusive_tokens_s": 543.4781242595525,
+      "all_update_tokens_s": 486.04771581324087,
+      "peak_allocated_gib": 66.93342924118042,
+      "invocation_seconds": 170.768772953,
+      "losses": [
+        2.648512840270996,
+        2.5776021480560303,
+        2.357076406478882,
+        2.3543038368225098,
+        2.297243595123291,
+        2.543133497238159,
+        1.8340444564819336,
+        1.882303237915039,
+        2.1455817222595215,
+        2.0715231895446777,
+        2.396373987197876,
+        1.9013915061950684,
+        2.0779170989990234,
+        2.1738080978393555,
+        2.1301815509796143,
+        1.8883708715438843
+      ],
+      "dev_nats": 1.8374823013941446,
+      "dev_prompt_accuracy": 0.75,
+      "dev_sample_sha256": "754930baa05565ed80069c400d2783eec5b0df29ba89d10dd73119f607d70232",
+      "device_samples_utilization_at_least_90pct": {
+        "clock_mhz": {
+          "samples": 28,
+          "min": 2294.0,
+          "median": 2418.0,
+          "max": 2483.0
+        },
+        "utilization_pct": {
+          "samples": 28,
+          "min": 94.0,
+          "median": 96.0,
+          "max": 96.0
+        },
+        "power_w": {
+          "samples": 28,
+          "min": 36.92,
+          "median": 45.864999999999995,
+          "max": 49.67
+        },
+        "temperature_c": {
+          "samples": 28,
+          "min": 54.0,
+          "median": 67.5,
+          "max": 69.0
+        }
+      },
+      "state": {
+        "loss": 1.8883708715438843,
+        "parameter_and_optimizer_sha256": "294b5a71d27ee18c38a5b8a32245aaaf241015f2334f90f969a8ad3ae87f0493",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      }
+    },
+    "packed-hybrid": {
+      "storage": "nvfp4",
+      "kernel": "hybrid",
+      "scales": "refit",
+      "inventory": {
+        "rank": 16,
+        "alpha": 32,
+        "adapted_projection_modules": 192,
+        "adapted_physical_matrices": 6288,
+        "trainable_parameters": 406142976,
+        "adapter_bytes": 228505728
+      },
+      "warm_tokens_s": 613.2157504219377,
+      "replay_seconds": [
+        3.3366787550000936,
+        3.3469932119999157,
+        3.343148709999923,
+        3.3465163559999382,
+        3.3369157869999526,
+        3.34267319699984,
+        3.3446928549999484,
+        3.33490510799993,
+        3.3405607780000537,
+        3.33627939400003,
+        3.3350090399999317,
+        3.332165985000074,
+        3.3404800069999965
+      ],
+      "capture_inclusive_tokens_s": 582.9573364662843,
+      "all_update_tokens_s": 548.9637393196416,
+      "peak_allocated_gib": 67.56780672073364,
+      "invocation_seconds": 96.7095276120001,
+      "losses": [
+        2.648512840270996,
+        2.5776021480560303,
+        2.357076406478882,
+        2.3543038368225098,
+        2.297243595123291,
+        2.543133497238159,
+        1.8340444564819336,
+        1.882303237915039,
+        2.1455817222595215,
+        2.0715231895446777,
+        2.396373987197876,
+        1.9013915061950684,
+        2.0779170989990234,
+        2.1738080978393555,
+        2.1301815509796143,
+        1.8883708715438843
+      ],
+      "dev_nats": 1.8374823013941446,
+      "dev_prompt_accuracy": 0.75,
+      "dev_sample_sha256": "754930baa05565ed80069c400d2783eec5b0df29ba89d10dd73119f607d70232",
+      "device_samples_utilization_at_least_90pct": {
+        "clock_mhz": {
+          "samples": 25,
+          "min": 2275.0,
+          "median": 2424.0,
+          "max": 2476.0
+        },
+        "utilization_pct": {
+          "samples": 25,
+          "min": 92.0,
+          "median": 96.0,
+          "max": 96.0
+        },
+        "power_w": {
+          "samples": 25,
+          "min": 44.13,
+          "median": 47.19,
+          "max": 50.78
+        },
+        "temperature_c": {
+          "samples": 25,
+          "min": 58.0,
+          "median": 67.0,
+          "max": 69.0
+        }
+      },
+      "optimizer_timing": {
+        "step": 2,
+        "eager": true,
+        "prepare_ms": 1.3754240274429321,
+        "fused_adamw_ms": 28.22265625,
+        "nvfp4_repack_ms": 42.59465789794922
+      },
+      "boundary_audit": {
+        "factors": 384,
+        "decoded_factor_attributes": 0,
+        "optimizer_parameter_references": 0,
+        "packed_bytes": 228505728,
+        "moment_bytes": 1624573440,
+        "optimizer_steps": 16
+      },
+      "state": {
+        "loss": 1.8883708715438843,
+        "parameter_and_optimizer_sha256": "294b5a71d27ee18c38a5b8a32245aaaf241015f2334f90f969a8ad3ae87f0493",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      }
+    }
+  }
+}

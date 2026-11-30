@@ -1,0 +1,6 @@
+		Function : _Z18grouped_nvfp4_wideILb0EEvPKjS1_S1_S1_PKfS3_P13__nv_bfloat16iiiPKli
+        /*08d0*/                   OMMA.SF.16864.F32.E2M1.E2M1.UE4M3.4X R8, R24, R32, R8, R38, R39, URZ ;    /* 0x727026201808747f */
+		Function : _Z18grouped_nvfp4_wideILb1EEvPKjS1_S1_S1_PKfS3_P13__nv_bfloat16iiiPKli
+        /*0a50*/                   OMMA.SF.16864.F32.E2M1.E2M1.UE4M3.4X R8, R24, R32, R8, R39, R43, URZ ;    /* 0x72b027201808747f */
+		Function : _Z13grouped_nvfp4PKjS0_S0_S0_PKfS2_P13__nv_bfloat16iii
+        /*0b50*/                   OMMA.SF.16864.F32.E2M1.E2M1.UE4M3.4X R8, R12, R24, R8, R34, R35, URZ ;    /* 0x723022180c08747f */

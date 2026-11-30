@@ -1,0 +1,185 @@
+{
+  "layer": 0,
+  "comparison": "ordered",
+  "inputs": {
+    "query": {
+      "shape": [
+        4,
+        24,
+        512,
+        128
+      ],
+      "dtype": "torch.bfloat16"
+    },
+    "key": {
+      "shape": [
+        4,
+        8,
+        512,
+        128
+      ],
+      "dtype": "torch.bfloat16"
+    },
+    "value": {
+      "shape": [
+        4,
+        8,
+        512,
+        128
+      ],
+      "dtype": "torch.bfloat16"
+    },
+    "bias": {
+      "shape": [
+        4,
+        24,
+        512,
+        512
+      ],
+      "dtype": "torch.bfloat16"
+    },
+    "sink": {
+      "shape": [
+        4,
+        24,
+        512,
+        1
+      ],
+      "dtype": "torch.bfloat16"
+    }
+  },
+  "results": {
+    "ordered": {
+      "comparison": {
+        "output": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "query": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "key": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "value": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "bias": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "sink": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "forward_backward_ms": [
+        21.825183868408203,
+        17.996992111206055,
+        18.450143814086914,
+        19.894880294799805,
+        18.627199172973633,
+        16.497407913208008,
+        19.651872634887695
+      ],
+      "median_ms": 18.627199172973633
+    },
+    "shared-kv": {
+      "comparison": {
+        "output": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "query": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "key": {
+          "exact": false,
+          "max_abs": 0.03125,
+          "relative_l2": 0.002779576228931546
+        },
+        "value": {
+          "exact": false,
+          "max_abs": 0.0625,
+          "relative_l2": 0.002755332039669156
+        },
+        "bias": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "sink": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "forward_backward_ms": [
+        14.497856140136719,
+        15.867168426513672,
+        13.108672142028809,
+        17.22640037536621,
+        21.16543960571289,
+        18.25823974609375,
+        20.18057632446289
+      ],
+      "median_ms": 17.22640037536621
+    },
+    "per-head-gradient": {
+      "comparison": {
+        "output": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "query": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "key": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "value": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "bias": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        },
+        "sink": {
+          "exact": true,
+          "max_abs": 0.0,
+          "relative_l2": 0.0
+        }
+      },
+      "forward_backward_ms": [
+        12.212991714477539,
+        11.671296119689941,
+        17.225568771362305,
+        19.706016540527344,
+        15.191231727600098,
+        20.490272521972656,
+        13.871487617492676
+      ],
+      "median_ms": 15.191231727600098
+    }
+  }
+}

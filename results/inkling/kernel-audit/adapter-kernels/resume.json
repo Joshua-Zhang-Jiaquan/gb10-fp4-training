@@ -1,0 +1,24 @@
+{
+  "fixture": "24 physical layers, 3 passes, reduced width, 4 experts",
+  "fresh_process": true,
+  "checkpoint_regions": "residuals-4",
+  "checkpoint_every": 0,
+  "loss_chunk_rows": 256,
+  "backend_environment": {
+    "INKLING_GROUPED_EXPERTS": "1",
+    "INKLING_TILED_ADAPTER": "serial",
+    "INKLING_FUSED_SWIGLU": "lookup-scalar",
+    "INKLING_FUSED_COMBINE": "ordered",
+    "INKLING_FUSED_RMS": "ordered-edges",
+    "INKLING_FUSED_SINK": "1",
+    "INKLING_FUSED_ROW_SCALE": "1",
+    "INKLING_COMPACT_EXPERT_ACTIVATION": "1",
+    "INKLING_SHORT_CONV_DX": "1",
+    "INKLING_RELATIVE_BIAS": "1",
+    "INKLING_NATIVE_TRANSPOSE": "1"
+  },
+  "update_positions": 2048,
+  "optimizer_step": 2,
+  "exact_adapter_tensors": 288,
+  "optimizer_and_rng_bitwise_equal": true
+}

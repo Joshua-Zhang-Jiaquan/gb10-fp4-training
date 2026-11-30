@@ -1,0 +1,13 @@
+{
+  "load": "warm",
+  "elapsed_s": 149.33763322000232,
+  "weight_file_bytes": 19526019168,
+  "host_peak_rss_bytes": 3208843264,
+  "cuda_peak_allocated_bytes": 52864998400,
+  "proc_read_bytes": 30176760,
+  "proc_read_chars": 109656147,
+  "sentinel_top_token": 17,
+  "cold_policy": "per-weight POSIX_FADV_DONTNEED hint",
+  "source_placement": "/mnt/d/LaLaLanD/output/inkling-local/model",
+  "cpu_offload_modules": 0
+}

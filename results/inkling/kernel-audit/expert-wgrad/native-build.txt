@@ -1,0 +1,18 @@
+c1e2bb6ae9e7716ec281a339e83fc7840f668c53f1cf0d95c4246df28cec0cda  inkling_wgrad.cu
+9623d2e705f62f3da4d52c2b7f66e6cd483840e50fc15cae5c603efc18e5216e  inkling_sink_rows.cu
+be2225d055782f44d11c0aae4410cf5eb0ce61e41e19f62c9f867364a30e20c4  build/libinkling_wgrad.so
+cf3e918284905716b05d7bc9da864b093783ca14c3b16f12a19c6cbf7b81b81a  build/libinkling_sink_rows.so
+
+Selected SM121a functions (cuobjdump --dump-resource-usage)
+void ordered_wgrad<64, 128, 32, false>
+  REG:56 STACK:0 SHARED:11264 LOCAL:0 CONSTANT[0]:940 TEXTURE:0 SURFACE:0 SAMPLER:0
+void ordered_wgrad<64, 128, 32, true>
+  REG:56 STACK:0 SHARED:11264 LOCAL:0 CONSTANT[0]:940 TEXTURE:0 SURFACE:0 SAMPLER:0
+void sink_rows<float, false>
+  REG:44 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:1120 TEXTURE:0 SURFACE:0 SAMPLER:0
+void sink_rows<__nv_bfloat16, false>
+  REG:40 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:1120 TEXTURE:0 SURFACE:0 SAMPLER:0
+void sink_rows<float, true>
+  REG:72 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:1120 TEXTURE:0 SURFACE:0 SAMPLER:0
+void sink_rows<__nv_bfloat16, true>
+  REG:64 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:1120 TEXTURE:0 SURFACE:0 SAMPLER:0

@@ -1,0 +1,13 @@
+{
+  "matches": true,
+  "observed": {
+    "loss": 2.5776021480560303,
+    "parameter_and_optimizer_sha256": "32004fbdb5415e84934fa6e12911f02920d034a6217dcaec9e5d0ed6903316a4",
+    "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+  },
+  "expected": {
+    "loss": 2.5776021480560303,
+    "parameter_and_optimizer_sha256": "32004fbdb5415e84934fa6e12911f02920d034a6217dcaec9e5d0ed6903316a4",
+    "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+  }
+}

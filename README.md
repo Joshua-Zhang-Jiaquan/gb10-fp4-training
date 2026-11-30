@@ -1,8 +1,26 @@
 # Native NVFP4 LoRA on SM121
 
-This repository implements an NVFP4 matrix product and a reproducible iterative LoRA experiment for IBM Granite 3.1 3B-A800M Base. Hardware validation targets the 6,144-core RTX Spark N1X under ARM64 WSL2. DGX Spark GB10 is a compatibility target.
+This repository implements native NVFP4 projection kernels and iterative FP4-master LoRA for IBM Granite 3.1 3B-A800M Base and Thinking Machines Inkling-2-Mini. Hardware validation used the 6,144-core RTX Spark N1X under ARM64 WSL2. DGX Spark GB10 is a compatibility target.
 
-## Results on RTX Spark N1X
+Inkling's fixed three-pass text backbone stores all 26,070,385,152 learned values in packed NVFP4 masters. After three LoRA rounds, the adapter-free checkpoint scored **1.75759 nats/token** on 15,360 held-out WikiText targets, compared with **1.90349** for the official mixed-format release and **1.97408** before training. It answered **4/8** forced-choice prompts correctly, compared with **5/8** for the release. [Inkling results and timings](results/inkling/RESULTS.md) · [Reproduction commands](INKLING.md)
+
+The fixed-three-pass Inkling trainer reached **315.36 and 315.80 predicted tokens/s** in two independent N1X runs, exceeding five times the original 63.03 native baseline. All 16 update losses and final training state matched the preceding trainer. [Fivefold benchmark, kernel audit and reproduction](results/inkling/FIVEFOLD.md)
+
+Inkling also supports training with packed NVFP4 LoRA A/B weights between optimizer steps. The frozen candidate reduced adapter storage by 71.9% and gained 2.1% and 0.95% in two matched warm-training blocks. Held-out loss increased with live adapters and after merge. BF16 adapters remain the default. [Packed adapter implementation, quality gates and reproduction](results/inkling/PACKED-ADAPTERS.md)
+
+The subsequent Inkling kernel audit measured **63.03 predicted tokens/s** in a five-update replay with compact expert activation and fused row scaling, with all replay losses and final training state matching the controls. [Kernel audit and related implementations](results/inkling/KERNEL-AUDIT.md)
+
+The optional SM121a grouped FP4 kernel raised a matched training replay from **66.70 to 80.57 predicted tokens/s** and reduced time to first token by **2.23–3.11×** on the standalone checkpoint. The audit includes full-update traces, fixed-weight parity, gradient comparisons and a second experiment batching the BF16 LoRA products. [Grouped kernel audit and reproduction](results/inkling/ACTIVE-ROWS.md)
+
+The relative-position backward kernel and revised checkpoint policy reached **91.87 predicted tokens/s** in a later five-update replay, up from **61.43** for its tiled-LoRA control. The final adapter, optimizer and RNG hashes and all development scores matched. [Backward profiles, memory use and commands](results/inkling/BACKWARD.md)
+
+A scalar lookup for capped SwiGLU, smaller saved LoRA activations and checkpointing the residual mixers and message gates reached **111.61 predicted tokens/s** at **70.99 GiB**, up from **92.46** in the fresh control. All five update losses and final adapter, optimizer and RNG hashes matched. A native kernel built all 193 transposed FP4 projection operands in **1.84 s**, down from **46.04 s**, with identical payload and scale bytes. [Step profile, quality comparisons and reproduction](results/inkling/ELEMENTWISE.md)
+
+Ordered routing, trimmed expert LoRA tiles, selective checkpointing and an inverse RMS kernel reached **133.99 predicted tokens/s** at **72.84 GiB**, or **2.13×** the original 63.03 baseline. The fresh control reached **111.42 tokens/s**. All five training losses, final state hashes and development outputs matched. On the standalone checkpoint, ordered routing raised median batch-one prefill from 429 to 470 tokens/s with identical sampled logits. [Routing and normalization measurements](results/inkling/ROUTING.md)
+
+A cuBLAS pointer-array backend for expert LoRA, combined with sink-attention packing and selective residual checkpointing, reached **148.66 and 148.10 predicted tokens/s** in two runs at **78.53 GiB**. The fresh control reached **133.60 tokens/s**. All five updates, final state hashes and development outputs matched. A device-scheduled alternative reached 155.88 tokens/s and increased development loss. [Adapter kernels, training and inference measurements](results/inkling/ADAPTER-KERNELS.md)
+
+## Granite results on RTX Spark N1X
 
 Both runs used Granite 3.1 3B-A800M Base, 786,432 WikiText-103 training targets and 4,096 fixed held-out targets. Native NVFP4 reached **1.65× the steady-state training throughput** of the matched BF16 control. BF16 finished with lower held-out loss by **0.2404 nats/token**.
 

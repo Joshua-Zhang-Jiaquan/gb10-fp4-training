@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "coverage": {
+    "physical_masters": 693,
+    "represented_values": 26070385152,
+    "code_bytes": 13035192576,
+    "scale_bytes": 1629426228
+  }
+}

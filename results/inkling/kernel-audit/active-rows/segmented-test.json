@@ -1,0 +1,106 @@
+[
+  {
+    "rows": 137,
+    "k": 64,
+    "n": 16,
+    "numerics": [
+      {
+        "relative_l2": 0.0,
+        "max_absolute": 0.0,
+        "equal_fraction": 1.0
+      },
+      {
+        "relative_l2": 0.0,
+        "max_absolute": 0.0,
+        "equal_fraction": 1.0
+      },
+      {
+        "relative_l2": 0.0,
+        "max_absolute": 0.0,
+        "equal_fraction": 1.0
+      }
+    ],
+    "median_fwd_and_bwd_ms": {
+      "torch": 1.0410560369491577,
+      "segmented": 0.49167999625205994
+    }
+  },
+  {
+    "rows": 137,
+    "k": 16,
+    "n": 64,
+    "numerics": [
+      {
+        "relative_l2": 0.0,
+        "max_absolute": 0.0,
+        "equal_fraction": 1.0
+      },
+      {
+        "relative_l2": 0.0,
+        "max_absolute": 0.0,
+        "equal_fraction": 1.0
+      },
+      {
+        "relative_l2": 0.0003243747050873935,
+        "max_absolute": 0.125,
+        "equal_fraction": 0.9998372793197632
+      }
+    ],
+    "median_fwd_and_bwd_ms": {
+      "torch": 1.4282560348510742,
+      "segmented": 0.36473599076271057
+    }
+  },
+  {
+    "rows": 16384,
+    "k": 2304,
+    "n": 16,
+    "numerics": [
+      {
+        "relative_l2": 0.00011194025137228891,
+        "max_absolute": 1.0,
+        "equal_fraction": 0.9987258911132812
+      },
+      {
+        "relative_l2": 9.441941983823199e-06,
+        "max_absolute": 0.0625,
+        "equal_fraction": 0.9999915361404419
+      },
+      {
+        "relative_l2": 2.877133374568075e-05,
+        "max_absolute": 0.125,
+        "equal_fraction": 0.9999211430549622
+      }
+    ],
+    "median_fwd_and_bwd_ms": {
+      "torch": 39.50099182128906,
+      "segmented": 1.285375952720642
+    }
+  },
+  {
+    "rows": 16384,
+    "k": 16,
+    "n": 2304,
+    "numerics": [
+      {
+        "relative_l2": 7.161476787587162e-06,
+        "max_absolute": 0.0625,
+        "equal_fraction": 0.9999921917915344
+      },
+      {
+        "relative_l2": 0.00011422051466070116,
+        "max_absolute": 1.0,
+        "equal_fraction": 0.9987678527832031
+      },
+      {
+        "relative_l2": 2.6577468815958127e-05,
+        "max_absolute": 0.25,
+        "equal_fraction": 0.9999222159385681
+      }
+    ],
+    "median_fwd_and_bwd_ms": {
+      "torch": 40.88880157470703,
+      "segmented": 1.2757760286331177
+    }
+  }
+]

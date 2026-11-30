@@ -1,0 +1,10 @@
+{
+  "reconstructed_expert_values": 24461180928,
+  "positions": [
+    0,
+    511
+  ],
+  "compared_logits": 400116,
+  "sample_sha256": "7f7c372e5711f7ef14037aa44ad4b7f958af37e94e66028aaf05292c2c56f55c",
+  "max_abs_logit_difference": 0.0
+}

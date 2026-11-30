@@ -1,0 +1,122 @@
+[
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "transpose": false,
+    "rows": 16384,
+    "n": 2304,
+    "k": 2304,
+    "calls": 48,
+    "wrapper_ms": 266.48115372657776,
+    "median_call_ms": 5.029952049255371
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "transpose": true,
+    "rows": 16384,
+    "n": 2304,
+    "k": 2304,
+    "calls": 48,
+    "wrapper_ms": 263.8235206604004,
+    "median_call_ms": 5.476783990859985
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "transpose": false,
+    "rows": 16384,
+    "n": 2304,
+    "k": 1152,
+    "calls": 48,
+    "wrapper_ms": 151.08876812458038,
+    "median_call_ms": 3.416640043258667
+  },
+  {
+    "kernel": "grouped_cutlass_sm121a",
+    "transpose": true,
+    "rows": 16384,
+    "n": 1152,
+    "k": 2304,
+    "calls": 48,
+    "wrapper_ms": 126.30185580253601,
+    "median_call_ms": 2.8589600324630737
+  },
+  {
+    "kernel": "grouped_nvfp4_wide",
+    "transpose": null,
+    "rows": 256,
+    "n": 2304,
+    "k": 201024,
+    "calls": 8,
+    "wrapper_ms": 97.12985706329346,
+    "median_call_ms": 12.125664234161377
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "transpose": null,
+    "rows": 2048,
+    "n": 3072,
+    "k": 2304,
+    "calls": 144,
+    "wrapper_ms": 55.83651225268841,
+    "median_call_ms": 0.38383999466896057
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "transpose": null,
+    "rows": 2048,
+    "n": 2304,
+    "k": 3072,
+    "calls": 142,
+    "wrapper_ms": 47.58016024529934,
+    "median_call_ms": 0.37363201379776
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "transpose": null,
+    "rows": 256,
+    "n": 201024,
+    "k": 2304,
+    "calls": 8,
+    "wrapper_ms": 42.31107187271118,
+    "median_call_ms": 5.239311933517456
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "transpose": null,
+    "rows": 2048,
+    "n": 1024,
+    "k": 2304,
+    "calls": 96,
+    "wrapper_ms": 27.09136004000902,
+    "median_call_ms": 0.298351988196373
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "transpose": null,
+    "rows": 2048,
+    "n": 2304,
+    "k": 1024,
+    "calls": 94,
+    "wrapper_ms": 22.887743912637234,
+    "median_call_ms": 0.22444800287485123
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "transpose": null,
+    "rows": 2048,
+    "n": 2304,
+    "k": 384,
+    "calls": 47,
+    "wrapper_ms": 15.1839359998703,
+    "median_call_ms": 0.2938239872455597
+  },
+  {
+    "kernel": "cutlass_sm121a",
+    "transpose": null,
+    "rows": 2048,
+    "n": 384,
+    "k": 2304,
+    "calls": 48,
+    "wrapper_ms": 9.176832053810358,
+    "median_call_ms": 0.1733279973268509
+  }
+]

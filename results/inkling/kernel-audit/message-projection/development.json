@@ -1,0 +1,513 @@
+{
+  "control": {
+    "nats_per_target": 1.9226694583892823,
+    "paired_change": {
+      "nats_after_minus_before": 0.0,
+      "paired_doc_95ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "prompt_accuracy": 0.75,
+    "updates": [
+      {
+        "stage": "update",
+        "step": 1,
+        "loss": 2.648512840270996,
+        "seconds": 14.119727135000176,
+        "predicted_tokens_s": 145.04529587709874,
+        "peak_cuda_allocated_bytes": 56028563456,
+        "peak_cuda_reserved_bytes": 68390223872,
+        "process_peak_host_rss_bytes": 2518515712,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 2,
+        "loss": 2.5705318450927734,
+        "seconds": 9.404678375999993,
+        "predicted_tokens_s": 217.7639593956064,
+        "peak_cuda_allocated_bytes": 73459866112,
+        "peak_cuda_reserved_bytes": 75558289408,
+        "process_peak_host_rss_bytes": 2522140672,
+        "traced": true
+      },
+      {
+        "stage": "update",
+        "step": 3,
+        "loss": 2.3559651374816895,
+        "seconds": 9.335511241999939,
+        "predicted_tokens_s": 219.37738029666372,
+        "peak_cuda_allocated_bytes": 73466914304,
+        "peak_cuda_reserved_bytes": 75560386560,
+        "process_peak_host_rss_bytes": 2522304512,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 4,
+        "loss": 2.3590688705444336,
+        "seconds": 9.318020868000076,
+        "predicted_tokens_s": 219.78916220645485,
+        "peak_cuda_allocated_bytes": 73466914304,
+        "peak_cuda_reserved_bytes": 75560386560,
+        "process_peak_host_rss_bytes": 2522468352,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 5,
+        "loss": 2.299084186553955,
+        "seconds": 9.366669333000118,
+        "predicted_tokens_s": 218.64762459208447,
+        "peak_cuda_allocated_bytes": 73466914304,
+        "peak_cuda_reserved_bytes": 75560386560,
+        "process_peak_host_rss_bytes": 2522468352,
+        "traced": false
+      }
+    ],
+    "final_state": {
+      "loss": 2.299084186553955,
+      "parameter_and_optimizer_sha256": "beb88eb9c7df82da99acbe60780db465cf52fc86ae5b70931cbfe4f8bd489f37",
+      "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+    }
+  },
+  "gate-edges": {
+    "nats_per_target": 1.9226694583892823,
+    "paired_change": {
+      "nats_after_minus_before": 0.0,
+      "paired_doc_95ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "prompt_accuracy": 0.75,
+    "updates": [
+      {
+        "stage": "update",
+        "step": 1,
+        "loss": 2.648512840270996,
+        "seconds": 14.313643404999766,
+        "predicted_tokens_s": 143.08027257998003,
+        "peak_cuda_allocated_bytes": 56028563456,
+        "peak_cuda_reserved_bytes": 68390223872,
+        "process_peak_host_rss_bytes": 2556620800,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 2,
+        "loss": 2.5705318450927734,
+        "seconds": 9.229695225000341,
+        "predicted_tokens_s": 221.89248399585418,
+        "peak_cuda_allocated_bytes": 73459866112,
+        "peak_cuda_reserved_bytes": 75558289408,
+        "process_peak_host_rss_bytes": 2561241088,
+        "traced": true
+      },
+      {
+        "stage": "update",
+        "step": 3,
+        "loss": 2.3559651374816895,
+        "seconds": 9.180640105000293,
+        "predicted_tokens_s": 223.07812707793042,
+        "peak_cuda_allocated_bytes": 73466914304,
+        "peak_cuda_reserved_bytes": 75560386560,
+        "process_peak_host_rss_bytes": 2561568768,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 4,
+        "loss": 2.3590688705444336,
+        "seconds": 9.123359714999879,
+        "predicted_tokens_s": 224.47870784189806,
+        "peak_cuda_allocated_bytes": 73466914304,
+        "peak_cuda_reserved_bytes": 75560386560,
+        "process_peak_host_rss_bytes": 2561568768,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 5,
+        "loss": 2.299084186553955,
+        "seconds": 9.15754328400044,
+        "predicted_tokens_s": 223.64076657744593,
+        "peak_cuda_allocated_bytes": 73466914304,
+        "peak_cuda_reserved_bytes": 75560386560,
+        "process_peak_host_rss_bytes": 2561568768,
+        "traced": false
+      }
+    ],
+    "final_state": {
+      "loss": 2.299084186553955,
+      "parameter_and_optimizer_sha256": "beb88eb9c7df82da99acbe60780db465cf52fc86ae5b70931cbfe4f8bd489f37",
+      "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+    }
+  },
+  "paired-forward": {
+    "nats_per_target": 1.9226694583892823,
+    "paired_change": {
+      "nats_after_minus_before": 0.0,
+      "paired_doc_95ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "prompt_accuracy": 0.75,
+    "updates": [
+      {
+        "stage": "update",
+        "step": 1,
+        "loss": 2.648512840270996,
+        "seconds": 14.276843390000067,
+        "predicted_tokens_s": 143.44907652587133,
+        "peak_cuda_allocated_bytes": 56028563456,
+        "peak_cuda_reserved_bytes": 68390223872,
+        "process_peak_host_rss_bytes": 2603139072,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 2,
+        "loss": 2.5705318450927734,
+        "seconds": 9.24476506100018,
+        "predicted_tokens_s": 221.53077839042774,
+        "peak_cuda_allocated_bytes": 73459866112,
+        "peak_cuda_reserved_bytes": 75558289408,
+        "process_peak_host_rss_bytes": 2606907392,
+        "traced": true
+      },
+      {
+        "stage": "update",
+        "step": 3,
+        "loss": 2.3559651374816895,
+        "seconds": 9.204846997000004,
+        "predicted_tokens_s": 222.49147657396952,
+        "peak_cuda_allocated_bytes": 73466914304,
+        "peak_cuda_reserved_bytes": 75560386560,
+        "process_peak_host_rss_bytes": 2607071232,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 4,
+        "loss": 2.3590688705444336,
+        "seconds": 9.139375861999724,
+        "predicted_tokens_s": 224.08532386935786,
+        "peak_cuda_allocated_bytes": 73466914304,
+        "peak_cuda_reserved_bytes": 75560386560,
+        "process_peak_host_rss_bytes": 2607235072,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 5,
+        "loss": 2.299084186553955,
+        "seconds": 9.164810784999645,
+        "predicted_tokens_s": 223.46342418242074,
+        "peak_cuda_allocated_bytes": 73466914304,
+        "peak_cuda_reserved_bytes": 75560386560,
+        "process_peak_host_rss_bytes": 2607235072,
+        "traced": false
+      }
+    ],
+    "final_state": {
+      "loss": 2.299084186553955,
+      "parameter_and_optimizer_sha256": "beb88eb9c7df82da99acbe60780db465cf52fc86ae5b70931cbfe4f8bd489f37",
+      "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+    }
+  },
+  "branch-remat": {
+    "nats_per_target": 1.9226694583892823,
+    "paired_change": {
+      "nats_after_minus_before": 0.0,
+      "paired_doc_95ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "prompt_accuracy": 0.75,
+    "updates": [
+      {
+        "stage": "update",
+        "step": 1,
+        "loss": 2.648512840270996,
+        "seconds": 15.328835244999937,
+        "predicted_tokens_s": 133.60441072442413,
+        "peak_cuda_allocated_bytes": 52475594752,
+        "peak_cuda_reserved_bytes": 64757956608,
+        "process_peak_host_rss_bytes": 2544422912,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 2,
+        "loss": 2.5705318450927734,
+        "seconds": 9.401952777000133,
+        "predicted_tokens_s": 217.82708853952064,
+        "peak_cuda_allocated_bytes": 69887953408,
+        "peak_cuda_reserved_bytes": 71665975296,
+        "process_peak_host_rss_bytes": 2548846592,
+        "traced": true
+      },
+      {
+        "stage": "update",
+        "step": 3,
+        "loss": 2.3559651374816895,
+        "seconds": 9.328659218000212,
+        "predicted_tokens_s": 219.53851589393042,
+        "peak_cuda_allocated_bytes": 69893318144,
+        "peak_cuda_reserved_bytes": 71668072448,
+        "process_peak_host_rss_bytes": 2549338112,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 4,
+        "loss": 2.3590688705444336,
+        "seconds": 9.356364097000096,
+        "predicted_tokens_s": 218.88844627761378,
+        "peak_cuda_allocated_bytes": 69893318144,
+        "peak_cuda_reserved_bytes": 71668072448,
+        "process_peak_host_rss_bytes": 2549338112,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 5,
+        "loss": 2.299084186553955,
+        "seconds": 9.31803080599957,
+        "predicted_tokens_s": 219.78892779377387,
+        "peak_cuda_allocated_bytes": 69893318144,
+        "peak_cuda_reserved_bytes": 71668072448,
+        "process_peak_host_rss_bytes": 2549338112,
+        "traced": false
+      }
+    ],
+    "final_state": {
+      "loss": 2.299084186553955,
+      "parameter_and_optimizer_sha256": "beb88eb9c7df82da99acbe60780db465cf52fc86ae5b70931cbfe4f8bd489f37",
+      "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+    }
+  },
+  "gate-remat": {
+    "nats_per_target": 1.9226694583892823,
+    "paired_change": {
+      "nats_after_minus_before": 0.0,
+      "paired_doc_95ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "prompt_accuracy": 0.75,
+    "updates": [
+      {
+        "stage": "update",
+        "step": 1,
+        "loss": 2.648512840270996,
+        "seconds": 14.388496044000021,
+        "predicted_tokens_s": 142.33593238217642,
+        "peak_cuda_allocated_bytes": 52475594752,
+        "peak_cuda_reserved_bytes": 64757956608,
+        "process_peak_host_rss_bytes": 2553802752,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 2,
+        "loss": 2.5705318450927734,
+        "seconds": 9.25809121500015,
+        "predicted_tokens_s": 221.21190561201087,
+        "peak_cuda_allocated_bytes": 69887953408,
+        "peak_cuda_reserved_bytes": 71665975296,
+        "process_peak_host_rss_bytes": 2558226432,
+        "traced": true
+      },
+      {
+        "stage": "update",
+        "step": 3,
+        "loss": 2.3559651374816895,
+        "seconds": 9.1967897669997,
+        "predicted_tokens_s": 222.68639948134054,
+        "peak_cuda_allocated_bytes": 69893318144,
+        "peak_cuda_reserved_bytes": 71668072448,
+        "process_peak_host_rss_bytes": 2558390272,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 4,
+        "loss": 2.3590688705444336,
+        "seconds": 9.300562507999985,
+        "predicted_tokens_s": 220.20173492069856,
+        "peak_cuda_allocated_bytes": 69893318144,
+        "peak_cuda_reserved_bytes": 71668072448,
+        "process_peak_host_rss_bytes": 2558390272,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 5,
+        "loss": 2.299084186553955,
+        "seconds": 9.363990844,
+        "predicted_tokens_s": 218.7101668635506,
+        "peak_cuda_allocated_bytes": 69893318144,
+        "peak_cuda_reserved_bytes": 71668072448,
+        "process_peak_host_rss_bytes": 2558554112,
+        "traced": false
+      }
+    ],
+    "final_state": {
+      "loss": 2.299084186553955,
+      "parameter_and_optimizer_sha256": "beb88eb9c7df82da99acbe60780db465cf52fc86ae5b70931cbfe4f8bd489f37",
+      "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+    }
+  },
+  "whole-gate": {
+    "nats_per_target": 1.92745707432429,
+    "paired_change": {
+      "nats_after_minus_before": 0.004787615935007731,
+      "paired_doc_95ci": [
+        0.00036435137192408247,
+        0.00919776459534963
+      ]
+    },
+    "prompt_accuracy": 0.75,
+    "updates": [
+      {
+        "stage": "update",
+        "step": 1,
+        "loss": 2.648512840270996,
+        "seconds": 14.03236915000025,
+        "predicted_tokens_s": 145.9482698971017,
+        "peak_cuda_allocated_bytes": 56028563456,
+        "peak_cuda_reserved_bytes": 68390223872,
+        "process_peak_host_rss_bytes": 2622660608,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 2,
+        "loss": 2.5806643962860107,
+        "seconds": 9.043894072000057,
+        "predicted_tokens_s": 226.45112643906552,
+        "peak_cuda_allocated_bytes": 73461669376,
+        "peak_cuda_reserved_bytes": 75558289408,
+        "process_peak_host_rss_bytes": 2627248128,
+        "traced": true
+      },
+      {
+        "stage": "update",
+        "step": 3,
+        "loss": 2.351613998413086,
+        "seconds": 8.960518075999971,
+        "predicted_tokens_s": 228.55821311107042,
+        "peak_cuda_allocated_bytes": 73463649280,
+        "peak_cuda_reserved_bytes": 75765907456,
+        "process_peak_host_rss_bytes": 2627411968,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 4,
+        "loss": 2.3531041145324707,
+        "seconds": 8.95385097999997,
+        "predicted_tokens_s": 228.72839905137744,
+        "peak_cuda_allocated_bytes": 73463649280,
+        "peak_cuda_reserved_bytes": 75765907456,
+        "process_peak_host_rss_bytes": 2627411968,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 5,
+        "loss": 2.3000121116638184,
+        "seconds": 8.975846507999904,
+        "predicted_tokens_s": 228.1678946018828,
+        "peak_cuda_allocated_bytes": 73463649280,
+        "peak_cuda_reserved_bytes": 75765907456,
+        "process_peak_host_rss_bytes": 2627575808,
+        "traced": false
+      }
+    ],
+    "final_state": {
+      "loss": 2.3000121116638184,
+      "parameter_and_optimizer_sha256": "f8bb64f268b904a1e760f07a59be7b677bf961539ac84dedd705e1f0ad8cd9d3",
+      "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+    }
+  },
+  "whole-remat": {
+    "nats_per_target": 1.92745707432429,
+    "paired_change": {
+      "nats_after_minus_before": 0.004787615935007731,
+      "paired_doc_95ci": [
+        0.00036435137192408247,
+        0.00919776459534963
+      ]
+    },
+    "prompt_accuracy": 0.75,
+    "updates": [
+      {
+        "stage": "update",
+        "step": 1,
+        "loss": 2.648512840270996,
+        "seconds": 13.878098755000337,
+        "predicted_tokens_s": 147.57064610612437,
+        "peak_cuda_allocated_bytes": 52475594752,
+        "peak_cuda_reserved_bytes": 64757956608,
+        "process_peak_host_rss_bytes": 2584461312,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 2,
+        "loss": 2.5806643962860107,
+        "seconds": 9.091436576999968,
+        "predicted_tokens_s": 225.26692923109056,
+        "peak_cuda_allocated_bytes": 69892165120,
+        "peak_cuda_reserved_bytes": 71665975296,
+        "process_peak_host_rss_bytes": 2588884992,
+        "traced": true
+      },
+      {
+        "stage": "update",
+        "step": 3,
+        "loss": 2.351613998413086,
+        "seconds": 9.061559127999772,
+        "predicted_tokens_s": 226.0096713016837,
+        "peak_cuda_allocated_bytes": 69893903360,
+        "peak_cuda_reserved_bytes": 71668072448,
+        "process_peak_host_rss_bytes": 2589237248,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 4,
+        "loss": 2.3531041145324707,
+        "seconds": 9.093306926999958,
+        "predicted_tokens_s": 225.22059537208114,
+        "peak_cuda_allocated_bytes": 69893903360,
+        "peak_cuda_reserved_bytes": 71668072448,
+        "process_peak_host_rss_bytes": 2589237248,
+        "traced": false
+      },
+      {
+        "stage": "update",
+        "step": 5,
+        "loss": 2.3000121116638184,
+        "seconds": 8.992546326000138,
+        "predicted_tokens_s": 227.74417008880124,
+        "peak_cuda_allocated_bytes": 69893903360,
+        "peak_cuda_reserved_bytes": 71668072448,
+        "process_peak_host_rss_bytes": 2589237248,
+        "traced": false
+      }
+    ],
+    "final_state": {
+      "loss": 2.3000121116638184,
+      "parameter_and_optimizer_sha256": "f8bb64f268b904a1e760f07a59be7b677bf961539ac84dedd705e1f0ad8cd9d3",
+      "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "torch": "2.11.0+cu128",
+  "device": "NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU)",
+  "groups": 4,
+  "aten_ops": {
+    "aten::transpose": 1,
+    "aten::as_strided": 17,
+    "aten::_grouped_mm": 1,
+    "aten::empty_strided": 2,
+    "aten::to": 1,
+    "aten::_to_copy": 1,
+    "aten::copy_": 1,
+    "aten::select": 8,
+    "aten::item": 4,
+    "aten::_local_scalar_dense": 4,
+    "aten::slice": 8,
+    "aten::mm": 4
+  }
+}
