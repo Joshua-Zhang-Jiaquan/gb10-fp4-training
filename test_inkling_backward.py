@@ -1,5 +1,6 @@
 """Gradient tests for Inkling's consecutive relative positions and frozen convolution."""
 
+import math
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -106,6 +107,61 @@ class BackwardTests(unittest.TestCase):
             module._relative_width.return_value = 192
             relative_forward(module, data, distance + 64, pos)
             self.assertEqual(apply.call_args.args[0].shape[-1], 192)
+
+    def test_fused_conv_edges(self):
+        torch.manual_seed(692)
+        for length, channels in ((1, 7), (3, 33), (17, 257), (512, 128)):
+            for dtype in (torch.bfloat16, torch.float32):
+                h = torch.randn(2, length + 1, channels, device="cuda", dtype=dtype)[
+                    :, :length
+                ].requires_grad_()
+                w = torch.randn(channels, 1, 4, device="cuda")
+                dy = torch.randn(
+                    2, channels, length, device="cuda", dtype=dtype
+                ).transpose(1, 2)
+                mask = (torch.arange(length, device="cuda") % 3 != 2)[None, :, None]
+                for masked in (False, True):
+                    residual = h.float()
+                    x = residual * mask if masked else residual
+                    # All three paths take their derivative against the caller's original view.
+                    ref = ((FrozenCausalConv.apply(x, w) + residual) / math.sqrt(5)).to(
+                        dtype
+                    )
+                    (dh,) = torch.autograd.grad(ref, h, dy, retain_graph=True)
+                    for mode in (
+                        "forward",
+                        "edges",
+                        "joined",
+                        "layout",
+                        "layout-forward",
+                        "layout-joined",
+                        "tiled",
+                    ):
+                        if mode in ("joined", "layout-joined", "tiled") and masked:
+                            continue
+                        if mode in ("joined", "layout-joined", "tiled"):
+                            y = FrozenCausalConv.apply(h, w, mode, None, dtype)
+                        elif mode in ("edges", "layout"):
+                            y = FrozenCausalConv.apply(x, w, mode, residual, dtype)
+                        else:
+                            y = (
+                                (FrozenCausalConv.apply(x, w, mode) + residual)
+                                / math.sqrt(5)
+                            ).to(dtype)
+                        with self.subTest(
+                            length=length,
+                            channels=channels,
+                            dtype=dtype,
+                            mode=mode,
+                            masked=masked,
+                        ):
+                            torch.testing.assert_close(y, ref, atol=0, rtol=0)
+                            torch.testing.assert_close(
+                                torch.autograd.grad(y, h, dy, retain_graph=True)[0],
+                                dh,
+                                atol=0,
+                                rtol=0,
+                            )
 
     def test_conv_input_gradient(self):
         torch.manual_seed(83)

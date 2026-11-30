@@ -4,7 +4,7 @@ This repository implements native NVFP4 projection kernels and iterative FP4-mas
 
 Inkling's fixed three-pass text backbone stores all 26,070,385,152 learned values in packed NVFP4 masters. After three LoRA rounds, the adapter-free checkpoint scored **1.75759 nats/token** on 15,360 held-out WikiText targets, compared with **1.90349** for the official mixed-format release and **1.97408** before training. It answered **4/8** forced-choice prompts correctly, compared with **5/8** for the release. [Inkling results and timings](results/inkling/RESULTS.md) · [Reproduction commands](INKLING.md)
 
-The latest fixed-three-pass Inkling trainer reached **234.57 predicted tokens/s** after CUDA Graph capture, versus **227.11** in the fresh control. This is **3.72×** the original 63.03 tokens/s. All 16 losses and the final training state matched. The grouped NVFP4 kernel consumes the activation gain in its epilogue. [Measurements and reproduction](results/inkling/GROUPED-GAIN.md)
+The latest fixed-three-pass Inkling trainer reached **288.36 predicted tokens/s** on RTX Spark N1X, **4.58×** the original 63.03. A fused convolution and fewer allocation fills preserved all 16 training losses, final state and development scores. [Training speed, memory and reproduction](results/inkling/ALLOCATION-FILLS.md) · [Kernel-level audit](results/inkling/SHORT-CONVOLUTION.md)
 
 The subsequent Inkling kernel audit measured **63.03 predicted tokens/s** in a five-update replay with compact expert activation and fused row scaling, with all replay losses and final training state matching the controls. [Kernel audit and related implementations](results/inkling/KERNEL-AUDIT.md)
 

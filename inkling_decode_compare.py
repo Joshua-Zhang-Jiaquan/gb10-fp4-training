@@ -15,6 +15,11 @@ from inkling_model import InklingExperts, load_packed
 
 
 def select(model, enabled, feature="indexed", recipe=None):
+    if feature == "short-conv":
+        from inkling_short_conv import set_short_conv
+
+        set_short_conv(model, recipe["short_conv"] if enabled else None)
+        return
     if feature == "grouped-row-gain":
         import inkling_weights
 
@@ -188,6 +193,8 @@ def compare(args):
         if args.feature == "residual-recipe"
         else None
     )
+    if args.feature == "short-conv":
+        recipe = {"short_conv": os.getenv("INKLING_SHORT_CONV", "dx")}
     if args.feature == "grouped-row-gain":
         experts = [m for m in model.modules() if isinstance(m, InklingExperts)]
         if not experts or any(not m.grouped_products for m in experts):
@@ -273,6 +280,7 @@ def compare(args):
         "relative-sink",
         "gate-projection",
         "grouped-row-gain",
+        "short-conv",
         "message-mix",
     )
     mismatch = (
@@ -351,6 +359,7 @@ if __name__ == "__main__":
             "relative-sink",
             "gate-projection",
             "grouped-row-gain",
+            "short-conv",
             "message-mix",
             "routing",
             "routing-rms",

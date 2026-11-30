@@ -90,6 +90,8 @@ def main(model_dir, out, regions=False, checkpoint_every=0, loss_chunk_rows=0):
         torch.cuda.empty_cache()
         for mode in ("first", "resume"):
             command = [sys.executable, __file__, "--worker", mode, "--dir", str(root)]
+            if not torch.utils.deterministic.fill_uninitialized_memory:
+                command.append("--skip-empty-fill")
             if regions:
                 command.append("--checkpoint-regions")
                 if isinstance(regions, str) and regions != "all":
@@ -139,11 +141,13 @@ def main(model_dir, out, regions=False, checkpoint_every=0, loss_chunk_rows=0):
                     "INKLING_FUSED_ROW_SCALE",
                     "INKLING_COMPACT_EXPERT_ACTIVATION",
                     "INKLING_SHORT_CONV_DX",
+                    "INKLING_SHORT_CONV",
                     "INKLING_RELATIVE_BIAS",
                     "INKLING_NATIVE_TRANSPOSE",
                 )
                 if k in os.environ
             },
+            "fill_uninitialized_memory": torch.utils.deterministic.fill_uninitialized_memory,
             "update_positions": 2048,
             "optimizer_step": a["step"],
             "exact_adapter_tensors": len(a["adapters"]),
@@ -157,6 +161,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--model", type=Path)
     p.add_argument("--out", type=Path)
+    p.add_argument("--skip-empty-fill", action="store_true")
     p.add_argument("--worker", choices=("first", "resume"))
     p.add_argument(
         "--checkpoint-regions",
@@ -170,12 +175,15 @@ if __name__ == "__main__":
             "residuals-3",
             "residuals-4",
             "residuals-5",
+            "dynamic-conv",
         ),
     )
     p.add_argument("--checkpoint-every", type=int, default=0)
     p.add_argument("--loss-chunk-rows", type=int, default=0)
     p.add_argument("--dir", type=Path)
     args = p.parse_args()
+    if args.skip_empty_fill:
+        torch.utils.deterministic.fill_uninitialized_memory = False
     if args.worker:
         worker(
             args.dir,

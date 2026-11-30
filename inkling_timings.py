@@ -71,6 +71,8 @@ def training(folder):
         "joined_residual": setup.get("joined_residual", False),
         "fused_sink": setup.get("fused_sink", False),
         "native_transpose": setup.get("native_transpose", False),
+        "skip_empty_fill": setup.get("skip_empty_fill", False),
+        "short_conv": setup.get("short_conv", "dx"),
         "short_conv_dx": setup.get("short_conv_dx", False),
         "compact_expert_activation": setup.get("compact_expert_activation", False),
         "predicted_positions_per_update": 2048,

@@ -155,7 +155,7 @@ def checkpoint_trace_contexts():
 
 
 def checkpoint_training_regions(model, policy="all"):
-    """Choose which residual, message gate and expert activations to recompute."""
+    """Choose the training submodules whose activations will be recomputed."""
     from transformers.models.inkling2_loop import modeling_inkling2_loop as inkling
 
     regions = (
@@ -166,6 +166,8 @@ def checkpoint_training_regions(model, policy="all"):
         regions += (inkling.Inkling2LoopMessageGate,)
     if policy == "all" or policy is True:
         regions += (inkling.Inkling2LoopSparseMoeBlock,)
+    elif policy == "dynamic-conv":
+        regions = (inkling.Inkling2LoopDynamicShortConvolution,)
     elif policy not in (
         "mixers",
         "residuals",
@@ -286,7 +288,16 @@ def one_update(model, optimizer, rows, first, microbatch, loss_chunk_rows=0):
 class CapturedUpdate:
     """Replay a complete update with new token rows and the optimizer's live state."""
 
-    def __init__(self, model, optimizer, microbatch, loss_chunk_rows, stream=None):
+    def __init__(
+        self,
+        model,
+        optimizer,
+        microbatch,
+        loss_chunk_rows,
+        stream=None,
+        retain_graph=False,
+    ):
+        self.retain_graph = retain_graph
         self.stream = stream
         self.model = model
         self.optimizer = optimizer
@@ -311,7 +322,11 @@ class CapturedUpdate:
         if self.graph is None:
             self.optimizer.zero_grad(set_to_none=True)
             start = clock()
-            self.graph = torch.cuda.CUDAGraph()
+            self.graph = (
+                torch.cuda.CUDAGraph(keep_graph=True)
+                if self.retain_graph
+                else torch.cuda.CUDAGraph()
+            )
             from inkling_relative import uncached_training_positions
 
             with (
@@ -495,6 +510,8 @@ def _train(args, tokenizer, training_stream=None):
     }
     if model.model.layers[0].mlp.experts.compact_activation:
         identity["compact_expert_activation"] = True
+    if not torch.utils.deterministic.fill_uninitialized_memory:
+        identity["skip_empty_fill"] = True
     if args.checkpointing and args.checkpoint_every > 1:
         identity["checkpoint_every"] = args.checkpoint_every
     if args.checkpoint_regions:
@@ -529,6 +546,8 @@ def _train(args, tokenizer, training_stream=None):
         identity["native_transpose"] = True
     if short_conv_dx:
         identity["short_conv_dx"] = True
+        if os.getenv("INKLING_SHORT_CONV", "dx") != "dx":
+            identity["short_conv"] = os.environ["INKLING_SHORT_CONV"]
     experts = model.model.layers[0].mlp.experts
     if experts.grouped_products and args.compute == "native":
         if experts.tiled_adapter:
@@ -622,7 +641,12 @@ def _train(args, tokenizer, training_stream=None):
         model.train()
     runner = (
         CapturedUpdate(
-            model, opt, args.microbatch, args.loss_chunk_rows, training_stream
+            model,
+            opt,
+            args.microbatch,
+            args.loss_chunk_rows,
+            training_stream,
+            getattr(args, "graph_inventory", False),
         )
         if use_graph
         else None
@@ -697,6 +721,10 @@ def _train(args, tokenizer, training_stream=None):
             t = clock()
             snapshot(snapshot_path, model, opt, step + 1, identity)
             log(timing, stage="resume_save", step=step + 1, seconds=clock() - t)
+    if getattr(args, "graph_inventory", False):
+        from inkling_graph_inventory import inventory
+
+        save_json(args.out / "graph-inventory.json", inventory(runner.graph))
     del runner
     if args.action == "bench" and args.verify_bench_state:
         save_json(args.out / "bench-state.json", update_signature(model, opt, loss))
@@ -792,6 +820,16 @@ if __name__ == "__main__":
         action="store_true",
         help="capture the optimizer update after two eager updates and replay it on subsequent batches",
     )
+    parser.add_argument(
+        "--skip-empty-fill",
+        action="store_true",
+        help="skip PyTorch sentinel writes for uninitialized allocations while retaining deterministic algorithms",
+    )
+    parser.add_argument(
+        "--graph-inventory",
+        action="store_true",
+        help="retain the captured benchmark graph and count CUDA nodes by type and kernel symbol",
+    )
     parser.add_argument("--checkpointing", action="store_true")
     parser.add_argument(
         "--checkpoint-regions",
@@ -805,8 +843,9 @@ if __name__ == "__main__":
             "residuals-3",
             "residuals-4",
             "residuals-5",
+            "dynamic-conv",
         ),
-        help="residuals checkpoints residual mixing, a numeric suffix sets its minimum stack depth, mixers includes gates, and all includes the MoE",
+        help="residuals checkpoints residual mixing, a numeric suffix sets its minimum stack depth, mixers includes gates, all includes the MoE, and dynamic-conv checkpoints only the dynamic K/V convolutions",
     )
     parser.add_argument(
         "--tf32-matmul",
@@ -841,6 +880,19 @@ if __name__ == "__main__":
         help="hash final adapters, optimizer and RNG after timed benchmark updates",
     )
     args = parser.parse_args()
+    if args.skip_empty_fill:
+        if args.action not in ("train", "bench", "verify", "remerge"):
+            parser.error("--skip-empty-fill applies to training and replay")
+        torch.utils.deterministic.fill_uninitialized_memory = False
+    if args.graph_inventory and (
+        args.action != "bench"
+        or not args.cuda_graph
+        or args.resume
+        or (args.stop_after or args.steps) < 3
+    ):
+        parser.error(
+            "--graph-inventory requires a fresh --cuda-graph bench of at least three updates"
+        )
     if args.checkpoint_regions and (
         not args.checkpointing or args.checkpoint_every != 1
     ):

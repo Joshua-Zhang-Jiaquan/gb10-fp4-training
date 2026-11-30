@@ -470,7 +470,9 @@ def capture_update(
         "loss_chunk_rows": loss_chunk_rows,
         "checkpoint_regions": checkpoint_regions,
         "fast_relative_bias": net.fast_relative_bias,
+        "fill_uninitialized_memory": torch.utils.deterministic.fill_uninitialized_memory,
         "short_conv_dx": short_conv_dx,
+        "short_conv": os.getenv("INKLING_SHORT_CONV", "dx") if short_conv_dx else None,
         "native_transpose": USE_NATIVE_TRANSPOSE,
         "register_pack": USE_REGISTER_PACK,
         "fused_rms": getattr(net, "fused_rms", False),
@@ -691,6 +693,7 @@ if __name__ == "__main__":
             "residuals-3",
             "residuals-4",
             "residuals-5",
+            "dynamic-conv",
         ),
     )
     p.add_argument(
@@ -722,7 +725,16 @@ if __name__ == "__main__":
         action="store_true",
         help="inventory autograd references and their live CUDA storage before backward",
     )
+    p.add_argument(
+        "--skip-empty-fill",
+        action="store_true",
+        help="profile deterministic training with allocation sentinel writes disabled",
+    )
     args = p.parse_args()
+    if args.skip_empty_fill:
+        if args.action not in ("update", "backward"):
+            p.error("--skip-empty-fill requires an update or backward training profile")
+        torch.utils.deterministic.fill_uninitialized_memory = False
     if args.saved_tensors and args.action != "update":
         p.error("--saved-tensors requires update")
     if args.projection_phases and args.action != "update":

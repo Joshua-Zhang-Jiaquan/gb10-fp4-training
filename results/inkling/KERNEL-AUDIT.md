@@ -1,5 +1,9 @@
 # Kernel and infrastructure audit on RTX Spark N1X
 
+The [allocation-fill experiment](ALLOCATION-FILLS.md) reports the latest verified full-update throughput, launch counts and remaining costs.
+
+The [four-tap convolution audit](SHORT-CONVOLUTION.md) includes the current 16-update trainer, a stride-only correctness experiment, CUDA Graph launch counts and the measured remaining bottlenecks.
+
 The [grouped projection audit](GROUPED-GAIN.md) measures the fused NVFP4 epilogue, activation packing and standalone inference on the same weights.
 
 The [message-gate experiments](MESSAGE-GATES.md) report full-update speed, shared-gradient behavior and a matched run under a 68 GiB allocation limit.
