@@ -1,0 +1,71 @@
+{
+  "batch": 1,
+  "prompt_tokens": 512,
+  "feature": "grouped-row-gain",
+  "new_tokens": 16,
+  "checkpoint_manifest_sha256": "719c99146dd8ed7b888aa7f7fcd0d5301757753267854b047f4e84f290f13611",
+  "prompt_ids_sha256": "911e92a23fe55485623f4b6fc9e28c55eb39dcbf6317b88d3f1aad0e5341d237",
+  "correctness": {
+    "max_abs": 0.0,
+    "relative_l2": 0.0,
+    "all_top1_equal": true,
+    "identical_logits": true,
+    "positions_per_sequence": 9,
+    "logits_compared": 1800522,
+    "candidate_recipe": {
+      "grouped_kernel": "row-gain",
+      "register_pack": true
+    }
+  },
+  "trials": [
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 16,
+      "ttft_s": 0.9069384369995532,
+      "prefill_tokens_s": 564.5366643560309,
+      "decode_tokens_s": 2.824154410292914,
+      "end_to_end_s": 6.2182627559996035,
+      "grouped-row-gain": false,
+      "repeat": 1
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 16,
+      "ttft_s": 0.9100568439998824,
+      "prefill_tokens_s": 562.6022191643077,
+      "decode_tokens_s": 3.2320497917698123,
+      "end_to_end_s": 5.551074453999718,
+      "grouped-row-gain": true,
+      "repeat": 1
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 16,
+      "ttft_s": 0.9510716939994381,
+      "prefill_tokens_s": 538.3400675578328,
+      "decode_tokens_s": 3.139505958430444,
+      "end_to_end_s": 5.728893490999326,
+      "grouped-row-gain": true,
+      "repeat": 2
+    },
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens_per_sequence": 16,
+      "ttft_s": 0.9148920340003315,
+      "prefill_tokens_s": 559.6288752906712,
+      "decode_tokens_s": 3.184964560629507,
+      "end_to_end_s": 5.624520576000577,
+      "grouped-row-gain": false,
+      "repeat": 2
+    }
+  ],
+  "median_decode_tokens_s": {
+    "eager": 3.0045594854612103,
+    "grouped-row-gain": 3.185777875100128
+  },
+  "median_decode_speedup": 1.060314462241742
+}

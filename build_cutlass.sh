@@ -20,5 +20,6 @@ build_kernel cutlass_product.cu build/libcutlass_fp4.so
 build_kernel inkling_grouped.cu build/libinkling_grouped.so
 
 if [[ ${INKLING_BUILD_GROUPED_VARIANTS:-0} == 1 ]]; then
+    build_kernel inkling_grouped.cu build/libinkling_grouped-row-gain.so -DINKLING_GROUPED_ROW_GAIN
     build_kernel inkling_grouped.cu build/libinkling_grouped-pingpong.so -DINKLING_GROUPED_PINGPONG
 fi

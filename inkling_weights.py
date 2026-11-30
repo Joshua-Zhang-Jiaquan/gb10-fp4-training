@@ -18,6 +18,7 @@ _indexed = ctypes.CDLL(str(Path(__file__).parent / "build/libnvfp4.so")).launch_
 _indexed.argtypes = [ctypes.c_void_p] * 8 + [ctypes.c_int] * 4 + [ctypes.c_void_p]
 
 USE_FUSED_UNPACK = os.environ.get("INKLING_FUSED_UNPACK", "1") == "1"
+USE_REGISTER_PACK = os.getenv("INKLING_REGISTER_PACK", "0") == "1"
 USE_NATIVE_TRANSPOSE = os.environ.get("INKLING_NATIVE_TRANSPOSE", "0") == "1"
 
 
@@ -135,6 +136,16 @@ def unpack_value(q, s, g, dtype):
 
 
 @cache
+def register_pack_kernel():
+    fn = ctypes.CDLL(
+        str(Path(__file__).parent / "build/libinkling_token_block.so")
+    ).pack_token_blocks
+    fn.argtypes = _pack_tokens.argtypes
+    fn.restype = ctypes.c_int
+    return fn
+
+
+@cache
 def routed_pack_kernel():
     fn = ctypes.CDLL(
         str(Path(__file__).parent / "build/libnvfp4.so")
@@ -169,7 +180,12 @@ def token_operands(x, *, restore=None):
         stream = torch.cuda.current_stream()
         pointers = (x.data_ptr(), q.data_ptr(), s.data_ptr(), outer.data_ptr())
         if restore is None:
-            rc = _pack_tokens(*pointers, e * m, k, stream.cuda_stream)
+            kernel = (
+                register_pack_kernel()
+                if USE_REGISTER_PACK and k <= 4096 and x.data_ptr() % 16 == 0
+                else _pack_tokens
+            )
+            rc = kernel(*pointers, e * m, k, stream.cuda_stream)
         else:
             rc = routed_pack_kernel()(
                 *pointers, restore.data_ptr(), m, k, stream.cuda_stream

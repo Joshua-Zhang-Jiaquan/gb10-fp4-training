@@ -15,6 +15,14 @@ from inkling_model import InklingExperts, load_packed
 
 
 def select(model, enabled, feature="indexed", recipe=None):
+    if feature == "grouped-row-gain":
+        import inkling_weights
+
+        inkling_weights.USE_REGISTER_PACK = enabled and recipe["register_pack"]
+        os.environ["INKLING_GROUPED_KERNEL"] = (
+            recipe["grouped_kernel"] if enabled else "cooperative"
+        )
+        return
     if feature == "gate-projection":
         from inkling_message import set_message_mix
 
@@ -180,6 +188,21 @@ def compare(args):
         if args.feature == "residual-recipe"
         else None
     )
+    if args.feature == "grouped-row-gain":
+        experts = [m for m in model.modules() if isinstance(m, InklingExperts)]
+        if not experts or any(not m.grouped_products for m in experts):
+            raise ValueError("row-gain comparison requires grouped expert products")
+        from inkling_grouped import grouped_kernel_name
+        from inkling_weights import USE_REGISTER_PACK
+
+        if grouped_kernel_name() != "row-gain":
+            raise ValueError(
+                "select INKLING_GROUPED_KERNEL=row-gain to compare the fused epilogue"
+            )
+        recipe = {
+            "grouped_kernel": grouped_kernel_name(),
+            "register_pack": USE_REGISTER_PACK,
+        }
     if args.feature == "gate-projection":
         recipe = {"message_mix": model.message_mix}
     if args.feature == "scale-recipe":
@@ -249,6 +272,7 @@ def compare(args):
         "scale-recipe",
         "relative-sink",
         "gate-projection",
+        "grouped-row-gain",
         "message-mix",
     )
     mismatch = (
@@ -326,6 +350,7 @@ if __name__ == "__main__":
             "scale-recipe",
             "relative-sink",
             "gate-projection",
+            "grouped-row-gain",
             "message-mix",
             "routing",
             "routing-rms",

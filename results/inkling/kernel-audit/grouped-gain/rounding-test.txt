@@ -1,0 +1,6 @@
+test_grouped_row_gain (test_inkling_grouped.GroupedTest.test_grouped_row_gain) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.020s
+
+OK

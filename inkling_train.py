@@ -40,6 +40,7 @@ from inkling_weights import (
     USE_FUSED_ROW_SCALE,
     USE_FUSED_UNPACK,
     USE_NATIVE_TRANSPOSE,
+    USE_REGISTER_PACK,
     InklingProjection,
 )
 from native import current_trace, summarize_trace, trace_launches
@@ -522,6 +523,8 @@ def _train(args, tokenizer, training_stream=None):
         identity["float32_matmul_precision"] = torch.get_float32_matmul_precision()
     if model.fused_sink:
         identity["fused_sink"] = model.fused_sink
+    if USE_REGISTER_PACK and args.compute == "native":
+        identity["register_pack"] = True
     if USE_NATIVE_TRANSPOSE and args.compute == "native":
         identity["native_transpose"] = True
     if short_conv_dx:

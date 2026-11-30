@@ -23,10 +23,26 @@ using Schedule = cutlass::gemm::collective::KernelScheduleAuto;
 using Cluster = Shape<_1,_1,_1>;
 using Row = cutlass::layout::RowMajor;
 using Col = cutlass::layout::ColumnMajor;
+#if defined(INKLING_GROUPED_ROW_GAIN)
+namespace fusion = cutlass::epilogue::fusion;
+constexpr auto round_bf16 = cutlass::FloatRoundStyle::round_to_nearest;
+// Preserve both BF16 conversions of the separate GEMM and row-scale kernels.
+using ExpertProduct = fusion::Sm90EVT<
+    fusion::Sm90Compute<cutlass::multiplies, B16, float, round_bf16>,
+    fusion::Sm90ScalarBroadcastPtrArray<float, Stride<_0,_0,int64_t>>,
+    fusion::Sm90AccFetch>;
+using RowGain = fusion::Sm90ColBroadcast<0, Tile, float*, float, Stride<_1,_0,_0>, 1>;
+using ScaledProduct = fusion::Sm90EVT<
+    fusion::Sm90Compute<cutlass::multiplies, B16, float, round_bf16>, RowGain, ExpertProduct>;
+#endif
 using Epilogue = typename cutlass::epilogue::collective::CollectiveBuilder<
     Arch, Op, Tile, Cluster, cutlass::epilogue::collective::EpilogueTileAuto,
     float, float, B16, Row*, 8, B16, Row*, 8,
-    cutlass::epilogue::collective::EpilogueScheduleAuto>::CollectiveOp;
+    cutlass::epilogue::collective::EpilogueScheduleAuto
+#if defined(INKLING_GROUPED_ROW_GAIN)
+    , ScaledProduct
+#endif
+    >::CollectiveOp;
 using Mainloop = typename cutlass::gemm::collective::CollectiveBuilder<
     Arch, Op, F4, Row*, 32, F4, Col*, 32, float, Tile, Cluster,
     cutlass::gemm::collective::StageCountAutoCarveout<sizeof(typename Epilogue::SharedStorage)>,
@@ -45,6 +61,9 @@ struct Descriptors {
     B16 *d[max_groups];
     Scale const *sa[max_groups], *sb[max_groups];
     float const *alpha[max_groups];
+#if defined(INKLING_GROUPED_ROW_GAIN)
+    float const *row_gain[max_groups];
+#endif
     Kernel::InternalStrideA da[max_groups];
     Kernel::InternalStrideB db[max_groups];
     Kernel::InternalStrideC dc[max_groups];
@@ -81,7 +100,7 @@ struct GroupedTokenScale {
 
 __global__ void describe(Descriptors* meta, const int* ends, const uint8_t* aq,
                          const uint8_t* bq, const uint8_t* swa, const uint8_t* swb,
-                         const float* gains, B16* out, int groups, int n, int k) {
+                         const float* gains, const float* row_gain, B16* out, int groups, int n, int k) {
     int e = threadIdx.x;
     if (e >= groups) return;
     int start = e ? ends[e-1] : 0;
@@ -93,6 +112,9 @@ __global__ void describe(Descriptors* meta, const int* ends, const uint8_t* aq,
     meta->sa[e] = reinterpret_cast<Scale const*>(swa + aligned_start(ends,e)*(k/16));
     meta->sb[e] = reinterpret_cast<Scale const*>(swb + size_t(e)*((n+127)/128*128)*(k/16));
     meta->alpha[e] = gains + e;
+#if defined(INKLING_GROUPED_ROW_GAIN)
+    meta->row_gain[e] = row_gain + start;
+#endif
     meta->d[e] = out + size_t(start)*n;
     meta->c[e] = meta->d[e];
     meta->da[e] = cutlass::make_cute_packed_stride(Kernel::InternalStrideA{}, {m,k,1});
@@ -150,14 +172,24 @@ extern "C" int grouped_weight_scales(const uint8_t* src, uint8_t* dest,
     return cudaGetLastError();
 }
 
-extern "C" int grouped_product(const uint8_t* aq, const uint8_t* bq, const uint8_t* sa,
+#if defined(INKLING_GROUPED_ROW_GAIN)
+extern "C" int grouped_product_row_gain(const float* row_gain,
+#else
+extern "C" int grouped_product(
+#endif
+                               const uint8_t* aq, const uint8_t* bq, const uint8_t* sa,
                                const uint8_t* swb, const float* gains, const int* ends,
                                uint8_t* swa, B16* output, void* descriptors, void* workspace,
                                size_t workspace_bytes, int e, int rows, int n, int k,
                                int device, int sms, cudaStream_t stream) {
     if (e<1 || e>max_groups || rows<=0 || n%8 || k%64) return -1;
+#if defined(INKLING_GROUPED_ROW_GAIN)
+    if (!row_gain) return -1;
+#else
+    const float* row_gain = nullptr;
+#endif
     auto* meta = static_cast<Descriptors*>(descriptors);
-    describe<<<1,max_groups,0,stream>>>(meta,ends,aq,bq,swa,swb,gains,output,e,n,k);
+    describe<<<1,max_groups,0,stream>>>(meta,ends,aq,bq,swa,swb,gains,row_gain,output,e,n,k);
     if (sa) arrange_inputs<<<dim3(64,e),256,0,stream>>>(ends,sa,swa,n,k);
     cutlass::KernelHardwareInfo hw{};
     hw.device_id=device;
@@ -166,8 +198,15 @@ extern "C" int grouped_product(const uint8_t* aq, const uint8_t* bq, const uint8
         cutlass::gemm::GemmUniversalMode::kGrouped,{e,meta->shapes,nullptr},
         {meta->a,meta->da,meta->b,meta->db,meta->sa,meta->la,meta->sb,meta->lb},
         {{},meta->c,meta->dc,meta->d,meta->dd},hw};
+#if defined(INKLING_GROUPED_ROW_GAIN)
+    args.epilogue.thread = {
+        {meta->row_gain, 1.f, {}},
+        {{{1.f}, {nullptr}, {meta->alpha}, {Stride<_0,_0,int64_t>{_0{},_0{},1}}}, {}, {}},
+        {}};
+#else
     args.epilogue.thread.alpha_ptr_array=meta->alpha;
     args.epilogue.thread.dAlpha={_0{},_0{},1};
+#endif
     Gemm op;
     if (op.get_workspace_size(args)>workspace_bytes) return -2;
     auto rc=op.can_implement(args);

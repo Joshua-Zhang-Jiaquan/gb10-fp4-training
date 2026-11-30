@@ -16,8 +16,8 @@ from native import current_trace, trace_launches
 
 def grouped_kernel_name():
     name = os.environ.get("INKLING_GROUPED_KERNEL", "cooperative")
-    if name not in ("cooperative", "pingpong"):
-        raise ValueError("expected cooperative or pingpong grouped kernel")
+    if name not in ("cooperative", "pingpong", "row-gain"):
+        raise ValueError("expected cooperative, pingpong or row-gain grouped kernel")
     return name
 
 
@@ -35,9 +35,11 @@ def grouped_library(name):
     lib.grouped_metadata_bytes.argtypes = []
     lib.grouped_metadata_bytes.restype = ctypes.c_size_t
     lib.grouped_weight_scales.argtypes = [ptr, ptr] + [ctypes.c_int] * 3 + [ptr]
-    lib.grouped_product.argtypes = (
-        [ptr] * 10 + [ctypes.c_size_t] + [ctypes.c_int] * 6 + [ptr]
-    )
+    product_args = [ptr] * 10 + [ctypes.c_size_t] + [ctypes.c_int] * 6 + [ptr]
+    if name == "row-gain":
+        lib.grouped_product_row_gain.argtypes = [ptr, *product_args]
+    else:
+        lib.grouped_product.argtypes = product_args
     return lib
 
 
@@ -171,7 +173,22 @@ def product(x, ends, master, transpose, packed=None):
         meta = swa.new_empty(library().grouped_metadata_bytes())
         workspace = swa.new_empty(1 << 20)
         tensors = (aq, bq, sa, swb, bg, ends, swa, y, meta, workspace)
-        rc = library().grouped_product(
+        fused_gain = grouped_kernel_name() == "row-gain"
+        if fused_gain:
+            if packed is not None and (
+                gains.dtype != torch.float32
+                or gains.device != x.device
+                or gains.shape != (1, rows, 1)
+                or not gains.is_contiguous()
+            ):
+                raise ValueError(
+                    "expected one contiguous FP32 activation gain per routed row"
+                )
+            launch = library().grouped_product_row_gain
+            tensors = (gains, *tensors)
+        else:
+            launch = library().grouped_product
+        rc = launch(
             *(t.data_ptr() if t is not None else None for t in tensors),
             workspace.numel(),
             e,
@@ -204,7 +221,7 @@ def product(x, ends, master, transpose, packed=None):
                     },
                 )
             )
-        return scale_product(y.unsqueeze(0), gains)[0]
+        return y if fused_gain else scale_product(y.unsqueeze(0), gains)[0]
 
 
 class GroupedBase(torch.autograd.Function):

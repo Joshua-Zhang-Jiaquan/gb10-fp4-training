@@ -128,6 +128,7 @@ def main(model_dir, out, regions=False, checkpoint_every=0, loss_chunk_rows=0):
                     "INKLING_PACK_ROUTED_INPUT",
                     "INKLING_HEAD_LOSS",
                     "INKLING_GROUPED_KERNEL",
+                    "INKLING_REGISTER_PACK",
                     "INKLING_FUSED_RMS",
                     "INKLING_FUSED_SINK",
                     "INKLING_JOINED_RESIDUAL",

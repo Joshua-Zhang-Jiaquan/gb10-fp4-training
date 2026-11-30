@@ -1,7 +1,10 @@
 """SM121 CUDA regression for active expert rows, including empty and hot experts."""
 
+import os
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import torch
 
@@ -13,6 +16,51 @@ from native import current_trace, summarize_trace, trace_launches
 
 
 class GroupedTest(unittest.TestCase):
+    @unittest.skipUnless(
+        (Path(__file__).parent / "build/libinkling_grouped-row-gain.so").is_file(),
+        "optional row-gain kernel was not built",
+    )
+    def test_grouped_row_gain(self):
+        from inkling_grouped import product
+
+        torch.manual_seed(192)
+        counts = [0, 1, 127, 0, 129, 3, 0]
+        ends = torch.tensor(counts, device="cuda").cumsum(0, dtype=torch.int32)
+        master = RowMaster.from_float(
+            torch.randn(len(counts), 256, 384, device="cuda", dtype=torch.bfloat16)
+        )
+        for transpose, width in ((False, 384), (True, 256)):
+            x = torch.randn(sum(counts), width, device="cuda", dtype=torch.bfloat16)
+            x *= torch.linspace(0, 13, len(x), device="cuda")[:, None]
+            for direct in ("0", "1"):
+                with patch.dict(
+                    os.environ,
+                    INKLING_DIRECT_SCALES=direct,
+                    INKLING_GROUPED_KERNEL="cooperative",
+                ):
+                    reference = product(x, ends, master, transpose)
+                    os.environ["INKLING_GROUPED_KERNEL"] = "row-gain"
+                    torch.testing.assert_close(
+                        product(x, ends, master, transpose), reference, atol=0, rtol=0
+                    )
+
+    def test_register_pack(self):
+        import inkling_weights as weights
+
+        torch.manual_seed(619)
+        for k in (16, 496, 512, 768, 1152, 2304, 4096, 4112):
+            base = torch.randn(3 * 9 * k + 1, dtype=torch.bfloat16, device="cuda")
+            for offset in (0, 1):
+                x = base[offset : offset + 3 * 9 * k].view(3, 9, k)
+                x[0, 0].zero_()
+                x[1, 0] *= 1.0e-21
+                with patch.object(weights, "USE_REGISTER_PACK", False):
+                    (q, s, _), g = weights.token_operands(x)
+                with patch.object(weights, "USE_REGISTER_PACK", True):
+                    (cq, cs, _), cg = weights.token_operands(x)
+                for a, b in ((q, cq), (s, cs), (g, cg)):
+                    torch.testing.assert_close(a, b, atol=0, rtol=0)
+
     def test_direct_scale_layout(self):
         from inkling_scale_probe import compare
 

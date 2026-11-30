@@ -1,0 +1,132 @@
+{
+  "checkpoint_every": 0,
+  "loss_chunk_rows": 256,
+  "checkpoint_regions": false,
+  "fast_relative_bias": "trim",
+  "short_conv_dx": true,
+  "native_transpose": true,
+  "register_pack": false,
+  "fused_rms": "ordered-edges",
+  "message_mix": "gate-edges",
+  "joined_residual": "direct",
+  "fused_sink": "relative-kv",
+  "predicted_positions": 2048,
+  "grouped_products": true,
+  "segmented_adapter": false,
+  "tiled_adapter": "ordered-grad",
+  "pack_routed_input": false,
+  "fixed_tiles": false,
+  "head_clip": "native",
+  "direct_scales": false,
+  "gather_input": true,
+  "head_loss": "compact",
+  "grouped_kernel": "row-gain",
+  "fused_swiglu": "lookup-scalar",
+  "fused_combine": "ordered-dx",
+  "forward_s": 3.719484130859375,
+  "ce_s": 0.17783010864257812,
+  "backward_s": 5.13779296875,
+  "opt_s": 0.05336195373535156,
+  "forward_modules_inclusive_s": {
+    "model": 3.71662744140625,
+    "InklingExperts": 1.1138728342056272,
+    "Inkling2LoopSlidingAttention": 0.8423719682693479,
+    "Inkling2LoopBlockAttentionResidual": 0.4305869134664537,
+    "Inkling2LoopMessageGate": 0.4031393270492554,
+    "Inkling2LoopShortConvolution": 0.3253860156238079,
+    "Inkling2LoopFullAttention": 0.22714399909973146,
+    "Inkling2LoopMessageAttentionResidual": 0.12595055985450743,
+    "Inkling2LoopRMSNorm": 0.10166831994056706,
+    "lm_head": 0.05811075115203857,
+    "Inkling2LoopDynamicShortConvolution": 0.054921440124511715,
+    "Inkling2LoopTopKRouter": 0.047445568144321444
+  },
+  "checkpoint_recomputation_modules_inclusive_s": {},
+  "loss": 2.5705318450927734,
+  "inclusive_projection_stream_intervals": {
+    "activation_pack": {
+      "calls": 779,
+      "seconds": 0.25812259183451536
+    },
+    "dense_pack": {
+      "calls": 587,
+      "seconds": 0.09534355194494128
+    },
+    "dense_base_product": {
+      "calls": 587,
+      "seconds": 0.33333459129184484
+    },
+    "row_scaling": {
+      "calls": 587,
+      "seconds": 0.042536384055856614
+    },
+    "dense_row_scaling": {
+      "calls": 587,
+      "seconds": 0.042536384055856614
+    },
+    "head_clip_forward_and_backward": {
+      "calls": 192,
+      "seconds": 0.05389347188174724
+    },
+    "relative_sink_forward": {
+      "calls": 48,
+      "seconds": 0.09901504045724868
+    },
+    "pointer_layout": {
+      "calls": 48,
+      "seconds": 0.06487856018543244
+    },
+    "grouped_pack": {
+      "calls": 192,
+      "seconds": 0.16277903988957404
+    },
+    "grouped_base_including_pack_and_scale": {
+      "calls": 192,
+      "seconds": 0.953447807431221
+    },
+    "grouped_forward": {
+      "calls": 96,
+      "seconds": 0.47695350432395933
+    },
+    "make_pointers": {
+      "calls": 192,
+      "seconds": 0.0018534080041572453
+    },
+    "contract_rows": {
+      "calls": 192,
+      "seconds": 0.2763589768409729
+    },
+    "tiled_projection_including_base_add": {
+      "calls": 96,
+      "seconds": 0.3339463043212891
+    },
+    "gate_inverse_forward": {
+      "calls": 192,
+      "seconds": 0.03255711985751986
+    },
+    "gate_mix_forward": {
+      "calls": 96,
+      "seconds": 0.09796096014976502
+    },
+    "ordered_gradient": {
+      "calls": 192,
+      "seconds": 0.20058252777159213
+    },
+    "grouped_input_gradient": {
+      "calls": 96,
+      "seconds": 0.47649430310726165
+    },
+    "relative_sink_backward": {
+      "calls": 48,
+      "seconds": 0.07797404783964157
+    },
+    "gate_mix_backward": {
+      "calls": 96,
+      "seconds": 0.2083411843776703
+    },
+    "message_gate_normalization_backward": {
+      "calls": 96,
+      "seconds": 0.1327461434006691
+    }
+  }
+}

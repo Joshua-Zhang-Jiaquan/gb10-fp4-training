@@ -46,6 +46,7 @@ def training(folder):
         "fused_row_scale": setup.get("fused_row_scale", False),
         "mmap_load": setup.get("mmap_load", False),
         "prefetch_next_shard": setup.get("prefetch_next_shard", False),
+        "register_pack": setup.get("register_pack", False),
         "grouped_kernel": setup.get("grouped_kernel", "cooperative"),
         "grouped_products": setup.get("grouped_products", False),
         "fused_head_clip": setup.get("fused_head_clip", False),

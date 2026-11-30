@@ -20,7 +20,12 @@ from torch.profiler import ProfilerActivity, profile, supported_activities
 
 from inkling_eval import generation_trial
 from inkling_model import add_adapters, load_packed
-from inkling_weights import USE_FUSED_ROW_SCALE, USE_FUSED_UNPACK, USE_NATIVE_TRANSPOSE
+from inkling_weights import (
+    USE_FUSED_ROW_SCALE,
+    USE_FUSED_UNPACK,
+    USE_NATIVE_TRANSPOSE,
+    USE_REGISTER_PACK,
+)
 from native import summarize_trace, trace_launches
 
 
@@ -467,6 +472,7 @@ def capture_update(
         "fast_relative_bias": net.fast_relative_bias,
         "short_conv_dx": short_conv_dx,
         "native_transpose": USE_NATIVE_TRANSPOSE,
+        "register_pack": USE_REGISTER_PACK,
         "fused_rms": getattr(net, "fused_rms", False),
         "message_mix": getattr(net, "message_mix", False),
         "joined_residual": getattr(net, "joined_residual", False),
