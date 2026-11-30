@@ -15,6 +15,11 @@ from inkling_model import InklingExperts, load_packed
 
 
 def select(model, enabled, feature="indexed", recipe=None):
+    if feature == "gate-projection":
+        from inkling_message import set_message_mix
+
+        set_message_mix(model, recipe["message_mix"] if enabled else "native-joined")
+        return
     if feature == "relative-sink":
         from inkling_sink import set_sink_attention
 
@@ -175,6 +180,8 @@ def compare(args):
         if args.feature == "residual-recipe"
         else None
     )
+    if args.feature == "gate-projection":
+        recipe = {"message_mix": model.message_mix}
     if args.feature == "scale-recipe":
         recipe = {
             "message_mix": model.message_mix,
@@ -241,6 +248,7 @@ def compare(args):
         "wgrad-recipe",
         "scale-recipe",
         "relative-sink",
+        "gate-projection",
         "message-mix",
     )
     mismatch = (
@@ -317,6 +325,7 @@ if __name__ == "__main__":
             "wgrad-recipe",
             "scale-recipe",
             "relative-sink",
+            "gate-projection",
             "message-mix",
             "routing",
             "routing-rms",

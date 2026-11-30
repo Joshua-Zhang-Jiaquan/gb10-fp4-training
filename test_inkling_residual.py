@@ -84,6 +84,10 @@ class ResidualTests(unittest.TestCase):
                 "strided",
                 "joined",
                 "native-joined",
+                "gate-edges",
+                "paired-forward",
+                "branch-remat",
+                "gate-remat",
             ):
                 set_message_mix(gate, mode)
                 out = gate(hidden, message)
@@ -98,6 +102,23 @@ class ResidualTests(unittest.TestCase):
                         mode=mode, name=name, contiguous=message.is_contiguous()
                     ):
                         torch.testing.assert_close(a, b, rtol=0, atol=0)
+
+    def test_strided_gate_inverse(self):
+        from inkling_message import GateInverse
+
+        torch.manual_seed(772)
+        for width in (128, 384, 2304):
+            x = torch.randn(2, 5, 16, width, device="cuda")[:, 2].requires_grad_()
+            inv = GateInverse.apply(x, 1e-6)
+            expected = torch.rsqrt(x.square().mean(-1, keepdim=True) + 1e-6)
+            di = torch.randn(2, 16, 2, device="cuda")[:, :, 1:]
+            torch.testing.assert_close(inv, expected, rtol=0, atol=0)
+            torch.testing.assert_close(
+                torch.autograd.grad(inv, x, di)[0],
+                torch.autograd.grad(expected, x, di)[0],
+                rtol=0,
+                atol=0,
+            )
 
     def test_stack_and_attention(self):
         torch.manual_seed(718)

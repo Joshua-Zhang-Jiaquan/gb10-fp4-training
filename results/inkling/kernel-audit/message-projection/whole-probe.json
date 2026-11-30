@@ -1,0 +1,1414 @@
+{
+  "strides": [
+    [
+      1179648,
+      2304,
+      1
+    ],
+    [
+      4718592,
+      2304,
+      1
+    ]
+  ],
+  "target_shape": [
+    4,
+    512,
+    2304
+  ],
+  "rank": 64,
+  "results": {
+    "native-joined": {
+      "comparison": {
+        "output": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "hidden_gradient": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "message_gradient": {
+          "different": 0,
+          "max_abs": 0.0
+        }
+      },
+      "saved": [
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 0,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 1,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            4718592,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 2,
+          "storage_bytes": 61341696,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 3,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 0,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            4718592,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 2,
+          "storage_bytes": 61341696,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 1,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 3,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            4608,
+            64
+          ],
+          "stride": [
+            1,
+            4608
+          ],
+          "dtype": "torch.bfloat16",
+          "storage": 4,
+          "storage_bytes": 589824,
+          "logical_bytes": 589824
+        },
+        {
+          "shape": [
+            64,
+            2304
+          ],
+          "stride": [
+            1,
+            64
+          ],
+          "dtype": "torch.float32",
+          "storage": 5,
+          "storage_bytes": 589824,
+          "logical_bytes": 589824
+        },
+        {
+          "shape": [
+            64,
+            2304
+          ],
+          "stride": [
+            1,
+            64
+          ],
+          "dtype": "torch.float32",
+          "storage": 6,
+          "storage_bytes": 589824,
+          "logical_bytes": 589824
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 7,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 8,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 0,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            4718592,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 2,
+          "storage_bytes": 61341696,
+          "logical_bytes": 18874368
+        }
+      ],
+      "unique_saved_bytes": 119750656,
+      "logical_saved_bytes": 152797184,
+      "samples_ms": [
+        13.658143997192383,
+        12.27228832244873,
+        7.908031940460205,
+        8.406368255615234,
+        13.68825626373291,
+        29.10198402404785,
+        6.762688159942627,
+        13.622207641601562,
+        12.854304313659668,
+        13.126303672790527,
+        11.891231536865234,
+        13.732640266418457,
+        13.433664321899414,
+        9.021471977233887,
+        12.13923168182373
+      ],
+      "median_ms": 12.854304313659668
+    },
+    "gate-edges": {
+      "comparison": {
+        "output": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "hidden_gradient": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "message_gradient": {
+          "different": 0,
+          "max_abs": 0.0
+        }
+      },
+      "saved": [
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 0,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 1,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            4718592,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 2,
+          "storage_bytes": 61341696,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 3,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 0,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            4718592,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 2,
+          "storage_bytes": 61341696,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 1,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 3,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            4608,
+            64
+          ],
+          "stride": [
+            1,
+            4608
+          ],
+          "dtype": "torch.bfloat16",
+          "storage": 4,
+          "storage_bytes": 589824,
+          "logical_bytes": 589824
+        },
+        {
+          "shape": [
+            64,
+            2304
+          ],
+          "stride": [
+            1,
+            64
+          ],
+          "dtype": "torch.float32",
+          "storage": 5,
+          "storage_bytes": 589824,
+          "logical_bytes": 589824
+        },
+        {
+          "shape": [
+            64,
+            2304
+          ],
+          "stride": [
+            1,
+            64
+          ],
+          "dtype": "torch.float32",
+          "storage": 6,
+          "storage_bytes": 589824,
+          "logical_bytes": 589824
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 7,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 8,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 0,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            4718592,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 2,
+          "storage_bytes": 61341696,
+          "logical_bytes": 18874368
+        }
+      ],
+      "unique_saved_bytes": 119750656,
+      "logical_saved_bytes": 152797184,
+      "samples_ms": [
+        7.979263782501221,
+        13.355135917663574,
+        12.636480331420898,
+        10.282943725585938,
+        13.054783821105957,
+        12.48425579071045,
+        6.35100793838501,
+        13.238752365112305,
+        10.02956771850586,
+        12.210528373718262,
+        10.207584381103516,
+        12.38479995727539,
+        12.12435245513916,
+        6.888063907623291,
+        12.17523193359375
+      ],
+      "median_ms": 12.17523193359375
+    },
+    "branch-remat": {
+      "comparison": {
+        "output": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "hidden_gradient": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "message_gradient": {
+          "different": 0,
+          "max_abs": 0.0
+        }
+      },
+      "saved": [
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 0,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 1,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            4718592,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 2,
+          "storage_bytes": 61341696,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 3,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 0,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            4718592,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 2,
+          "storage_bytes": 61341696,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 1,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 3,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            4608,
+            64
+          ],
+          "stride": [
+            1,
+            4608
+          ],
+          "dtype": "torch.bfloat16",
+          "storage": 4,
+          "storage_bytes": 589824,
+          "logical_bytes": 589824
+        },
+        {
+          "shape": [
+            4,
+            512,
+            64
+          ],
+          "stride": [
+            32768,
+            64,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 5,
+          "storage_bytes": 524288,
+          "logical_bytes": 524288
+        },
+        {
+          "shape": [
+            2304,
+            64
+          ],
+          "stride": [
+            64,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 6,
+          "storage_bytes": 589824,
+          "logical_bytes": 589824
+        },
+        {
+          "shape": [
+            2304,
+            64
+          ],
+          "stride": [
+            64,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 7,
+          "storage_bytes": 589824,
+          "logical_bytes": 589824
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 0,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            4718592,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 2,
+          "storage_bytes": 61341696,
+          "logical_bytes": 18874368
+        }
+      ],
+      "unique_saved_bytes": 82526208,
+      "logical_saved_bytes": 115572736,
+      "samples_ms": [
+        12.505311965942383,
+        16.522815704345703,
+        14.31488037109375,
+        13.832223892211914,
+        13.485919952392578,
+        13.7608642578125,
+        7.781472206115723,
+        16.080032348632812,
+        14.469120025634766,
+        10.847552299499512,
+        11.810848236083984,
+        9.835295677185059,
+        15.464096069335938,
+        14.381407737731934,
+        13.713120460510254
+      ],
+      "median_ms": 13.7608642578125
+    },
+    "gate-remat": {
+      "comparison": {
+        "output": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "hidden_gradient": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "message_gradient": {
+          "different": 0,
+          "max_abs": 0.0
+        }
+      },
+      "saved": [
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 0,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 1,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            4718592,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 2,
+          "storage_bytes": 61341696,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 3,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 0,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            4718592,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 2,
+          "storage_bytes": 61341696,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 1,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 3,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            4608,
+            64
+          ],
+          "stride": [
+            1,
+            4608
+          ],
+          "dtype": "torch.bfloat16",
+          "storage": 4,
+          "storage_bytes": 589824,
+          "logical_bytes": 589824
+        },
+        {
+          "shape": [
+            4,
+            512,
+            64
+          ],
+          "stride": [
+            32768,
+            64,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 5,
+          "storage_bytes": 524288,
+          "logical_bytes": 524288
+        },
+        {
+          "shape": [
+            2304,
+            64
+          ],
+          "stride": [
+            64,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 6,
+          "storage_bytes": 589824,
+          "logical_bytes": 589824
+        },
+        {
+          "shape": [
+            2304,
+            64
+          ],
+          "stride": [
+            64,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 7,
+          "storage_bytes": 589824,
+          "logical_bytes": 589824
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 0,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            4718592,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 2,
+          "storage_bytes": 61341696,
+          "logical_bytes": 18874368
+        }
+      ],
+      "unique_saved_bytes": 82526208,
+      "logical_saved_bytes": 115572736,
+      "samples_ms": [
+        13.83340835571289,
+        13.33027172088623,
+        13.374176025390625,
+        13.066720008850098,
+        13.823519706726074,
+        8.453184127807617,
+        12.303584098815918,
+        10.503040313720703,
+        10.686880111694336,
+        9.228032112121582,
+        11.16864013671875,
+        13.676447868347168,
+        13.659135818481445,
+        15.153663635253906,
+        11.396415710449219
+      ],
+      "median_ms": 13.066720008850098
+    },
+    "whole-gate": {
+      "comparison": {
+        "output": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "hidden_gradient": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "message_gradient": {
+          "different": 0,
+          "max_abs": 0.0
+        }
+      },
+      "saved": [
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 0,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            4718592,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 1,
+          "storage_bytes": 61341696,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 2,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 3,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            64,
+            4608
+          ],
+          "stride": [
+            4608,
+            1
+          ],
+          "dtype": "torch.bfloat16",
+          "storage": 4,
+          "storage_bytes": 589824,
+          "logical_bytes": 589824
+        },
+        {
+          "shape": [
+            2304,
+            64
+          ],
+          "stride": [
+            64,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 5,
+          "storage_bytes": 589824,
+          "logical_bytes": 589824
+        },
+        {
+          "shape": [
+            2304,
+            64
+          ],
+          "stride": [
+            64,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 6,
+          "storage_bytes": 589824,
+          "logical_bytes": 589824
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 7,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 8,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        }
+      ],
+      "unique_saved_bytes": 119750656,
+      "logical_saved_bytes": 77283328,
+      "samples_ms": [
+        9.737536430358887,
+        4.8540802001953125,
+        12.09068775177002,
+        10.426400184631348,
+        4.944223880767822,
+        10.677120208740234,
+        10.178720474243164,
+        8.318943977355957,
+        9.059807777404785,
+        11.184800148010254,
+        9.001888275146484,
+        9.821696281433105,
+        10.09001636505127,
+        6.555744171142578,
+        8.539104461669922
+      ],
+      "median_ms": 9.737536430358887
+    },
+    "whole-remat": {
+      "comparison": {
+        "output": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "hidden_gradient": {
+          "different": 0,
+          "max_abs": 0.0
+        },
+        "message_gradient": {
+          "different": 0,
+          "max_abs": 0.0
+        }
+      },
+      "saved": [
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            1179648,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 0,
+          "storage_bytes": 18874368,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            2304
+          ],
+          "stride": [
+            4718592,
+            2304,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 1,
+          "storage_bytes": 61341696,
+          "logical_bytes": 18874368
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 2,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            4,
+            512,
+            1
+          ],
+          "stride": [
+            512,
+            1,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 3,
+          "storage_bytes": 8192,
+          "logical_bytes": 8192
+        },
+        {
+          "shape": [
+            64,
+            4608
+          ],
+          "stride": [
+            4608,
+            1
+          ],
+          "dtype": "torch.bfloat16",
+          "storage": 4,
+          "storage_bytes": 589824,
+          "logical_bytes": 589824
+        },
+        {
+          "shape": [
+            2304,
+            64
+          ],
+          "stride": [
+            64,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 5,
+          "storage_bytes": 589824,
+          "logical_bytes": 589824
+        },
+        {
+          "shape": [
+            2304,
+            64
+          ],
+          "stride": [
+            64,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 6,
+          "storage_bytes": 589824,
+          "logical_bytes": 589824
+        },
+        {
+          "shape": [
+            4,
+            512,
+            64
+          ],
+          "stride": [
+            32768,
+            64,
+            1
+          ],
+          "dtype": "torch.float32",
+          "storage": 7,
+          "storage_bytes": 524288,
+          "logical_bytes": 524288
+        }
+      ],
+      "unique_saved_bytes": 82526208,
+      "logical_saved_bytes": 40058880,
+      "samples_ms": [
+        10.333727836608887,
+        13.749279975891113,
+        5.402527809143066,
+        10.084832191467285,
+        10.329376220703125,
+        13.052384376525879,
+        10.695584297180176,
+        10.26204776763916,
+        10.969568252563477,
+        11.06003189086914,
+        11.279328346252441,
+        10.30684757232666,
+        12.054464340209961,
+        13.11580753326416,
+        11.521696090698242
+      ],
+      "median_ms": 10.969568252563477
+    }
+  }
+}

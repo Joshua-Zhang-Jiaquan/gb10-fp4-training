@@ -503,9 +503,15 @@ def load_packed(path):
         "strided",
         "joined",
         "native-joined",
+        "gate-edges",
+        "branch-remat",
+        "gate-remat",
+        "whole-gate",
+        "whole-remat",
+        "paired-forward",
     ):
         raise ValueError(
-            "expected INKLING_MESSAGE_MIX=0, 1, derivative, edges, strided, joined or native-joined"
+            "expected INKLING_MESSAGE_MIX=0, 1, derivative, edges, strided, joined, native-joined, gate-edges, branch-remat, gate-remat, whole-gate, whole-remat or paired-forward"
         )
     model.message_mix = {"0": False, "1": True}.get(message_mode, message_mode)
     if model.message_mix:

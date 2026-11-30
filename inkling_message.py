@@ -12,6 +12,8 @@ from transformers.models.inkling2_loop.modeling_inkling2_loop import (
 )
 from triton.language.extra.cuda import libdevice
 
+from inkling_gate_rows import GateInverse, paired_rows
+
 
 @triton.jit
 def _mix(
@@ -116,6 +118,7 @@ def _strided_mix(
     DS: tl.constexpr,
     Backward: tl.constexpr,
     Block: tl.constexpr,
+    ProjectedOnly: tl.constexpr = False,
 ):
     row = tl.program_id(0)
     col = tl.program_id(1) * Block + tl.arange(0, Block)
@@ -130,10 +133,40 @@ def _strided_mix(
         dy = tl.load(Dy + batch * DS[0] + token * DS[1] + col * DS[2], valid, 0)
         tl.store(Df + flat, -(dy * hidden) * tl.fma(-forget, forget, 1.0), valid)
         tl.store(Dg + flat, (dy * message) * tl.fma(-gain, gain, 1.0), valid)
-        tl.store(Dh + flat, dy * (1.0 - forget), valid)
-        tl.store(Dm + flat, dy * gain, valid)
+        if not ProjectedOnly:
+            tl.store(Dh + flat, dy * (1.0 - forget), valid)
+            tl.store(Dm + flat, dy * gain, valid)
     else:
         tl.store(Y + flat, (1.0 - forget) * hidden + gain * message, valid)
+
+
+def strided_mix(forget, gain, hidden, message, dy=None):
+    forget, gain = forget.contiguous(), gain.contiguous()
+    b, t, w = hidden.shape
+    backward = dy is not None
+    out = None if backward else torch.empty_like(forget)
+    grads = (
+        tuple(torch.empty_like(forget) for _ in range(4)) if backward else (None,) * 4
+    )
+    with torch.cuda.device(hidden.device):
+        _strided_mix[(b * t, triton.cdiv(w, 512))](
+            forget,
+            gain,
+            hidden,
+            message,
+            dy,
+            out,
+            *grads,
+            t,
+            w,
+            hidden.stride(),
+            message.stride(),
+            dy.stride() if backward else (0, 0, 0),
+            backward,
+            512,
+            enable_fp_fusion=False,
+        )
+    return grads if backward else out
 
 
 class StridedGateMix(torch.autograd.Function):
@@ -142,57 +175,92 @@ class StridedGateMix(torch.autograd.Function):
     @staticmethod
     def forward(ctx, forget, gain, hidden, message):
         forget, gain = forget.contiguous(), gain.contiguous()
-        batch, tokens, width = hidden.shape
-        out = torch.empty_like(forget)
-        grid = (batch * tokens, triton.cdiv(width, 512))
-        with torch.cuda.device(hidden.device):
-            _strided_mix[grid](
-                forget,
-                gain,
-                hidden,
-                message,
-                None,
-                out,
-                None,
-                None,
-                None,
-                None,
-                tokens,
-                width,
-                hidden.stride(),
-                message.stride(),
-                (0, 0, 0),
-                False,
-                512,
-                enable_fp_fusion=False,
-            )
         ctx.save_for_backward(forget, gain, hidden, message)
-        return out
+        return strided_mix(forget, gain, hidden, message)
 
     @staticmethod
     def backward(ctx, dy):
-        forget, gain, hidden, message = ctx.saved_tensors
-        batch, tokens, width = dy.shape
-        grads = tuple(torch.empty_like(forget) for _ in range(4))
-        with torch.cuda.device(dy.device):
-            _strided_mix[(batch * tokens, triton.cdiv(width, 512))](
-                forget,
-                gain,
-                hidden,
-                message,
+        return strided_mix(*ctx.saved_tensors, dy)
+
+
+class RematerializedGateMix(torch.autograd.Function):
+    """Retain the narrow gate input and regenerate both frozen FP32 projections."""
+
+    @staticmethod
+    def forward(ctx, low, wf, wg, hidden, message):
+        ctx.save_for_backward(low, wf, wg, hidden, message)
+        return strided_mix(
+            torch.nn.functional.linear(low, wf),
+            torch.nn.functional.linear(low, wg),
+            hidden,
+            message,
+        )
+
+    @staticmethod
+    def backward(ctx, dy):
+        low, wf, wg, h, m = ctx.saved_tensors
+        df, dg, dh, dm = strided_mix(
+            torch.nn.functional.linear(low, wf),
+            torch.nn.functional.linear(low, wg),
+            h,
+            m,
+            dy,
+        )
+        dl = (df.flatten(0, 1) @ wf) + (dg.flatten(0, 1) @ wg)
+        return dl.view_as(low), None, None, dh, dm
+
+
+class WholeGate(torch.autograd.Function):
+    """Compute frozen projections with cuBLAS and combine the three input-gradient terms."""
+
+    @staticmethod
+    def forward(ctx, h, m, down, wf, wg, eps, remat):
+        b, t, w = h.shape
+        states = h.new_empty((b, t, 2 * w), dtype=down.dtype)
+        hi, mi = (h.new_empty((b, t, 1)) for _ in range(2))
+        paired_rows(h, m, hi, mi, states, eps)
+        low = torch.nn.functional.linear(states, down).float()
+        f, g = torch.nn.functional.linear(low, wf), torch.nn.functional.linear(low, wg)
+        ctx.remat = remat
+        ctx.save_for_backward(
+            h, m, hi, mi, down, wf, wg, low if remat else f, None if remat else g
+        )
+        return strided_mix(f, g, h, m)
+
+    @staticmethod
+    def backward(ctx, dy):
+        h, m, hi, mi, down, wf, wg, first, g = ctx.saved_tensors
+        f = torch.nn.functional.linear(first, wf) if ctx.remat else first
+        if ctx.remat:
+            g = torch.nn.functional.linear(first, wg)
+        b, t, w = h.shape
+        df, dg = torch.empty_like(f), torch.empty_like(g)
+        with torch.cuda.device(h.device):
+            _strided_mix[(b * t, triton.cdiv(w, 512))](
+                f,
+                g,
+                h,
+                m,
                 dy,
                 None,
-                *grads,
-                tokens,
-                width,
-                hidden.stride(),
-                message.stride(),
+                df,
+                dg,
+                None,
+                None,
+                t,
+                w,
+                h.stride(),
+                m.stride(),
                 dy.stride(),
                 True,
                 512,
+                True,
                 enable_fp_fusion=False,
             )
-        return grads
+        dl = (df.flatten(0, 1) @ wf) + (dg.flatten(0, 1) @ wg)
+        ds = (dl.to(down.dtype) @ down).view(b, t, 2 * w)
+        dh, dm = paired_rows(h, m, hi, mi, ds, 0.0, f, g, dy)
+        return dh, dm, None, None, None, None, None
 
 
 @triton.jit
@@ -261,8 +329,11 @@ class JoinNormalized(torch.autograd.Function):
     """Apply each FP32 inverse and write the two halves in the projection dtype."""
 
     @staticmethod
-    def forward(ctx, h, m, hi, mi, dtype, native):
+    def forward(ctx, h, m, hi, mi, dtype, native, prepared=None):
         ctx.native = native
+        if prepared is not None:
+            ctx.save_for_backward(h, m, hi, mi)
+            return prepared
         b, t, w = h.shape
         out = torch.empty((b, t, 2 * w), dtype=dtype, device=h.device)
         hi, mi = hi.contiguous(), mi.contiguous()
@@ -287,7 +358,8 @@ class JoinNormalized(torch.autograd.Function):
     def backward(ctx, dy):
         h, m, hi, mi = ctx.saved_tensors
         if ctx.native:
-            return native_join_backward(h, m, hi, mi, dy)
+            grads = native_join_backward(h, m, hi, mi, dy)
+            return (*grads, None)[: len(ctx.needs_input_grad)]
         dh, dm = dy.float().chunk(2, -1)
         return (
             dh * hi,
@@ -299,7 +371,9 @@ class JoinNormalized(torch.autograd.Function):
         )
 
 
-def gate_inverse(x, eps):
+def gate_inverse(x, eps, optimized=False):
+    if optimized and x.stride(-1) == 1:
+        return GateInverse.apply(x, eps)
     if x.is_contiguous():
         from inkling_rms import OrderedInverseRMS
 
@@ -322,6 +396,16 @@ def wrapped(module, mode):
 
     @wraps(original)
     def forward(hidden_states, message):
+        selected = mode
+        if mode in (
+            "gate-edges",
+            "branch-remat",
+            "gate-remat",
+            "whole-gate",
+            "whole-remat",
+            "paired-forward",
+        ) and (not module.training or not torch.is_grad_enabled()):
+            selected = "native-joined"
         h = hidden_states.size(-1)
         if (
             not hidden_states.is_cuda
@@ -333,20 +417,81 @@ def wrapped(module, mode):
         ):
             return original(hidden_states, message)
         hidden, message = hidden_states.float(), message.float()
-        edges = mode == "edges"
+        if selected in ("whole-gate", "whole-remat"):
+            down, wf, wg = (
+                proj.weight
+                for proj in (
+                    module.down_proj,
+                    module.forget_gate_proj,
+                    module.message_gate_proj,
+                )
+            )
+            if (
+                hidden.ndim == 3
+                and hidden.stride(-1) == message.stride(-1) == 1
+                and down.dtype in (torch.bfloat16, torch.float32)
+                and wf.dtype == wg.dtype == torch.float32
+                and not any(x.requires_grad for x in (down, wf, wg))
+                and all(
+                    p.bias is None
+                    for p in (
+                        module.down_proj,
+                        module.forget_gate_proj,
+                        module.message_gate_proj,
+                    )
+                )
+            ):
+                return WholeGate.apply(
+                    hidden,
+                    message,
+                    down,
+                    wf,
+                    wg,
+                    module.norm.eps,
+                    selected == "whole-remat",
+                )
+            selected = "native-joined"
+        edges = selected == "edges"
         dtype = module.down_proj.weight.dtype
         if (
-            mode in ("joined", "native-joined")
+            selected == "paired-forward"
+            and hidden.ndim == 3
+            and hidden.stride(-1) == message.stride(-1) == 1
+            and dtype in (torch.float32, torch.bfloat16)
+        ):
+            b, t, w = hidden.shape
+            prepared = hidden.new_empty((b, t, 2 * w), dtype=dtype)
+            hi, mi = (hidden.new_empty((b, t, 1)) for _ in range(2))
+            paired_rows(hidden, message, hi, mi, prepared, module.norm.eps)
+            hi = GateInverse.apply(hidden, module.norm.eps, hi)
+            mi = GateInverse.apply(message, module.norm.eps, mi)
+            states = JoinNormalized.apply(
+                hidden, message, hi, mi, dtype, True, prepared
+            )
+        elif (
+            selected
+            in (
+                "joined",
+                "native-joined",
+                "gate-edges",
+                "branch-remat",
+                "gate-remat",
+                "paired-forward",
+            )
             and hidden.ndim == 3
             and dtype in (torch.float32, torch.bfloat16)
         ):
             states = JoinNormalized.apply(
                 hidden,
                 message,
-                gate_inverse(hidden, module.norm.eps),
-                gate_inverse(message, module.norm.eps),
+                gate_inverse(
+                    hidden, module.norm.eps, selected in ("gate-edges", "gate-remat")
+                ),
+                gate_inverse(
+                    message, module.norm.eps, selected in ("gate-edges", "gate-remat")
+                ),
                 dtype,
-                mode == "native-joined",
+                selected != "joined",
             )
         else:
             states = torch.cat(
@@ -357,15 +502,34 @@ def wrapped(module, mode):
                 -1,
             ).to(dtype)
         low = module.down_proj(states).float()
+        if selected in ("branch-remat", "gate-remat") and hidden.ndim == 3:
+            wf, wg = module.forget_gate_proj.weight, module.message_gate_proj.weight
+            if (
+                wf.dtype == wg.dtype == torch.float32
+                and not wf.requires_grad
+                and not wg.requires_grad
+                and module.forget_gate_proj.bias is None
+                and module.message_gate_proj.bias is None
+            ):
+                return RematerializedGateMix.apply(low, wf, wg, hidden, message)
         forget, gain = module.forget_gate_proj(low), module.message_gate_proj(low)
         if (
-            mode in ("strided", "joined", "native-joined")
+            selected
+            in (
+                "strided",
+                "joined",
+                "native-joined",
+                "gate-edges",
+                "branch-remat",
+                "gate-remat",
+                "paired-forward",
+            )
             and hidden.ndim == 3
             and forget.dtype == gain.dtype == torch.float32
         ):
             return StridedGateMix.apply(forget, gain, hidden, message)
         if (
-            mode in ("edges", "derivative")
+            selected in ("edges", "derivative")
             and forget.dtype == gain.dtype == torch.float32
         ):
             return GateMix.apply(forget, gain, hidden, message, True)

@@ -1,5 +1,7 @@
 # Kernel and infrastructure audit on RTX Spark N1X
 
+The [message-gate experiments](MESSAGE-GATES.md) report full-update speed, shared-gradient behavior and a matched run under a 68 GiB allocation limit.
+
 The [sliding-attention follow-up](SLIDING-ATTENTION.md) measures fused relative bias, causal and dense matrix products, graph capture and the storage held by autograd.
 
 The [head-clipping and training infrastructure follow-up](HEAD-CLIPPING.md) reached 216.26 predicted tokens/s over 16 updates and measured direct FP4 scale packing, ordered message-gate gradients and CUDA Graph training.

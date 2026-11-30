@@ -46,7 +46,8 @@ def projection_intervals(enabled):
                     result = original(*args, **kwargs)
                     end.record()
                     name = label(*args, **kwargs) if callable(label) else label
-                    samples[name].append((begin, end))
+                    for category in (name,) if isinstance(name, str) else name:
+                        samples[category].append((begin, end))
                     return result
 
                 stack.enter_context(patch.object(module, symbol, measured))
@@ -78,6 +79,16 @@ def projection_intervals(enabled):
             instrument(
                 relative, "reverse_rows", "materialize_relative_forward_or_gradient"
             )
+
+            def gate_rows_label(h, m, hi, mi, states, eps, f=None, g=None, dy=None):
+                return "gate_paired_forward" if dy is None else "gate_combined_backward"
+
+            def gate_mix_label(forget, gain, hidden, message, dy=None):
+                return "gate_mix_forward" if dy is None else "gate_mix_backward"
+
+            instrument(message, "paired_rows", gate_rows_label)
+            instrument(message, "strided_mix", gate_mix_label)
+            instrument(message, "gate_inverse", "gate_inverse_forward")
             instrument(clip, "native_clip", "head_clip_forward_and_backward")
             instrument(
                 message, "native_join_backward", "message_gate_normalization_backward"
@@ -92,11 +103,20 @@ def projection_intervals(enabled):
             ):
                 instrument(pointer, fn, fn)
             instrument(grouped, "grouped_pack", "direct_grouped_pack")
-            for module in (grouped, weights):
-                instrument(module, "token_operands", "activation_pack")
-                instrument(module, "scale_product", "row_scaling")
+            for module, family in ((grouped, "grouped"), (weights, "dense")):
+                instrument(
+                    module, "token_operands", ("activation_pack", family + "_pack")
+                )
+                instrument(
+                    module, "scale_product", ("row_scaling", family + "_row_scaling")
+                )
             instrument(weights, "gemm", "dense_base_product")
-            instrument(grouped, "product", "grouped_base_including_pack_and_scale")
+
+            def grouped_label(x, ends, master, transpose, packed=None):
+                direction = "grouped_input_gradient" if transpose else "grouped_forward"
+                return "grouped_base_including_pack_and_scale", direction
+
+            instrument(grouped, "product", grouped_label)
             instrument(
                 grouped, "tiled_adapter", "adapter_forward_including_rematerialization"
             )
@@ -238,7 +258,7 @@ class SavedTensorInventory:
                 "bytes_per_reference": value.numel() * value.element_size(),
             }
         self.rows[key]["saves"] += 1
-        self.references.append(ref(value))
+        self.references.append((ref(value), self.modules[-1]))
         return value, key
 
     def unpack(self, record):
@@ -249,16 +269,33 @@ class SavedTensorInventory:
 
     def snapshot(self):
         storages = {}
+        owners = defaultdict(set)
+        logical_by_owner = defaultdict(int)
         logical_bytes = count = 0
-        for pointer in self.references:
+        for pointer, owner in self.references:
             t = pointer()
             if t is None:
                 continue
             storage = t.untyped_storage()
-            storages[storage.data_ptr()] = storage.nbytes()
+            ptr = storage.data_ptr()
+            storages[ptr] = storage.nbytes()
+            owners[ptr].add(owner)
+            logical_by_owner[owner] += t.numel() * t.element_size()
             logical_bytes += t.numel() * t.element_size()
             count += 1
         return {
+            "owners": {
+                name: {
+                    "logical_bytes": logical,
+                    "unique_storage_bytes": sum(
+                        storages[ptr] for ptr, tags in owners.items() if name in tags
+                    ),
+                    "exclusive_storage_bytes": sum(
+                        storages[ptr] for ptr, tags in owners.items() if tags == {name}
+                    ),
+                }
+                for name, logical in sorted(logical_by_owner.items())
+            },
             "live_references": count,
             "logical_bytes": logical_bytes,
             "unique_storages": len(storages),
