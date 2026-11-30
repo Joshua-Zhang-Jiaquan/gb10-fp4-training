@@ -44,6 +44,43 @@ def _gather_input(
 
 
 @triton.jit
+def _gather_packed(
+    X,
+    Order,
+    Codes,
+    Scales,
+    Gains,
+    Out,
+    Q,
+    S,
+    G,
+    H: tl.constexpr,
+    XS: tl.constexpr,
+    Block: tl.constexpr,
+):
+    row = tl.program_id(0).to(tl.int64)
+    part = tl.program_id(1)
+    token = tl.load(Order + row) // 8
+    col = part * Block + tl.arange(0, Block)
+    qcol = part * (Block // 2) + tl.arange(0, Block // 2)
+    scol = part * (Block // 16) + tl.arange(0, Block // 16)
+    values = tl.load(X + token * XS[0] + col * XS[1], col < H, 0)
+    tl.store(Out + row * H + col, values, col < H)
+    tl.store(
+        Q + row * (H // 2) + qcol,
+        tl.load(Codes + token * (H // 2) + qcol, qcol < H // 2, 0),
+        qcol < H // 2,
+    )
+    tl.store(
+        S + row * (H // 16) + scol,
+        tl.load(Scales + token * (H // 16) + scol, scol < H // 16, 0),
+        scol < H // 16,
+    )
+    if part == 0:
+        tl.store(G + row, tl.load(Gains + token))
+
+
+@triton.jit
 def _gather_input_dx(
     Dy, Sorted, Dx, H: tl.constexpr, Block: tl.constexpr, Bf16: tl.constexpr
 ):
@@ -63,7 +100,7 @@ class GatherInput(torch.autograd.Function):
     """Gather active BF16 projection inputs and reduce eight gradients in sorted assignment order."""
 
     @staticmethod
-    def forward(ctx, x, order, restore):
+    def forward(ctx, x, order, restore, pack=False):
         rows = x.size(0)
         if (
             not x.is_cuda
@@ -81,6 +118,21 @@ class GatherInput(torch.autograd.Function):
         h = x.size(1)
         out = x.new_empty((rows * 8, h), dtype=torch.bfloat16)
         with torch.cuda.device(x.device):
+            if pack:
+                from inkling_weights import token_operands
+
+                (codes, scales, _), gains = token_operands(x.unsqueeze(0))
+                q = codes.new_empty((1, rows * 8, h // 2))
+                s = scales.new_empty((1, rows * 8, h // 16))
+                g = gains.new_empty((1, rows * 8, 1))
+                _gather_packed[(rows * 8, triton.cdiv(h, 512))](
+                    x, order, codes, scales, gains, out, q, s, g, h, x.stride(), 512
+                )
+                ctx.save_for_backward(restore)
+                ctx.dtype = x.dtype
+                ctx.mark_non_differentiable(q, s, g)
+                ctx.set_materialize_grads(False)
+                return out, q, s, g
             _gather_input[(rows * 8, triton.cdiv(h, 512))](
                 x, order, out, h, *x.stride(), 512
             )
@@ -89,7 +141,7 @@ class GatherInput(torch.autograd.Function):
         return out
 
     @staticmethod
-    def backward(ctx, dy):
+    def backward(ctx, dy, *unused):
         (restore,) = ctx.saved_tensors
         rows = restore.numel() // 8
         h = dy.size(1)
@@ -99,7 +151,7 @@ class GatherInput(torch.autograd.Function):
             _gather_input_dx[(rows, triton.cdiv(h, 256))](
                 dy.contiguous(), ordered, dx, h, 256, ctx.dtype == torch.bfloat16
             )
-        return dx, None, None
+        return (dx, None, None, None)[: len(ctx.needs_input_grad)]
 
 
 @triton.jit

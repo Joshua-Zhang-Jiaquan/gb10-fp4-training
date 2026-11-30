@@ -458,6 +458,22 @@ def load_packed(path):
         from inkling_rms import set_fused_rms
 
         set_fused_rms(model, model.fused_rms)
+    if os.getenv("INKLING_ROUTER_GATHER") == "1":
+        from inkling_router_gather import enable_router_gather
+
+        enable_router_gather(model)
+    if os.getenv("INKLING_DYNAMIC_TAPS") == "1":
+        from inkling_dynamic_conv import enable_dynamic_taps
+
+        enable_dynamic_taps(model)
+    if os.getenv("INKLING_NORM_CAST") == "1":
+        from inkling_rms import enable_decoder_norm_cast
+
+        enable_decoder_norm_cast(model)
+    if os.getenv("INKLING_OUTPUT_GATE") == "1":
+        from inkling_output_gate import enable_output_gate
+
+        enable_output_gate(model)
     clip = os.getenv("INKLING_HEAD_CLIP", "0")
     if clip not in ("0", "1", "native"):
         raise ValueError("expected INKLING_HEAD_CLIP=0, 1 or native")

@@ -9,78 +9,14 @@ from statistics import median
 
 import numpy as np
 import torch
-import triton
-import triton.language as tl
 from torch.nn import functional as F
 from transformers.models.inkling2_loop.modeling_inkling2_loop import (
     Inkling2LoopDynamicShortConvolution,
 )
 
 from inkling_batched_pointer_probe import measure_methods
+from inkling_dynamic_conv import fused
 from inkling_model import add_adapters, load_packed
-
-
-@triton.jit
-def _dynamic_taps(
-    x,
-    static,
-    dynamic,
-    y,
-    length: tl.constexpr,
-    channels: tl.constexpr,
-    heads: tl.constexpr,
-    xs: tl.constexpr,
-    ss: tl.constexpr,
-    ds: tl.constexpr,
-    order: tl.constexpr,
-    block: tl.constexpr,
-):
-    row = tl.program_id(0)
-    batch, time = row // length, row % length
-    c = tl.program_id(1) * block + tl.arange(0, block)
-    head = c // (channels // heads)
-    current = x + batch * xs[0] + time * xs[1] + c * xs[2]
-    residual = tl.load(current, c < channels, 0).to(tl.float32)
-    products = ()
-    for k in tl.static_range(4):
-        base = tl.load(static + k * ss[0] + c * ss[1], c < channels, 0)
-        delta = tl.load(
-            dynamic + batch * ds[0] + time * ds[1] + head * ds[2] + k * ds[3],
-            c < channels,
-            0,
-        )
-        state = tl.load(current - k * xs[1], (c < channels) & (time >= k), 0).to(
-            tl.float32
-        )
-        products += ((base + delta) * state,)
-    if order == 0:
-        value = ((products[0] + products[1]) + products[2]) + products[3]
-    elif order == 1:
-        value = (products[0] + products[1]) + (products[2] + products[3])
-    else:
-        value = (products[0] + products[2]) + (products[1] + products[3])
-    tl.store(y + row * channels + c, (value + residual) * (1.0 / 3.0), c < channels)
-
-
-def fused(x, static, dynamic, order, block):
-    batch, length, channels = x.shape
-    out = torch.empty(x.shape, device=x.device, dtype=x.dtype)
-    _dynamic_taps[(batch * length, triton.cdiv(channels, block))](
-        x,
-        static,
-        dynamic,
-        out,
-        length,
-        channels,
-        dynamic.size(2),
-        x.stride(),
-        static.stride(),
-        dynamic.stride(),
-        order,
-        block,
-        enable_fp_fusion=False,
-    )
-    return out
 
 
 def reference(x, static, dynamic):

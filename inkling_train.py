@@ -510,6 +510,29 @@ def _train(args, tokenizer, training_stream=None):
     }
     if model.model.layers[0].mlp.experts.compact_activation:
         identity["compact_expert_activation"] = True
+    if os.getenv("INKLING_ROUTER_GATHER") == "1":
+        identity["router_gather"] = True
+    if os.getenv("INKLING_RANK_TILES") == "1":
+        identity["rank_tiles"] = True
+    if os.getenv("INKLING_ROUTE_ORDER") == "1":
+        identity["route_order"] = True
+    if os.getenv("INKLING_DYNAMIC_TAPS") == "1":
+        identity["dynamic_taps"] = True
+    if os.getenv("INKLING_NORM_CAST") == "1":
+        identity["norm_cast"] = True
+    if os.getenv("INKLING_DENSE_SCALES") == "1":
+        identity["dense_scales"] = True
+    if os.getenv("INKLING_HEAD_CUTLASS") == "1":
+        identity["head_cutlass"] = True
+    if os.getenv("INKLING_GATHER_PACK") == "1":
+        identity["gather_pack"] = True
+    if os.getenv("INKLING_OUTPUT_GATE") == "1":
+        identity["output_gate"] = True
+    if mode := os.getenv("INKLING_JOIN_EXPERT_DX"):
+        if mode not in ("0", "1", "stream", "both", "reuse"):
+            raise ValueError("unknown expert gradient schedule")
+        if mode != "0":
+            identity["join_expert_dx"] = True if mode == "1" else mode
     if not torch.utils.deterministic.fill_uninitialized_memory:
         identity["skip_empty_fill"] = True
     if args.checkpointing and args.checkpoint_every > 1:

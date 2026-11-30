@@ -3,16 +3,21 @@
 import ctypes
 from pathlib import Path
 
-_product = ctypes.CDLL(
-    str(Path(__file__).parent / "build/libcutlass_fp4.so")
-).cutlass_product
+_library = ctypes.CDLL(str(Path(__file__).parent / "build/libcutlass_fp4.so"))
+_product = _library.cutlass_product
 _product.argtypes = (
     [ctypes.c_void_p] * 9 + [ctypes.c_size_t] + [ctypes.c_int] * 4 + [ctypes.c_void_p]
 )
 _product.restype = ctypes.c_int
 
 
-def launch_cutlass(a, b, out, stream):
+_prepared = getattr(_library, "cutlass_product_prepared", None)
+if _prepared is not None:
+    _prepared.argtypes = _product.argtypes
+    _prepared.restype = _product.restype
+
+
+def launch_cutlass(a, b, out, stream, prepare_scales=None):
     aq, sa, ga = a
     bq, sb, gb = b
     e, m, k2 = aq.shape
@@ -25,11 +30,21 @@ def launch_cutlass(a, b, out, stream):
     def scratch(rows):
         return sa.new_empty(e * ((rows + 127) // 128) * 128 * (k // 16))
 
-    swa, swb = scratch(m), scratch(n)
+    swa = scratch(m)
+    if prepare_scales is None:
+        swb = scratch(n)
+        product = _product
+    else:
+        if _prepared is None:
+            raise RuntimeError(
+                "rebuild build/libcutlass_fp4.so for prepared dense weight scales"
+            )
+        swb = prepare_scales(sb, stream)
+        product = _prepared
     workspace = sa.new_empty(1 << 20)
     gains = ga * gb
     args = (aq, bq, sa, sb, swa, swb, gains, out, workspace)
-    rc = _product(
+    rc = product(
         *(t.data_ptr() for t in args), workspace.numel(), e, m, n, k, stream.cuda_stream
     )
     for t in (swa, swb, gains, workspace):

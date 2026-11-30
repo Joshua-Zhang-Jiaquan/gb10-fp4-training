@@ -27,6 +27,13 @@ def training(folder):
     if [r["step"] for r in steps] != list(range(1, setup["round_steps"] + 1)):
         raise ValueError(f"incomplete or duplicated updates in {folder}")
     times = [r["seconds"] for r in steps if r["step"] > 2 and not r["traced"]]
+    replays = [
+        r["seconds"]
+        for r in steps
+        if r.get("graph_replay")
+        and r.get("graph_capture_seconds") is None
+        and not r["traced"]
+    ]
     settings = {
         k: setup[k]
         for k in (
@@ -71,11 +78,27 @@ def training(folder):
         "joined_residual": setup.get("joined_residual", False),
         "fused_sink": setup.get("fused_sink", False),
         "native_transpose": setup.get("native_transpose", False),
+        "router_gather": setup.get("router_gather", False),
+        "rank_tiles": setup.get("rank_tiles", False),
+        "route_order": setup.get("route_order", False),
+        "dynamic_taps": setup.get("dynamic_taps", False),
+        "norm_cast": setup.get("norm_cast", False),
+        "dense_scales": setup.get("dense_scales", False),
+        "head_cutlass": setup.get("head_cutlass", False),
+        "gather_pack": setup.get("gather_pack", False),
+        "output_gate": setup.get("output_gate", False),
+        "join_expert_dx": setup.get("join_expert_dx", False),
         "skip_empty_fill": setup.get("skip_empty_fill", False),
         "short_conv": setup.get("short_conv", "dx"),
         "short_conv_dx": setup.get("short_conv_dx", False),
         "compact_expert_activation": setup.get("compact_expert_activation", False),
         "predicted_positions_per_update": 2048,
+        "graph_replay": {
+            "seconds": distribution(replays),
+            "predicted_tokens_per_second": 2048 * len(replays) / sum(replays),
+        }
+        if replays
+        else None,
         "measured_update_seconds": distribution(times),
         "predicted_tokens_per_second": 2048 * len(times) / sum(times),
         "peak_allocated_bytes": max(r["peak_cuda_allocated_bytes"] for r in steps),

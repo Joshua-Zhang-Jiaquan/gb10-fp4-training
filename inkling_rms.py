@@ -1,6 +1,7 @@
 """Fused row normalization for Inkling's frozen weighted and unweighted RMS norms."""
 
 import ctypes
+from contextvars import ContextVar
 from functools import cache, wraps
 from pathlib import Path
 
@@ -304,6 +305,62 @@ class OrderedRMS(torch.autograd.Function):
         return launch_ordered(x, w, dy.contiguous(), inverse, 0.0), None, None
 
 
+_decoder_cast = ContextVar("inkling_decoder_cast", default=None)
+
+
+def enable_decoder_norm_cast(model):
+    from transformers.models.inkling2_loop import modeling_inkling2_loop as inkling
+
+    supported = (
+        inkling.Inkling2LoopSlidingDecoderLayer,
+        inkling.Inkling2LoopSlidingLoopDecoderLayer,
+        inkling.Inkling2LoopFullDecoderLayer,
+        inkling.Inkling2LoopFullLoopDecoderLayer,
+    )
+
+    def wrap(layer):
+        original = layer.forward
+        norms = frozenset(
+            n
+            for name, n in layer.named_children()
+            if name
+            in (
+                "post_attention_layernorm",
+                "input_layernorm",
+                "q_input_layernorm",
+                "k_input_layernorm",
+                "v_input_layernorm",
+            )
+        )
+        # The first sliding-loop pass converts the SAME normalization output three
+        # times. Preserve its three FP32 gradient contributions before accumulation.
+        shared = isinstance(layer, inkling.Inkling2LoopSlidingLoopDecoderLayer)
+        singles = norms - {layer.input_layernorm} if shared else norms
+
+        @wraps(original)
+        def forward(hidden_states, *args, **kwargs):
+            if not (
+                layer.training
+                and torch.is_grad_enabled()
+                and hidden_states.dtype == torch.bfloat16
+            ):
+                return original(hidden_states, *args, **kwargs)
+            messages = kwargs.get("messages", args[1] if len(args) > 1 else None)
+            token = _decoder_cast.set(
+                norms if not shared or messages is not None else singles
+            )
+            try:
+                return original(hidden_states, *args, **kwargs)
+            finally:
+                _decoder_cast.reset(token)
+
+        return forward
+
+    for layer in model.model.layers:
+        if type(layer) in supported:
+            layer.forward = wrap(layer)
+
+
 def wrapped(module, mode):
     original = module.forward
     weighted = isinstance(module, Inkling2LoopRMSNorm)
@@ -342,7 +399,13 @@ def wrapped(module, mode):
             if mode == "ordered-apply":
                 xf = x.float()
                 inverse = OrderedInverseRMS.apply(xf, eps, True)
-                return OrderedApply.apply(xf, inverse, w, x.dtype)
+                targets = _decoder_cast.get()
+                dtype = (
+                    torch.bfloat16
+                    if targets is not None and module in targets
+                    else x.dtype
+                )
+                return OrderedApply.apply(xf, inverse, w, dtype)
             if mode == "ordered-edges":
                 xf = x.float()
                 result = xf * OrderedInverseRMS.apply(xf, eps)

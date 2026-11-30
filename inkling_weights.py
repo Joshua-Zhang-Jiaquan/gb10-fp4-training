@@ -206,7 +206,27 @@ class TokenProduct(torch.autograd.Function):
     @staticmethod
     def product(x, master, transpose):
         operands, gains = token_operands(x)
-        return scale_product(gemm(operands, master.operands(transpose)), gains)
+        prefer_cutlass = (
+            transpose
+            and x.size(-1) >= 131072
+            and os.getenv("INKLING_HEAD_CUTLASS") == "1"
+        )
+        prepare = None
+        if os.getenv("INKLING_DENSE_SCALES") == "1" and x.size(0) == 1:
+            from inkling_grouped import weight_scales
+
+            def prepare(scales, stream):
+                return weight_scales(master, scales, transpose, stream)
+
+        return scale_product(
+            gemm(
+                operands,
+                master.operands(transpose),
+                prefer_cutlass=prefer_cutlass,
+                prepare_scales=prepare,
+            ),
+            gains,
+        )
 
     @staticmethod
     def forward(ctx, x, master):

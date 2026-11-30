@@ -1,0 +1,2736 @@
+{
+  "selected": "dense-scales",
+  "confirmation": "dense-scales-repeat",
+  "baseline_tokens_s": 63.03,
+  "goal_tokens_s": 315.15,
+  "runs": {
+    "baseline": {
+      "exact_vs_prior": true,
+      "warm_replay_tokens_s": 288.36452056486974,
+      "including_capture_tokens_s": 280.96029544219164,
+      "all_updates_tokens_s": 270.0265272980847,
+      "whole_invocation_seconds": 175.5881211140004,
+      "capture_seconds": 2.6118568789988785,
+      "warm_seconds_range": [
+        7.021199104001425,
+        7.158960188000492
+      ],
+      "warm_median_seconds": 7.10594767099974,
+      "warm_replays": 13,
+      "peak_gib": 68.41886711120605,
+      "setup": {
+        "stage": "load",
+        "fused_row_scale": true,
+        "load_s": 8.943388571999094,
+        "prefetch_next_shard": false,
+        "mmap_load": false,
+        "first_step": 0,
+        "cuda_budget_gib": 84.0,
+        "cuda_free_and_total_after_setup_bytes": [
+          95122567167,
+          118630346752
+        ],
+        "adapters": {
+          "rank": 16,
+          "alpha": 32,
+          "adapted_projection_modules": 192,
+          "adapted_physical_matrices": 6288,
+          "trainable_parameters": 406142976,
+          "adapter_bytes": 812285952
+        },
+        "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+        "round": 1,
+        "seed": 20261128,
+        "lr": 0.0001,
+        "microbatch": 4,
+        "checkpointing": false,
+        "compute": "native",
+        "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+        "round_steps": 16,
+        "merge_scales": "refit",
+        "fused_value_unpack": true,
+        "compact_expert_activation": true,
+        "skip_empty_fill": true,
+        "loss_chunk_rows": 256,
+        "cuda_graph": true,
+        "fused_head_clip": "native",
+        "head_loss": "compact",
+        "fast_relative_bias": "trim",
+        "fused_rms": "ordered-edges",
+        "message_mix": "gate-edges",
+        "joined_residual": "direct",
+        "fused_sink": "relative-kv",
+        "register_pack": true,
+        "native_transpose": true,
+        "short_conv_dx": true,
+        "short_conv": "layout-joined",
+        "tiled_adapter": "ordered-grad",
+        "grouped_kernel": "row-gain",
+        "gather_input": true,
+        "fused_combine": "ordered-dx",
+        "grouped_products": true,
+        "fused_swiglu": "lookup-scalar",
+        "segmented_adapter": false
+      },
+      "state": {
+        "loss": 1.8915138244628906,
+        "parameter_and_optimizer_sha256": "62d8322730f300da833527c9f6472ea9dc1bb3f32e661935742f8a06c06aab59",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "updates": [
+        {
+          "step": 1,
+          "seconds": 12.046781507999185,
+          "loss": 2.648512840270996
+        },
+        {
+          "step": 2,
+          "seconds": 7.25425222100057,
+          "loss": 2.5705318450927734
+        },
+        {
+          "step": 3,
+          "seconds": 9.722420833999422,
+          "loss": 2.3559651374816895
+        },
+        {
+          "step": 4,
+          "seconds": 7.135729588999311,
+          "loss": 2.3590688705444336
+        },
+        {
+          "step": 5,
+          "seconds": 7.06522123799914,
+          "loss": 2.299084186553955
+        },
+        {
+          "step": 6,
+          "seconds": 7.158960188000492,
+          "loss": 2.5432939529418945
+        },
+        {
+          "step": 7,
+          "seconds": 7.09879919299965,
+          "loss": 1.835436463356018
+        },
+        {
+          "step": 8,
+          "seconds": 7.071797513001002,
+          "loss": 1.8886609077453613
+        },
+        {
+          "step": 9,
+          "seconds": 7.110562719999507,
+          "loss": 2.1618449687957764
+        },
+        {
+          "step": 10,
+          "seconds": 7.10594767099974,
+          "loss": 2.084897756576538
+        },
+        {
+          "step": 11,
+          "seconds": 7.082849975000499,
+          "loss": 2.400839328765869
+        },
+        {
+          "step": 12,
+          "seconds": 7.115730802001053,
+          "loss": 1.9079105854034424
+        },
+        {
+          "step": 13,
+          "seconds": 7.122407685001235,
+          "loss": 2.081103563308716
+        },
+        {
+          "step": 14,
+          "seconds": 7.021199104001425,
+          "loss": 2.1715707778930664
+        },
+        {
+          "step": 15,
+          "seconds": 7.084928966000007,
+          "loss": 2.1377646923065186
+        },
+        {
+          "step": 16,
+          "seconds": 7.153451107000365,
+          "loss": 1.8915138244628906
+        }
+      ]
+    },
+    "head-cutlass": {
+      "exact_vs_prior": true,
+      "warm_replay_tokens_s": 315.3551260625726,
+      "including_capture_tokens_s": 307.47450595286773,
+      "all_updates_tokens_s": 294.1268998968036,
+      "whole_invocation_seconds": 165.95207717000017,
+      "capture_seconds": 2.4354417990000456,
+      "warm_seconds_range": [
+        6.408632529999977,
+        6.582680583999945
+      ],
+      "warm_median_seconds": 6.485887839000043,
+      "warm_replays": 13,
+      "peak_gib": 67.297598361969,
+      "setup": {
+        "stage": "load",
+        "fused_row_scale": true,
+        "load_s": 9.454268772999967,
+        "prefetch_next_shard": false,
+        "mmap_load": false,
+        "first_step": 0,
+        "cuda_budget_gib": 84.0,
+        "cuda_free_and_total_after_setup_bytes": [
+          95122567167,
+          118630346752
+        ],
+        "adapters": {
+          "rank": 16,
+          "alpha": 32,
+          "adapted_projection_modules": 192,
+          "adapted_physical_matrices": 6288,
+          "trainable_parameters": 406142976,
+          "adapter_bytes": 812285952
+        },
+        "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+        "round": 1,
+        "seed": 20261128,
+        "lr": 0.0001,
+        "microbatch": 4,
+        "checkpointing": false,
+        "compute": "native",
+        "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+        "round_steps": 16,
+        "merge_scales": "refit",
+        "fused_value_unpack": true,
+        "compact_expert_activation": true,
+        "router_gather": true,
+        "rank_tiles": true,
+        "route_order": true,
+        "norm_cast": true,
+        "head_cutlass": true,
+        "output_gate": true,
+        "join_expert_dx": true,
+        "skip_empty_fill": true,
+        "loss_chunk_rows": 256,
+        "cuda_graph": true,
+        "fused_head_clip": "native",
+        "head_loss": "compact",
+        "fast_relative_bias": "trim",
+        "fused_rms": "ordered-apply",
+        "message_mix": "gate-edges",
+        "joined_residual": "direct",
+        "fused_sink": "relative-kv",
+        "register_pack": true,
+        "native_transpose": true,
+        "short_conv_dx": true,
+        "short_conv": "layout-joined",
+        "tiled_adapter": "ordered-grad",
+        "grouped_kernel": "row-gain",
+        "gather_input": true,
+        "fused_combine": "ordered-dx",
+        "grouped_products": true,
+        "fused_swiglu": "lookup-scalar",
+        "segmented_adapter": false
+      },
+      "state": {
+        "loss": 1.8915138244628906,
+        "parameter_and_optimizer_sha256": "62d8322730f300da833527c9f6472ea9dc1bb3f32e661935742f8a06c06aab59",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "updates": [
+        {
+          "step": 1,
+          "seconds": 11.561067346000073,
+          "loss": 2.648512840270996
+        },
+        {
+          "step": 2,
+          "seconds": 6.596620261999988,
+          "loss": 2.5705318450927734
+        },
+        {
+          "step": 3,
+          "seconds": 8.82455255900004,
+          "loss": 2.3559651374816895
+        },
+        {
+          "step": 4,
+          "seconds": 6.485887839000043,
+          "loss": 2.3590688705444336
+        },
+        {
+          "step": 5,
+          "seconds": 6.483185196000022,
+          "loss": 2.299084186553955
+        },
+        {
+          "step": 6,
+          "seconds": 6.408632529999977,
+          "loss": 2.5432939529418945
+        },
+        {
+          "step": 7,
+          "seconds": 6.531502608999972,
+          "loss": 1.835436463356018
+        },
+        {
+          "step": 8,
+          "seconds": 6.4519065009999395,
+          "loss": 1.8886609077453613
+        },
+        {
+          "step": 9,
+          "seconds": 6.466829050999877,
+          "loss": 2.1618449687957764
+        },
+        {
+          "step": 10,
+          "seconds": 6.444471739999926,
+          "loss": 2.084897756576538
+        },
+        {
+          "step": 11,
+          "seconds": 6.470099913000013,
+          "loss": 2.400839328765869
+        },
+        {
+          "step": 12,
+          "seconds": 6.529034745999979,
+          "loss": 1.9079105854034424
+        },
+        {
+          "step": 13,
+          "seconds": 6.512889475000065,
+          "loss": 2.081103563308716
+        },
+        {
+          "step": 14,
+          "seconds": 6.582680583999945,
+          "loss": 2.1715707778930664
+        },
+        {
+          "step": 15,
+          "seconds": 6.514511081000137,
+          "loss": 2.1377646923065186
+        },
+        {
+          "step": 16,
+          "seconds": 6.543823720999853,
+          "loss": 1.8915138244628906
+        }
+      ]
+    },
+    "output-gate": {
+      "exact_vs_prior": true,
+      "warm_replay_tokens_s": 308.0762628060991,
+      "including_capture_tokens_s": 300.57732994485025,
+      "all_updates_tokens_s": 286.69703399576025,
+      "whole_invocation_seconds": 167.25281905399999,
+      "capture_seconds": 2.295426524000007,
+      "warm_seconds_range": [
+        6.586729704000021,
+        6.745325820000005
+      ],
+      "warm_median_seconds": 6.649211738000005,
+      "warm_replays": 13,
+      "peak_gib": 67.3026032447815,
+      "setup": {
+        "stage": "load",
+        "fused_row_scale": true,
+        "load_s": 7.7243692899999985,
+        "prefetch_next_shard": false,
+        "mmap_load": false,
+        "first_step": 0,
+        "cuda_budget_gib": 84.0,
+        "cuda_free_and_total_after_setup_bytes": [
+          95122567167,
+          118630346752
+        ],
+        "adapters": {
+          "rank": 16,
+          "alpha": 32,
+          "adapted_projection_modules": 192,
+          "adapted_physical_matrices": 6288,
+          "trainable_parameters": 406142976,
+          "adapter_bytes": 812285952
+        },
+        "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+        "round": 1,
+        "seed": 20261128,
+        "lr": 0.0001,
+        "microbatch": 4,
+        "checkpointing": false,
+        "compute": "native",
+        "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+        "round_steps": 16,
+        "merge_scales": "refit",
+        "fused_value_unpack": true,
+        "compact_expert_activation": true,
+        "output_gate": true,
+        "join_expert_dx": true,
+        "skip_empty_fill": true,
+        "loss_chunk_rows": 256,
+        "cuda_graph": true,
+        "fused_head_clip": "native",
+        "head_loss": "compact",
+        "fast_relative_bias": "trim",
+        "fused_rms": "ordered-apply",
+        "message_mix": "gate-edges",
+        "joined_residual": "direct",
+        "fused_sink": "relative-kv",
+        "register_pack": true,
+        "native_transpose": true,
+        "short_conv_dx": true,
+        "short_conv": "layout-joined",
+        "tiled_adapter": "ordered-grad",
+        "grouped_kernel": "row-gain",
+        "gather_input": true,
+        "fused_combine": "ordered-dx",
+        "grouped_products": true,
+        "fused_swiglu": "lookup-scalar",
+        "segmented_adapter": false
+      },
+      "state": {
+        "loss": 1.8915138244628906,
+        "parameter_and_optimizer_sha256": "62d8322730f300da833527c9f6472ea9dc1bb3f32e661935742f8a06c06aab59",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "updates": [
+        {
+          "step": 1,
+          "seconds": 11.974348076999995,
+          "loss": 2.648512840270996
+        },
+        {
+          "step": 2,
+          "seconds": 6.93075900800001,
+          "loss": 2.5705318450927734
+        },
+        {
+          "step": 3,
+          "seconds": 8.96960186599999,
+          "loss": 2.3559651374816895
+        },
+        {
+          "step": 4,
+          "seconds": 6.642157364000013,
+          "loss": 2.3590688705444336
+        },
+        {
+          "step": 5,
+          "seconds": 6.650375838999992,
+          "loss": 2.299084186553955
+        },
+        {
+          "step": 6,
+          "seconds": 6.745325820000005,
+          "loss": 2.5432939529418945
+        },
+        {
+          "step": 7,
+          "seconds": 6.608245965000009,
+          "loss": 1.835436463356018
+        },
+        {
+          "step": 8,
+          "seconds": 6.6477674089999965,
+          "loss": 1.8886609077453613
+        },
+        {
+          "step": 9,
+          "seconds": 6.649211738000005,
+          "loss": 2.1618449687957764
+        },
+        {
+          "step": 10,
+          "seconds": 6.663494021000005,
+          "loss": 2.084897756576538
+        },
+        {
+          "step": 11,
+          "seconds": 6.675900141,
+          "loss": 2.400839328765869
+        },
+        {
+          "step": 12,
+          "seconds": 6.586729704000021,
+          "loss": 1.9079105854034424
+        },
+        {
+          "step": 13,
+          "seconds": 6.640029526000006,
+          "loss": 2.081103563308716
+        },
+        {
+          "step": 14,
+          "seconds": 6.589313110000006,
+          "loss": 2.1715707778930664
+        },
+        {
+          "step": 15,
+          "seconds": 6.666204966000009,
+          "loss": 2.1377646923065186
+        },
+        {
+          "step": 16,
+          "seconds": 6.655404644000015,
+          "loss": 1.8915138244628906
+        }
+      ]
+    },
+    "ordered-apply": {
+      "exact_vs_prior": true,
+      "warm_replay_tokens_s": 299.84097186481813,
+      "including_capture_tokens_s": 292.2838011524588,
+      "all_updates_tokens_s": 277.6473391450259,
+      "whole_invocation_seconds": 171.34087318599995,
+      "capture_seconds": 2.453751030000035,
+      "warm_seconds_range": [
+        6.776396394000017,
+        6.916978058000041
+      ],
+      "warm_median_seconds": 6.830529621000096,
+      "warm_replays": 13,
+      "peak_gib": 68.42326164245605,
+      "setup": {
+        "stage": "load",
+        "fused_row_scale": true,
+        "load_s": 8.481023331000074,
+        "prefetch_next_shard": false,
+        "mmap_load": false,
+        "first_step": 0,
+        "cuda_budget_gib": 84.0,
+        "cuda_free_and_total_after_setup_bytes": [
+          95122567167,
+          118630346752
+        ],
+        "adapters": {
+          "rank": 16,
+          "alpha": 32,
+          "adapted_projection_modules": 192,
+          "adapted_physical_matrices": 6288,
+          "trainable_parameters": 406142976,
+          "adapter_bytes": 812285952
+        },
+        "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+        "round": 1,
+        "seed": 20261128,
+        "lr": 0.0001,
+        "microbatch": 4,
+        "checkpointing": false,
+        "compute": "native",
+        "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+        "round_steps": 16,
+        "merge_scales": "refit",
+        "fused_value_unpack": true,
+        "compact_expert_activation": true,
+        "join_expert_dx": true,
+        "skip_empty_fill": true,
+        "loss_chunk_rows": 256,
+        "cuda_graph": true,
+        "fused_head_clip": "native",
+        "head_loss": "compact",
+        "fast_relative_bias": "trim",
+        "fused_rms": "ordered-apply",
+        "message_mix": "gate-edges",
+        "joined_residual": "direct",
+        "fused_sink": "relative-kv",
+        "register_pack": true,
+        "native_transpose": true,
+        "short_conv_dx": true,
+        "short_conv": "layout-joined",
+        "tiled_adapter": "ordered-grad",
+        "grouped_kernel": "row-gain",
+        "gather_input": true,
+        "fused_combine": "ordered-dx",
+        "grouped_products": true,
+        "fused_swiglu": "lookup-scalar",
+        "segmented_adapter": false
+      },
+      "state": {
+        "loss": 1.8915138244628906,
+        "parameter_and_optimizer_sha256": "62d8322730f300da833527c9f6472ea9dc1bb3f32e661935742f8a06c06aab59",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "updates": [
+        {
+          "step": 1,
+          "seconds": 12.91182654399995,
+          "loss": 2.648512840270996
+        },
+        {
+          "step": 2,
+          "seconds": 7.011954522999986,
+          "loss": 2.5705318450927734
+        },
+        {
+          "step": 3,
+          "seconds": 9.302703085000076,
+          "loss": 2.3559651374816895
+        },
+        {
+          "step": 4,
+          "seconds": 6.864980488000015,
+          "loss": 2.3590688705444336
+        },
+        {
+          "step": 5,
+          "seconds": 6.852843660000076,
+          "loss": 2.299084186553955
+        },
+        {
+          "step": 6,
+          "seconds": 6.776396394000017,
+          "loss": 2.5432939529418945
+        },
+        {
+          "step": 7,
+          "seconds": 6.822183067999958,
+          "loss": 1.835436463356018
+        },
+        {
+          "step": 8,
+          "seconds": 6.806240979999984,
+          "loss": 1.8886609077453613
+        },
+        {
+          "step": 9,
+          "seconds": 6.796317697999939,
+          "loss": 2.1618449687957764
+        },
+        {
+          "step": 10,
+          "seconds": 6.776979998999991,
+          "loss": 2.084897756576538
+        },
+        {
+          "step": 11,
+          "seconds": 6.839897932999975,
+          "loss": 2.400839328765869
+        },
+        {
+          "step": 12,
+          "seconds": 6.916978058000041,
+          "loss": 1.9079105854034424
+        },
+        {
+          "step": 13,
+          "seconds": 6.846546980000085,
+          "loss": 2.081103563308716
+        },
+        {
+          "step": 14,
+          "seconds": 6.81465413300009,
+          "loss": 2.1715707778930664
+        },
+        {
+          "step": 15,
+          "seconds": 6.8491866619999655,
+          "loss": 2.1377646923065186
+        },
+        {
+          "step": 16,
+          "seconds": 6.830529621000096,
+          "loss": 1.8915138244628906
+        }
+      ]
+    },
+    "both": {
+      "exact_vs_prior": true,
+      "warm_replay_tokens_s": 299.1020283321045,
+      "including_capture_tokens_s": 290.79254440243375,
+      "all_updates_tokens_s": 278.16511112650323,
+      "whole_invocation_seconds": 171.10517508700002,
+      "capture_seconds": 2.7903270350000184,
+      "warm_seconds_range": [
+        6.776920012000005,
+        6.958382035999989
+      ],
+      "warm_median_seconds": 6.849699353000005,
+      "warm_replays": 13,
+      "peak_gib": 68.42268228530884,
+      "setup": {
+        "stage": "load",
+        "fused_row_scale": true,
+        "load_s": 8.518665057000021,
+        "prefetch_next_shard": false,
+        "mmap_load": false,
+        "first_step": 0,
+        "cuda_budget_gib": 84.0,
+        "cuda_free_and_total_after_setup_bytes": [
+          95122567167,
+          118630346752
+        ],
+        "adapters": {
+          "rank": 16,
+          "alpha": 32,
+          "adapted_projection_modules": 192,
+          "adapted_physical_matrices": 6288,
+          "trainable_parameters": 406142976,
+          "adapter_bytes": 812285952
+        },
+        "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+        "round": 1,
+        "seed": 20261128,
+        "lr": 0.0001,
+        "microbatch": 4,
+        "checkpointing": false,
+        "compute": "native",
+        "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+        "round_steps": 16,
+        "merge_scales": "refit",
+        "fused_value_unpack": true,
+        "compact_expert_activation": true,
+        "join_expert_dx": "both",
+        "skip_empty_fill": true,
+        "loss_chunk_rows": 256,
+        "cuda_graph": true,
+        "fused_head_clip": "native",
+        "head_loss": "compact",
+        "fast_relative_bias": "trim",
+        "fused_rms": "ordered-apply",
+        "message_mix": "gate-edges",
+        "joined_residual": "direct",
+        "fused_sink": "relative-kv",
+        "register_pack": true,
+        "native_transpose": true,
+        "short_conv_dx": true,
+        "short_conv": "layout-joined",
+        "tiled_adapter": "ordered-grad",
+        "grouped_kernel": "row-gain",
+        "gather_input": true,
+        "fused_combine": "ordered-dx",
+        "grouped_products": true,
+        "fused_swiglu": "lookup-scalar",
+        "segmented_adapter": false
+      },
+      "state": {
+        "loss": 1.8915138244628906,
+        "parameter_and_optimizer_sha256": "62d8322730f300da833527c9f6472ea9dc1bb3f32e661935742f8a06c06aab59",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "updates": [
+        {
+          "step": 1,
+          "seconds": 12.12318186899995,
+          "loss": 2.648512840270996
+        },
+        {
+          "step": 2,
+          "seconds": 7.077855270999976,
+          "loss": 2.5705318450927734
+        },
+        {
+          "step": 3,
+          "seconds": 9.586397629999965,
+          "loss": 2.3559651374816895
+        },
+        {
+          "step": 4,
+          "seconds": 6.776920012000005,
+          "loss": 2.3590688705444336
+        },
+        {
+          "step": 5,
+          "seconds": 6.958382035999989,
+          "loss": 2.299084186553955
+        },
+        {
+          "step": 6,
+          "seconds": 6.849699353000005,
+          "loss": 2.5432939529418945
+        },
+        {
+          "step": 7,
+          "seconds": 6.867166159999897,
+          "loss": 1.835436463356018
+        },
+        {
+          "step": 8,
+          "seconds": 6.857799526000008,
+          "loss": 1.8886609077453613
+        },
+        {
+          "step": 9,
+          "seconds": 6.865872683999896,
+          "loss": 2.1618449687957764
+        },
+        {
+          "step": 10,
+          "seconds": 6.8365741190000335,
+          "loss": 2.084897756576538
+        },
+        {
+          "step": 11,
+          "seconds": 6.854859340999951,
+          "loss": 2.400839328765869
+        },
+        {
+          "step": 12,
+          "seconds": 6.841999342000008,
+          "loss": 1.9079105854034424
+        },
+        {
+          "step": 13,
+          "seconds": 6.8477549719999615,
+          "loss": 2.081103563308716
+        },
+        {
+          "step": 14,
+          "seconds": 6.863404669000033,
+          "loss": 2.1715707778930664
+        },
+        {
+          "step": 15,
+          "seconds": 6.783880490999991,
+          "loss": 2.1377646923065186
+        },
+        {
+          "step": 16,
+          "seconds": 6.808791446999976,
+          "loss": 1.8915138244628906
+        }
+      ]
+    },
+    "return-control": {
+      "exact_vs_prior": true,
+      "warm_replay_tokens_s": 601.6280270169207,
+      "including_capture_tokens_s": 572.8927816260832,
+      "all_updates_tokens_s": 535.0527821238752,
+      "whole_invocation_seconds": 95.72946606100004,
+      "capture_seconds": 2.3907648189997417,
+      "warm_seconds_range": [
+        3.3754595740001605,
+        3.421631015999992
+      ],
+      "warm_median_seconds": 3.4087439049999375,
+      "warm_replays": 13,
+      "peak_gib": 67.297598361969,
+      "setup": {
+        "stage": "load",
+        "fused_row_scale": true,
+        "load_s": 6.7598619550003605,
+        "prefetch_next_shard": false,
+        "mmap_load": false,
+        "first_step": 0,
+        "cuda_budget_gib": 84.0,
+        "cuda_free_and_total_after_setup_bytes": [
+          95122567167,
+          118630346752
+        ],
+        "adapters": {
+          "rank": 16,
+          "alpha": 32,
+          "adapted_projection_modules": 192,
+          "adapted_physical_matrices": 6288,
+          "trainable_parameters": 406142976,
+          "adapter_bytes": 812285952
+        },
+        "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+        "round": 1,
+        "seed": 20261128,
+        "lr": 0.0001,
+        "microbatch": 4,
+        "checkpointing": false,
+        "compute": "native",
+        "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+        "round_steps": 16,
+        "merge_scales": "refit",
+        "fused_value_unpack": true,
+        "compact_expert_activation": true,
+        "router_gather": true,
+        "rank_tiles": true,
+        "route_order": true,
+        "norm_cast": true,
+        "head_cutlass": true,
+        "output_gate": true,
+        "join_expert_dx": true,
+        "skip_empty_fill": true,
+        "loss_chunk_rows": 256,
+        "cuda_graph": true,
+        "fused_head_clip": "native",
+        "head_loss": "compact",
+        "fast_relative_bias": "trim",
+        "fused_rms": "ordered-apply",
+        "message_mix": "gate-edges",
+        "joined_residual": "direct",
+        "fused_sink": "relative-kv",
+        "register_pack": true,
+        "native_transpose": true,
+        "short_conv_dx": true,
+        "short_conv": "layout-joined",
+        "tiled_adapter": "ordered-grad",
+        "grouped_kernel": "row-gain",
+        "gather_input": true,
+        "fused_combine": "ordered-dx",
+        "grouped_products": true,
+        "fused_swiglu": "lookup-scalar",
+        "segmented_adapter": false
+      },
+      "state": {
+        "loss": 1.8915138244628906,
+        "parameter_and_optimizer_sha256": "62d8322730f300da833527c9f6472ea9dc1bb3f32e661935742f8a06c06aab59",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "updates": [
+        {
+          "step": 1,
+          "seconds": 7.576039524999942,
+          "loss": 2.648512840270996
+        },
+        {
+          "step": 2,
+          "seconds": 3.61875729600024,
+          "loss": 2.5705318450927734
+        },
+        {
+          "step": 3,
+          "seconds": 5.794501728999876,
+          "loss": 2.3559651374816895
+        },
+        {
+          "step": 4,
+          "seconds": 3.4101062749996345,
+          "loss": 2.3590688705444336
+        },
+        {
+          "step": 5,
+          "seconds": 3.4087439049999375,
+          "loss": 2.299084186553955
+        },
+        {
+          "step": 6,
+          "seconds": 3.389299762000064,
+          "loss": 2.5432939529418945
+        },
+        {
+          "step": 7,
+          "seconds": 3.397346257999743,
+          "loss": 1.835436463356018
+        },
+        {
+          "step": 8,
+          "seconds": 3.3754595740001605,
+          "loss": 1.8886609077453613
+        },
+        {
+          "step": 9,
+          "seconds": 3.37679399200033,
+          "loss": 2.1618449687957764
+        },
+        {
+          "step": 10,
+          "seconds": 3.4098188930001925,
+          "loss": 2.084897756576538
+        },
+        {
+          "step": 11,
+          "seconds": 3.4061476410001887,
+          "loss": 2.400839328765869
+        },
+        {
+          "step": 12,
+          "seconds": 3.421631015999992,
+          "loss": 1.9079105854034424
+        },
+        {
+          "step": 13,
+          "seconds": 3.4181920179998997,
+          "loss": 2.081103563308716
+        },
+        {
+          "step": 14,
+          "seconds": 3.4010641529998793,
+          "loss": 2.1715707778930664
+        },
+        {
+          "step": 15,
+          "seconds": 3.4205833080000048,
+          "loss": 2.1377646923065186
+        },
+        {
+          "step": 16,
+          "seconds": 3.41807070699997,
+          "loss": 1.8915138244628906
+        }
+      ]
+    },
+    "dense-scales-repeat": {
+      "exact_vs_prior": true,
+      "warm_replay_tokens_s": 435.07898423512,
+      "including_capture_tokens_s": 408.7027624535684,
+      "all_updates_tokens_s": 371.3723890091147,
+      "whole_invocation_seconds": 126.42858745199987,
+      "capture_seconds": 2.48150928400014,
+      "warm_seconds_range": [
+        3.4971773429999757,
+        6.573124736999944
+      ],
+      "warm_median_seconds": 3.7523168489999534,
+      "warm_replays": 13,
+      "peak_gib": 67.44065427780151,
+      "setup": {
+        "stage": "load",
+        "fused_row_scale": true,
+        "load_s": 9.954401333000078,
+        "prefetch_next_shard": false,
+        "mmap_load": false,
+        "first_step": 0,
+        "cuda_budget_gib": 84.0,
+        "cuda_free_and_total_after_setup_bytes": [
+          95122567167,
+          118630346752
+        ],
+        "adapters": {
+          "rank": 16,
+          "alpha": 32,
+          "adapted_projection_modules": 192,
+          "adapted_physical_matrices": 6288,
+          "trainable_parameters": 406142976,
+          "adapter_bytes": 812285952
+        },
+        "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+        "round": 1,
+        "seed": 20261128,
+        "lr": 0.0001,
+        "microbatch": 4,
+        "checkpointing": false,
+        "compute": "native",
+        "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+        "round_steps": 16,
+        "merge_scales": "refit",
+        "fused_value_unpack": true,
+        "compact_expert_activation": true,
+        "router_gather": true,
+        "rank_tiles": true,
+        "route_order": true,
+        "norm_cast": true,
+        "dense_scales": true,
+        "head_cutlass": true,
+        "output_gate": true,
+        "join_expert_dx": true,
+        "skip_empty_fill": true,
+        "loss_chunk_rows": 256,
+        "cuda_graph": true,
+        "fused_head_clip": "native",
+        "head_loss": "compact",
+        "fast_relative_bias": "trim",
+        "fused_rms": "ordered-apply",
+        "message_mix": "gate-edges",
+        "joined_residual": "direct",
+        "fused_sink": "relative-kv",
+        "register_pack": true,
+        "native_transpose": true,
+        "short_conv_dx": true,
+        "short_conv": "layout-joined",
+        "tiled_adapter": "ordered-grad",
+        "grouped_kernel": "row-gain",
+        "gather_input": true,
+        "fused_combine": "ordered-dx",
+        "grouped_products": true,
+        "fused_swiglu": "lookup-scalar",
+        "segmented_adapter": false
+      },
+      "state": {
+        "loss": 1.8915138244628906,
+        "parameter_and_optimizer_sha256": "62d8322730f300da833527c9f6472ea9dc1bb3f32e661935742f8a06c06aab59",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "updates": [
+        {
+          "step": 1,
+          "seconds": 11.557956500999808,
+          "loss": 2.648512840270996
+        },
+        {
+          "step": 2,
+          "seconds": 6.5232552820000365,
+          "loss": 2.5705318450927734
+        },
+        {
+          "step": 3,
+          "seconds": 8.960186499999963,
+          "loss": 2.3559651374816895
+        },
+        {
+          "step": 4,
+          "seconds": 6.573124736999944,
+          "loss": 2.3590688705444336
+        },
+        {
+          "step": 5,
+          "seconds": 6.468053703000123,
+          "loss": 2.299084186553955
+        },
+        {
+          "step": 6,
+          "seconds": 6.423008442000082,
+          "loss": 2.5432939529418945
+        },
+        {
+          "step": 7,
+          "seconds": 6.427189188000057,
+          "loss": 1.835436463356018
+        },
+        {
+          "step": 8,
+          "seconds": 6.156209574000059,
+          "loss": 1.8886609077453613
+        },
+        {
+          "step": 9,
+          "seconds": 3.4971773429999757,
+          "loss": 2.1618449687957764
+        },
+        {
+          "step": 10,
+          "seconds": 3.756144542999891,
+          "loss": 2.084897756576538
+        },
+        {
+          "step": 11,
+          "seconds": 3.560754434000046,
+          "loss": 2.400839328765869
+        },
+        {
+          "step": 12,
+          "seconds": 3.567310576999944,
+          "loss": 1.9079105854034424
+        },
+        {
+          "step": 13,
+          "seconds": 3.581843813999967,
+          "loss": 2.081103563308716
+        },
+        {
+          "step": 14,
+          "seconds": 3.747862506000047,
+          "loss": 2.1715707778930664
+        },
+        {
+          "step": 15,
+          "seconds": 3.7523168489999534,
+          "loss": 2.1377646923065186
+        },
+        {
+          "step": 16,
+          "seconds": 3.68249090900008,
+          "loss": 1.8915138244628906
+        }
+      ]
+    },
+    "return-cache": {
+      "exact_vs_prior": true,
+      "warm_replay_tokens_s": 601.2486240470579,
+      "including_capture_tokens_s": 573.248635239932,
+      "all_updates_tokens_s": 536.1067261286665,
+      "whole_invocation_seconds": 97.16039525700035,
+      "capture_seconds": 2.3144361169997865,
+      "warm_seconds_range": [
+        3.386725179000223,
+        3.4276239030000397
+      ],
+      "warm_median_seconds": 3.403025267999965,
+      "warm_replays": 13,
+      "peak_gib": 67.44065427780151,
+      "setup": {
+        "stage": "load",
+        "fused_row_scale": true,
+        "load_s": 8.183125379000103,
+        "prefetch_next_shard": false,
+        "mmap_load": false,
+        "first_step": 0,
+        "cuda_budget_gib": 84.0,
+        "cuda_free_and_total_after_setup_bytes": [
+          95122567167,
+          118630346752
+        ],
+        "adapters": {
+          "rank": 16,
+          "alpha": 32,
+          "adapted_projection_modules": 192,
+          "adapted_physical_matrices": 6288,
+          "trainable_parameters": 406142976,
+          "adapter_bytes": 812285952
+        },
+        "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+        "round": 1,
+        "seed": 20261128,
+        "lr": 0.0001,
+        "microbatch": 4,
+        "checkpointing": false,
+        "compute": "native",
+        "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+        "round_steps": 16,
+        "merge_scales": "refit",
+        "fused_value_unpack": true,
+        "compact_expert_activation": true,
+        "router_gather": true,
+        "rank_tiles": true,
+        "route_order": true,
+        "norm_cast": true,
+        "dense_scales": true,
+        "head_cutlass": true,
+        "output_gate": true,
+        "join_expert_dx": true,
+        "skip_empty_fill": true,
+        "loss_chunk_rows": 256,
+        "cuda_graph": true,
+        "fused_head_clip": "native",
+        "head_loss": "compact",
+        "fast_relative_bias": "trim",
+        "fused_rms": "ordered-apply",
+        "message_mix": "gate-edges",
+        "joined_residual": "direct",
+        "fused_sink": "relative-kv",
+        "register_pack": true,
+        "native_transpose": true,
+        "short_conv_dx": true,
+        "short_conv": "layout-joined",
+        "tiled_adapter": "ordered-grad",
+        "grouped_kernel": "row-gain",
+        "gather_input": true,
+        "fused_combine": "ordered-dx",
+        "grouped_products": true,
+        "fused_swiglu": "lookup-scalar",
+        "segmented_adapter": false
+      },
+      "state": {
+        "loss": 1.8915138244628906,
+        "parameter_and_optimizer_sha256": "62d8322730f300da833527c9f6472ea9dc1bb3f32e661935742f8a06c06aab59",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "updates": [
+        {
+          "step": 1,
+          "seconds": 7.500715117000254,
+          "loss": 2.648512840270996
+        },
+        {
+          "step": 2,
+          "seconds": 3.6047515939999357,
+          "loss": 2.5705318450927734
+        },
+        {
+          "step": 3,
+          "seconds": 5.735508835000019,
+          "loss": 2.3559651374816895
+        },
+        {
+          "step": 4,
+          "seconds": 3.4004646400003367,
+          "loss": 2.3590688705444336
+        },
+        {
+          "step": 5,
+          "seconds": 3.4156121669998356,
+          "loss": 2.299084186553955
+        },
+        {
+          "step": 6,
+          "seconds": 3.397092643000178,
+          "loss": 2.5432939529418945
+        },
+        {
+          "step": 7,
+          "seconds": 3.386725179000223,
+          "loss": 1.835436463356018
+        },
+        {
+          "step": 8,
+          "seconds": 3.3946456479998233,
+          "loss": 1.8886609077453613
+        },
+        {
+          "step": 9,
+          "seconds": 3.398863623000125,
+          "loss": 2.1618449687957764
+        },
+        {
+          "step": 10,
+          "seconds": 3.412363813000411,
+          "loss": 2.084897756576538
+        },
+        {
+          "step": 11,
+          "seconds": 3.4209061100000326,
+          "loss": 2.400839328765869
+        },
+        {
+          "step": 12,
+          "seconds": 3.4276239030000397,
+          "loss": 1.9079105854034424
+        },
+        {
+          "step": 13,
+          "seconds": 3.4135453009998855,
+          "loss": 2.081103563308716
+        },
+        {
+          "step": 14,
+          "seconds": 3.4134945160003554,
+          "loss": 2.1715707778930664
+        },
+        {
+          "step": 15,
+          "seconds": 3.403025267999965,
+          "loss": 2.1377646923065186
+        },
+        {
+          "step": 16,
+          "seconds": 3.3968196069999976,
+          "loss": 1.8915138244628906
+        }
+      ]
+    },
+    "packed-gather": {
+      "exact_vs_prior": true,
+      "warm_replay_tokens_s": 313.33790174188,
+      "including_capture_tokens_s": 305.27659560529935,
+      "all_updates_tokens_s": 292.4366883881419,
+      "whole_invocation_seconds": 165.326264659,
+      "capture_seconds": 2.4753841629999442,
+      "warm_seconds_range": [
+        6.501566555999943,
+        6.61731281699997
+      ],
+      "warm_median_seconds": 6.530794511000067,
+      "warm_replays": 13,
+      "peak_gib": 67.2921051979065,
+      "setup": {
+        "stage": "load",
+        "fused_row_scale": true,
+        "load_s": 8.548869188000026,
+        "prefetch_next_shard": false,
+        "mmap_load": false,
+        "first_step": 0,
+        "cuda_budget_gib": 84.0,
+        "cuda_free_and_total_after_setup_bytes": [
+          95122567167,
+          118630346752
+        ],
+        "adapters": {
+          "rank": 16,
+          "alpha": 32,
+          "adapted_projection_modules": 192,
+          "adapted_physical_matrices": 6288,
+          "trainable_parameters": 406142976,
+          "adapter_bytes": 812285952
+        },
+        "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+        "round": 1,
+        "seed": 20261128,
+        "lr": 0.0001,
+        "microbatch": 4,
+        "checkpointing": false,
+        "compute": "native",
+        "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+        "round_steps": 16,
+        "merge_scales": "refit",
+        "fused_value_unpack": true,
+        "compact_expert_activation": true,
+        "router_gather": true,
+        "rank_tiles": true,
+        "route_order": true,
+        "norm_cast": true,
+        "gather_pack": true,
+        "output_gate": true,
+        "join_expert_dx": true,
+        "skip_empty_fill": true,
+        "loss_chunk_rows": 256,
+        "cuda_graph": true,
+        "fused_head_clip": "native",
+        "head_loss": "compact",
+        "fast_relative_bias": "trim",
+        "fused_rms": "ordered-apply",
+        "message_mix": "gate-edges",
+        "joined_residual": "direct",
+        "fused_sink": "relative-kv",
+        "register_pack": true,
+        "native_transpose": true,
+        "short_conv_dx": true,
+        "short_conv": "layout-joined",
+        "tiled_adapter": "ordered-grad",
+        "grouped_kernel": "row-gain",
+        "gather_input": true,
+        "fused_combine": "ordered-dx",
+        "grouped_products": true,
+        "fused_swiglu": "lookup-scalar",
+        "segmented_adapter": false
+      },
+      "state": {
+        "loss": 1.8915138244628906,
+        "parameter_and_optimizer_sha256": "62d8322730f300da833527c9f6472ea9dc1bb3f32e661935742f8a06c06aab59",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "updates": [
+        {
+          "step": 1,
+          "seconds": 11.475741469000013,
+          "loss": 2.648512840270996
+        },
+        {
+          "step": 2,
+          "seconds": 6.654479709000043,
+          "loss": 2.5705318450927734
+        },
+        {
+          "step": 3,
+          "seconds": 8.95240889799993,
+          "loss": 2.3559651374816895
+        },
+        {
+          "step": 4,
+          "seconds": 6.50813916900006,
+          "loss": 2.3590688705444336
+        },
+        {
+          "step": 5,
+          "seconds": 6.502000939000027,
+          "loss": 2.299084186553955
+        },
+        {
+          "step": 6,
+          "seconds": 6.54992873499998,
+          "loss": 2.5432939529418945
+        },
+        {
+          "step": 7,
+          "seconds": 6.501566555999943,
+          "loss": 1.835436463356018
+        },
+        {
+          "step": 8,
+          "seconds": 6.502281242000095,
+          "loss": 1.8886609077453613
+        },
+        {
+          "step": 9,
+          "seconds": 6.518672468000091,
+          "loss": 2.1618449687957764
+        },
+        {
+          "step": 10,
+          "seconds": 6.61731281699997,
+          "loss": 2.084897756576538
+        },
+        {
+          "step": 11,
+          "seconds": 6.552464447000148,
+          "loss": 2.400839328765869
+        },
+        {
+          "step": 12,
+          "seconds": 6.588851652999892,
+          "loss": 1.9079105854034424
+        },
+        {
+          "step": 13,
+          "seconds": 6.506341950999968,
+          "loss": 2.081103563308716
+        },
+        {
+          "step": 14,
+          "seconds": 6.530794511000067,
+          "loss": 2.1715707778930664
+        },
+        {
+          "step": 15,
+          "seconds": 6.559574252999937,
+          "loss": 2.1377646923065186
+        },
+        {
+          "step": 16,
+          "seconds": 6.531045174999917,
+          "loss": 1.8915138244628906
+        }
+      ]
+    },
+    "stream": {
+      "exact_vs_prior": true,
+      "warm_replay_tokens_s": 292.34853059228504,
+      "including_capture_tokens_s": 284.61096820429964,
+      "all_updates_tokens_s": 269.6527702171723,
+      "whole_invocation_seconds": 175.60191267699997,
+      "capture_seconds": 2.646780669000009,
+      "warm_seconds_range": [
+        6.910676733999992,
+        7.11941876100002
+      ],
+      "warm_median_seconds": 7.000794125000027,
+      "warm_replays": 13,
+      "peak_gib": 68.424307346344,
+      "setup": {
+        "stage": "load",
+        "fused_row_scale": true,
+        "load_s": 8.874976890000028,
+        "prefetch_next_shard": false,
+        "mmap_load": false,
+        "first_step": 0,
+        "cuda_budget_gib": 84.0,
+        "cuda_free_and_total_after_setup_bytes": [
+          95122567167,
+          118630346752
+        ],
+        "adapters": {
+          "rank": 16,
+          "alpha": 32,
+          "adapted_projection_modules": 192,
+          "adapted_physical_matrices": 6288,
+          "trainable_parameters": 406142976,
+          "adapter_bytes": 812285952
+        },
+        "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+        "round": 1,
+        "seed": 20261128,
+        "lr": 0.0001,
+        "microbatch": 4,
+        "checkpointing": false,
+        "compute": "native",
+        "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+        "round_steps": 16,
+        "merge_scales": "refit",
+        "fused_value_unpack": true,
+        "compact_expert_activation": true,
+        "join_expert_dx": "stream",
+        "skip_empty_fill": true,
+        "loss_chunk_rows": 256,
+        "cuda_graph": true,
+        "fused_head_clip": "native",
+        "head_loss": "compact",
+        "fast_relative_bias": "trim",
+        "fused_rms": "ordered-edges",
+        "message_mix": "gate-edges",
+        "joined_residual": "direct",
+        "fused_sink": "relative-kv",
+        "register_pack": true,
+        "native_transpose": true,
+        "short_conv_dx": true,
+        "short_conv": "layout-joined",
+        "tiled_adapter": "ordered-grad",
+        "grouped_kernel": "row-gain",
+        "gather_input": true,
+        "fused_combine": "ordered-dx",
+        "grouped_products": true,
+        "fused_swiglu": "lookup-scalar",
+        "segmented_adapter": false
+      },
+      "state": {
+        "loss": 1.8915138244628906,
+        "parameter_and_optimizer_sha256": "62d8322730f300da833527c9f6472ea9dc1bb3f32e661935742f8a06c06aab59",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "updates": [
+        {
+          "step": 1,
+          "seconds": 13.622877671000026,
+          "loss": 2.648512840270996
+        },
+        {
+          "step": 2,
+          "seconds": 7.15534076900002,
+          "loss": 2.5705318450927734
+        },
+        {
+          "step": 3,
+          "seconds": 9.67164070299998,
+          "loss": 2.3559651374816895
+        },
+        {
+          "step": 4,
+          "seconds": 6.998664612000027,
+          "loss": 2.3590688705444336
+        },
+        {
+          "step": 5,
+          "seconds": 7.000794125000027,
+          "loss": 2.299084186553955
+        },
+        {
+          "step": 6,
+          "seconds": 7.011024698999961,
+          "loss": 2.5432939529418945
+        },
+        {
+          "step": 7,
+          "seconds": 7.11941876100002,
+          "loss": 1.835436463356018
+        },
+        {
+          "step": 8,
+          "seconds": 6.915749113000004,
+          "loss": 1.8886609077453613
+        },
+        {
+          "step": 9,
+          "seconds": 7.028940307000028,
+          "loss": 2.1618449687957764
+        },
+        {
+          "step": 10,
+          "seconds": 7.070216808999987,
+          "loss": 2.084897756576538
+        },
+        {
+          "step": 11,
+          "seconds": 6.910676733999992,
+          "loss": 2.400839328765869
+        },
+        {
+          "step": 12,
+          "seconds": 6.990042252999956,
+          "loss": 1.9079105854034424
+        },
+        {
+          "step": 13,
+          "seconds": 6.963456261000033,
+          "loss": 2.081103563308716
+        },
+        {
+          "step": 14,
+          "seconds": 7.082125572999985,
+          "loss": 2.1715707778930664
+        },
+        {
+          "step": 15,
+          "seconds": 6.948960772000021,
+          "loss": 2.1377646923065186
+        },
+        {
+          "step": 16,
+          "seconds": 7.029311947999986,
+          "loss": 1.8915138244628906
+        }
+      ]
+    },
+    "router": {
+      "exact_vs_prior": true,
+      "warm_replay_tokens_s": 308.0710685421638,
+      "including_capture_tokens_s": 300.275891455253,
+      "all_updates_tokens_s": 288.0797047665596,
+      "whole_invocation_seconds": 167.21908408499996,
+      "capture_seconds": 2.4380238960000042,
+      "warm_seconds_range": [
+        6.595012080000004,
+        6.714821389000008
+      ],
+      "warm_median_seconds": 6.649234482000054,
+      "warm_replays": 13,
+      "peak_gib": 67.3026032447815,
+      "setup": {
+        "stage": "load",
+        "fused_row_scale": true,
+        "load_s": 8.571479737000004,
+        "prefetch_next_shard": false,
+        "mmap_load": false,
+        "first_step": 0,
+        "cuda_budget_gib": 84.0,
+        "cuda_free_and_total_after_setup_bytes": [
+          95122567167,
+          118630346752
+        ],
+        "adapters": {
+          "rank": 16,
+          "alpha": 32,
+          "adapted_projection_modules": 192,
+          "adapted_physical_matrices": 6288,
+          "trainable_parameters": 406142976,
+          "adapter_bytes": 812285952
+        },
+        "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+        "round": 1,
+        "seed": 20261128,
+        "lr": 0.0001,
+        "microbatch": 4,
+        "checkpointing": false,
+        "compute": "native",
+        "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+        "round_steps": 16,
+        "merge_scales": "refit",
+        "fused_value_unpack": true,
+        "compact_expert_activation": true,
+        "router_gather": true,
+        "output_gate": true,
+        "join_expert_dx": true,
+        "skip_empty_fill": true,
+        "loss_chunk_rows": 256,
+        "cuda_graph": true,
+        "fused_head_clip": "native",
+        "head_loss": "compact",
+        "fast_relative_bias": "trim",
+        "fused_rms": "ordered-apply",
+        "message_mix": "gate-edges",
+        "joined_residual": "direct",
+        "fused_sink": "relative-kv",
+        "register_pack": true,
+        "native_transpose": true,
+        "short_conv_dx": true,
+        "short_conv": "layout-joined",
+        "tiled_adapter": "ordered-grad",
+        "grouped_kernel": "row-gain",
+        "gather_input": true,
+        "fused_combine": "ordered-dx",
+        "grouped_products": true,
+        "fused_swiglu": "lookup-scalar",
+        "segmented_adapter": false
+      },
+      "state": {
+        "loss": 1.8915138244628906,
+        "parameter_and_optimizer_sha256": "62d8322730f300da833527c9f6472ea9dc1bb3f32e661935742f8a06c06aab59",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "updates": [
+        {
+          "step": 1,
+          "seconds": 11.579570466999996,
+          "loss": 2.648512840270996
+        },
+        {
+          "step": 2,
+          "seconds": 6.681206517999982,
+          "loss": 2.5705318450927734
+        },
+        {
+          "step": 3,
+          "seconds": 9.063903858999993,
+          "loss": 2.3559651374816895
+        },
+        {
+          "step": 4,
+          "seconds": 6.714821389000008,
+          "loss": 2.3590688705444336
+        },
+        {
+          "step": 5,
+          "seconds": 6.6128710770000225,
+          "loss": 2.299084186553955
+        },
+        {
+          "step": 6,
+          "seconds": 6.644409045999964,
+          "loss": 2.5432939529418945
+        },
+        {
+          "step": 7,
+          "seconds": 6.595012080000004,
+          "loss": 1.835436463356018
+        },
+        {
+          "step": 8,
+          "seconds": 6.605205119999994,
+          "loss": 1.8886609077453613
+        },
+        {
+          "step": 9,
+          "seconds": 6.649234482000054,
+          "loss": 2.1618449687957764
+        },
+        {
+          "step": 10,
+          "seconds": 6.6263852219999535,
+          "loss": 2.084897756576538
+        },
+        {
+          "step": 11,
+          "seconds": 6.6697449950000305,
+          "loss": 2.400839328765869
+        },
+        {
+          "step": 12,
+          "seconds": 6.674286646999974,
+          "loss": 1.9079105854034424
+        },
+        {
+          "step": 13,
+          "seconds": 6.651250680999965,
+          "loss": 2.081103563308716
+        },
+        {
+          "step": 14,
+          "seconds": 6.658586141000001,
+          "loss": 2.1715707778930664
+        },
+        {
+          "step": 15,
+          "seconds": 6.686826035000024,
+          "loss": 2.1377646923065186
+        },
+        {
+          "step": 16,
+          "seconds": 6.632984427999986,
+          "loss": 1.8915138244628906
+        }
+      ]
+    },
+    "dense-scales": {
+      "exact_vs_prior": true,
+      "warm_replay_tokens_s": 317.2040366100803,
+      "including_capture_tokens_s": 308.42245468708285,
+      "all_updates_tokens_s": 294.4391214102084,
+      "whole_invocation_seconds": 165.2057346170002,
+      "capture_seconds": 2.5361407400000644,
+      "warm_seconds_range": [
+        6.4054374499999085,
+        6.592590838999968
+      ],
+      "warm_median_seconds": 6.451300998999841,
+      "warm_replays": 13,
+      "peak_gib": 67.44065427780151,
+      "setup": {
+        "stage": "load",
+        "fused_row_scale": true,
+        "load_s": 8.972990362000019,
+        "prefetch_next_shard": false,
+        "mmap_load": false,
+        "first_step": 0,
+        "cuda_budget_gib": 84.0,
+        "cuda_free_and_total_after_setup_bytes": [
+          95122567167,
+          118630346752
+        ],
+        "adapters": {
+          "rank": 16,
+          "alpha": 32,
+          "adapted_projection_modules": 192,
+          "adapted_physical_matrices": 6288,
+          "trainable_parameters": 406142976,
+          "adapter_bytes": 812285952
+        },
+        "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+        "round": 1,
+        "seed": 20261128,
+        "lr": 0.0001,
+        "microbatch": 4,
+        "checkpointing": false,
+        "compute": "native",
+        "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+        "round_steps": 16,
+        "merge_scales": "refit",
+        "fused_value_unpack": true,
+        "compact_expert_activation": true,
+        "router_gather": true,
+        "rank_tiles": true,
+        "route_order": true,
+        "norm_cast": true,
+        "dense_scales": true,
+        "head_cutlass": true,
+        "output_gate": true,
+        "join_expert_dx": true,
+        "skip_empty_fill": true,
+        "loss_chunk_rows": 256,
+        "cuda_graph": true,
+        "fused_head_clip": "native",
+        "head_loss": "compact",
+        "fast_relative_bias": "trim",
+        "fused_rms": "ordered-apply",
+        "message_mix": "gate-edges",
+        "joined_residual": "direct",
+        "fused_sink": "relative-kv",
+        "register_pack": true,
+        "native_transpose": true,
+        "short_conv_dx": true,
+        "short_conv": "layout-joined",
+        "tiled_adapter": "ordered-grad",
+        "grouped_kernel": "row-gain",
+        "gather_input": true,
+        "fused_combine": "ordered-dx",
+        "grouped_products": true,
+        "fused_swiglu": "lookup-scalar",
+        "segmented_adapter": false
+      },
+      "state": {
+        "loss": 1.8915138244628906,
+        "parameter_and_optimizer_sha256": "62d8322730f300da833527c9f6472ea9dc1bb3f32e661935742f8a06c06aab59",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "updates": [
+        {
+          "step": 1,
+          "seconds": 11.668394423000109,
+          "loss": 2.648512840270996
+        },
+        {
+          "step": 2,
+          "seconds": 6.657764742999916,
+          "loss": 2.5705318450927734
+        },
+        {
+          "step": 3,
+          "seconds": 9.030041808000078,
+          "loss": 2.3559651374816895
+        },
+        {
+          "step": 4,
+          "seconds": 6.441294357000061,
+          "loss": 2.3590688705444336
+        },
+        {
+          "step": 5,
+          "seconds": 6.43165283899998,
+          "loss": 2.299084186553955
+        },
+        {
+          "step": 6,
+          "seconds": 6.413099907999822,
+          "loss": 2.5432939529418945
+        },
+        {
+          "step": 7,
+          "seconds": 6.451300998999841,
+          "loss": 1.835436463356018
+        },
+        {
+          "step": 8,
+          "seconds": 6.592590838999968,
+          "loss": 1.8886609077453613
+        },
+        {
+          "step": 9,
+          "seconds": 6.420998557999837,
+          "loss": 2.1618449687957764
+        },
+        {
+          "step": 10,
+          "seconds": 6.478242493999915,
+          "loss": 2.084897756576538
+        },
+        {
+          "step": 11,
+          "seconds": 6.461788135999996,
+          "loss": 2.400839328765869
+        },
+        {
+          "step": 12,
+          "seconds": 6.45895621700015,
+          "loss": 1.9079105854034424
+        },
+        {
+          "step": 13,
+          "seconds": 6.457363757999929,
+          "loss": 2.081103563308716
+        },
+        {
+          "step": 14,
+          "seconds": 6.4054374499999085,
+          "loss": 2.1715707778930664
+        },
+        {
+          "step": 15,
+          "seconds": 6.443255726999951,
+          "loss": 2.1377646923065186
+        },
+        {
+          "step": 16,
+          "seconds": 6.477376831999891,
+          "loss": 1.8915138244628906
+        }
+      ]
+    },
+    "norm-cast": {
+      "exact_vs_prior": true,
+      "warm_replay_tokens_s": 313.97366912969744,
+      "including_capture_tokens_s": 305.59218631419037,
+      "all_updates_tokens_s": 292.63944203551733,
+      "whole_invocation_seconds": 165.98858182000004,
+      "capture_seconds": 2.4694913749999614,
+      "warm_seconds_range": [
+        6.462553517999936,
+        6.565978488999917
+      ],
+      "warm_median_seconds": 6.529111263999994,
+      "warm_replays": 13,
+      "peak_gib": 67.297598361969,
+      "setup": {
+        "stage": "load",
+        "fused_row_scale": true,
+        "load_s": 9.331216968000035,
+        "prefetch_next_shard": false,
+        "mmap_load": false,
+        "first_step": 0,
+        "cuda_budget_gib": 84.0,
+        "cuda_free_and_total_after_setup_bytes": [
+          95122567167,
+          118630346752
+        ],
+        "adapters": {
+          "rank": 16,
+          "alpha": 32,
+          "adapted_projection_modules": 192,
+          "adapted_physical_matrices": 6288,
+          "trainable_parameters": 406142976,
+          "adapter_bytes": 812285952
+        },
+        "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+        "round": 1,
+        "seed": 20261128,
+        "lr": 0.0001,
+        "microbatch": 4,
+        "checkpointing": false,
+        "compute": "native",
+        "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+        "round_steps": 16,
+        "merge_scales": "refit",
+        "fused_value_unpack": true,
+        "compact_expert_activation": true,
+        "router_gather": true,
+        "rank_tiles": true,
+        "route_order": true,
+        "norm_cast": true,
+        "output_gate": true,
+        "join_expert_dx": true,
+        "skip_empty_fill": true,
+        "loss_chunk_rows": 256,
+        "cuda_graph": true,
+        "fused_head_clip": "native",
+        "head_loss": "compact",
+        "fast_relative_bias": "trim",
+        "fused_rms": "ordered-apply",
+        "message_mix": "gate-edges",
+        "joined_residual": "direct",
+        "fused_sink": "relative-kv",
+        "register_pack": true,
+        "native_transpose": true,
+        "short_conv_dx": true,
+        "short_conv": "layout-joined",
+        "tiled_adapter": "ordered-grad",
+        "grouped_kernel": "row-gain",
+        "gather_input": true,
+        "fused_combine": "ordered-dx",
+        "grouped_products": true,
+        "fused_swiglu": "lookup-scalar",
+        "segmented_adapter": false
+      },
+      "state": {
+        "loss": 1.8915138244628906,
+        "parameter_and_optimizer_sha256": "62d8322730f300da833527c9f6472ea9dc1bb3f32e661935742f8a06c06aab59",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "updates": [
+        {
+          "step": 1,
+          "seconds": 11.5431827110001,
+          "loss": 2.648512840270996
+        },
+        {
+          "step": 2,
+          "seconds": 6.606398473000013,
+          "loss": 2.5705318450927734
+        },
+        {
+          "step": 3,
+          "seconds": 9.027468792000036,
+          "loss": 2.3559651374816895
+        },
+        {
+          "step": 4,
+          "seconds": 6.522507623000024,
+          "loss": 2.3590688705444336
+        },
+        {
+          "step": 5,
+          "seconds": 6.494463113999927,
+          "loss": 2.299084186553955
+        },
+        {
+          "step": 6,
+          "seconds": 6.495343520000006,
+          "loss": 2.5432939529418945
+        },
+        {
+          "step": 7,
+          "seconds": 6.5096004419999645,
+          "loss": 1.835436463356018
+        },
+        {
+          "step": 8,
+          "seconds": 6.565978488999917,
+          "loss": 1.8886609077453613
+        },
+        {
+          "step": 9,
+          "seconds": 6.462553517999936,
+          "loss": 2.1618449687957764
+        },
+        {
+          "step": 10,
+          "seconds": 6.529111263999994,
+          "loss": 2.084897756576538
+        },
+        {
+          "step": 11,
+          "seconds": 6.549452137000003,
+          "loss": 2.400839328765869
+        },
+        {
+          "step": 12,
+          "seconds": 6.5405507750000424,
+          "loss": 1.9079105854034424
+        },
+        {
+          "step": 13,
+          "seconds": 6.536136026000008,
+          "loss": 2.081103563308716
+        },
+        {
+          "step": 14,
+          "seconds": 6.554528614999981,
+          "loss": 2.1715707778930664
+        },
+        {
+          "step": 15,
+          "seconds": 6.486008339000023,
+          "loss": 2.1377646923065186
+        },
+        {
+          "step": 16,
+          "seconds": 6.550685808999901,
+          "loss": 1.8915138244628906
+        }
+      ]
+    },
+    "tiles": {
+      "exact_vs_prior": true,
+      "warm_replay_tokens_s": 309.27959378319605,
+      "including_capture_tokens_s": 301.2770442202996,
+      "all_updates_tokens_s": 284.48637542966935,
+      "whole_invocation_seconds": 169.978123859,
+      "capture_seconds": 2.505059775999939,
+      "warm_seconds_range": [
+        6.587646547999952,
+        6.686705245999974
+      ],
+      "warm_median_seconds": 6.620580099999984,
+      "warm_replays": 13,
+      "peak_gib": 67.3026032447815,
+      "setup": {
+        "stage": "load",
+        "fused_row_scale": true,
+        "load_s": 9.243650307000053,
+        "prefetch_next_shard": false,
+        "mmap_load": false,
+        "first_step": 0,
+        "cuda_budget_gib": 84.0,
+        "cuda_free_and_total_after_setup_bytes": [
+          95122567167,
+          118630346752
+        ],
+        "adapters": {
+          "rank": 16,
+          "alpha": 32,
+          "adapted_projection_modules": 192,
+          "adapted_physical_matrices": 6288,
+          "trainable_parameters": 406142976,
+          "adapter_bytes": 812285952
+        },
+        "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+        "round": 1,
+        "seed": 20261128,
+        "lr": 0.0001,
+        "microbatch": 4,
+        "checkpointing": false,
+        "compute": "native",
+        "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+        "round_steps": 16,
+        "merge_scales": "refit",
+        "fused_value_unpack": true,
+        "compact_expert_activation": true,
+        "router_gather": true,
+        "rank_tiles": true,
+        "route_order": true,
+        "output_gate": true,
+        "join_expert_dx": true,
+        "skip_empty_fill": true,
+        "loss_chunk_rows": 256,
+        "cuda_graph": true,
+        "fused_head_clip": "native",
+        "head_loss": "compact",
+        "fast_relative_bias": "trim",
+        "fused_rms": "ordered-apply",
+        "message_mix": "gate-edges",
+        "joined_residual": "direct",
+        "fused_sink": "relative-kv",
+        "register_pack": true,
+        "native_transpose": true,
+        "short_conv_dx": true,
+        "short_conv": "layout-joined",
+        "tiled_adapter": "ordered-grad",
+        "grouped_kernel": "row-gain",
+        "gather_input": true,
+        "fused_combine": "ordered-dx",
+        "grouped_products": true,
+        "fused_swiglu": "lookup-scalar",
+        "segmented_adapter": false
+      },
+      "state": {
+        "loss": 1.8915138244628906,
+        "parameter_and_optimizer_sha256": "62d8322730f300da833527c9f6472ea9dc1bb3f32e661935742f8a06c06aab59",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "updates": [
+        {
+          "step": 1,
+          "seconds": 13.26589155900001,
+          "loss": 2.648512840270996
+        },
+        {
+          "step": 2,
+          "seconds": 6.748908979000021,
+          "loss": 2.5705318450927734
+        },
+        {
+          "step": 3,
+          "seconds": 9.084299298000019,
+          "loss": 2.3559651374816895
+        },
+        {
+          "step": 4,
+          "seconds": 6.686705245999974,
+          "loss": 2.3590688705444336
+        },
+        {
+          "step": 5,
+          "seconds": 6.620580099999984,
+          "loss": 2.299084186553955
+        },
+        {
+          "step": 6,
+          "seconds": 6.591015930000026,
+          "loss": 2.5432939529418945
+        },
+        {
+          "step": 7,
+          "seconds": 6.613090639999996,
+          "loss": 1.835436463356018
+        },
+        {
+          "step": 8,
+          "seconds": 6.622768688000065,
+          "loss": 1.8886609077453613
+        },
+        {
+          "step": 9,
+          "seconds": 6.615179460000036,
+          "loss": 2.1618449687957764
+        },
+        {
+          "step": 10,
+          "seconds": 6.6448907520000375,
+          "loss": 2.084897756576538
+        },
+        {
+          "step": 11,
+          "seconds": 6.635161522999965,
+          "loss": 2.400839328765869
+        },
+        {
+          "step": 12,
+          "seconds": 6.587646547999952,
+          "loss": 1.9079105854034424
+        },
+        {
+          "step": 13,
+          "seconds": 6.593190011000047,
+          "loss": 2.081103563308716
+        },
+        {
+          "step": 14,
+          "seconds": 6.6406259899999895,
+          "loss": 2.1715707778930664
+        },
+        {
+          "step": 15,
+          "seconds": 6.64194615100007,
+          "loss": 2.1377646923065186
+        },
+        {
+          "step": 16,
+          "seconds": 6.591119579000065,
+          "loss": 1.8915138244628906
+        }
+      ]
+    },
+    "joint": {
+      "exact_vs_prior": true,
+      "warm_replay_tokens_s": 291.8381595202901,
+      "including_capture_tokens_s": 284.37496827402737,
+      "all_updates_tokens_s": 268.94084038884415,
+      "whole_invocation_seconds": 176.45196267,
+      "capture_seconds": 2.541822604999993,
+      "warm_seconds_range": [
+        6.9507707669999945,
+        7.13714889100001
+      ],
+      "warm_median_seconds": 7.0028479869999956,
+      "warm_replays": 13,
+      "peak_gib": 68.421133518219,
+      "setup": {
+        "stage": "load",
+        "fused_row_scale": true,
+        "load_s": 8.987077193999994,
+        "prefetch_next_shard": false,
+        "mmap_load": false,
+        "first_step": 0,
+        "cuda_budget_gib": 84.0,
+        "cuda_free_and_total_after_setup_bytes": [
+          95122567167,
+          118630346752
+        ],
+        "adapters": {
+          "rank": 16,
+          "alpha": 32,
+          "adapted_projection_modules": 192,
+          "adapted_physical_matrices": 6288,
+          "trainable_parameters": 406142976,
+          "adapter_bytes": 812285952
+        },
+        "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+        "round": 1,
+        "seed": 20261128,
+        "lr": 0.0001,
+        "microbatch": 4,
+        "checkpointing": false,
+        "compute": "native",
+        "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+        "round_steps": 16,
+        "merge_scales": "refit",
+        "fused_value_unpack": true,
+        "compact_expert_activation": true,
+        "join_expert_dx": true,
+        "skip_empty_fill": true,
+        "loss_chunk_rows": 256,
+        "cuda_graph": true,
+        "fused_head_clip": "native",
+        "head_loss": "compact",
+        "fast_relative_bias": "trim",
+        "fused_rms": "ordered-edges",
+        "message_mix": "gate-edges",
+        "joined_residual": "direct",
+        "fused_sink": "relative-kv",
+        "register_pack": true,
+        "native_transpose": true,
+        "short_conv_dx": true,
+        "short_conv": "layout-joined",
+        "tiled_adapter": "ordered-grad",
+        "grouped_kernel": "row-gain",
+        "gather_input": true,
+        "fused_combine": "ordered-dx",
+        "grouped_products": true,
+        "fused_swiglu": "lookup-scalar",
+        "segmented_adapter": false
+      },
+      "state": {
+        "loss": 1.8915138244628906,
+        "parameter_and_optimizer_sha256": "62d8322730f300da833527c9f6472ea9dc1bb3f32e661935742f8a06c06aab59",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "updates": [
+        {
+          "step": 1,
+          "seconds": 13.857892667000016,
+          "loss": 2.648512840270996
+        },
+        {
+          "step": 2,
+          "seconds": 7.158402862000003,
+          "loss": 2.5705318450927734
+        },
+        {
+          "step": 3,
+          "seconds": 9.595981126999988,
+          "loss": 2.3559651374816895
+        },
+        {
+          "step": 4,
+          "seconds": 7.0007440809999935,
+          "loss": 2.3590688705444336
+        },
+        {
+          "step": 5,
+          "seconds": 6.998203007000001,
+          "loss": 2.299084186553955
+        },
+        {
+          "step": 6,
+          "seconds": 6.994615389000018,
+          "loss": 2.5432939529418945
+        },
+        {
+          "step": 7,
+          "seconds": 7.0028479869999956,
+          "loss": 1.835436463356018
+        },
+        {
+          "step": 8,
+          "seconds": 7.043158965999993,
+          "loss": 1.8886609077453613
+        },
+        {
+          "step": 9,
+          "seconds": 6.961764443999982,
+          "loss": 2.1618449687957764
+        },
+        {
+          "step": 10,
+          "seconds": 7.033005723999992,
+          "loss": 2.084897756576538
+        },
+        {
+          "step": 11,
+          "seconds": 7.050315224999991,
+          "loss": 2.400839328765869
+        },
+        {
+          "step": 12,
+          "seconds": 7.13714889100001,
+          "loss": 1.9079105854034424
+        },
+        {
+          "step": 13,
+          "seconds": 7.046850842999987,
+          "loss": 2.081103563308716
+        },
+        {
+          "step": 14,
+          "seconds": 6.9507707669999945,
+          "loss": 2.1715707778930664
+        },
+        {
+          "step": 15,
+          "seconds": 6.9952006289999815,
+          "loss": 2.1377646923065186
+        },
+        {
+          "step": 16,
+          "seconds": 7.014019552999969,
+          "loss": 1.8915138244628906
+        }
+      ]
+    },
+    "dynamic": {
+      "exact_vs_prior": false,
+      "warm_replay_tokens_s": 310.8297348172115,
+      "including_capture_tokens_s": 303.1536472735989,
+      "all_updates_tokens_s": 286.4047365021817,
+      "whole_invocation_seconds": 168.46710372099994,
+      "capture_seconds": 2.349920548,
+      "warm_seconds_range": [
+        6.52854017300001,
+        6.675263901999983
+      ],
+      "warm_median_seconds": 6.580816301000027,
+      "warm_replays": 13,
+      "peak_gib": 66.37656450271606,
+      "setup": {
+        "stage": "load",
+        "fused_row_scale": true,
+        "load_s": 9.350419433000013,
+        "prefetch_next_shard": false,
+        "mmap_load": false,
+        "first_step": 0,
+        "cuda_budget_gib": 84.0,
+        "cuda_free_and_total_after_setup_bytes": [
+          95122567167,
+          118630346752
+        ],
+        "adapters": {
+          "rank": 16,
+          "alpha": 32,
+          "adapted_projection_modules": 192,
+          "adapted_physical_matrices": 6288,
+          "trainable_parameters": 406142976,
+          "adapter_bytes": 812285952
+        },
+        "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+        "round": 1,
+        "seed": 20261128,
+        "lr": 0.0001,
+        "microbatch": 4,
+        "checkpointing": false,
+        "compute": "native",
+        "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+        "round_steps": 16,
+        "merge_scales": "refit",
+        "fused_value_unpack": true,
+        "compact_expert_activation": true,
+        "router_gather": true,
+        "dynamic_taps": true,
+        "output_gate": true,
+        "join_expert_dx": true,
+        "skip_empty_fill": true,
+        "loss_chunk_rows": 256,
+        "cuda_graph": true,
+        "fused_head_clip": "native",
+        "head_loss": "compact",
+        "fast_relative_bias": "trim",
+        "fused_rms": "ordered-apply",
+        "message_mix": "gate-edges",
+        "joined_residual": "direct",
+        "fused_sink": "relative-kv",
+        "register_pack": true,
+        "native_transpose": true,
+        "short_conv_dx": true,
+        "short_conv": "layout-joined",
+        "tiled_adapter": "ordered-grad",
+        "grouped_kernel": "row-gain",
+        "gather_input": true,
+        "fused_combine": "ordered-dx",
+        "grouped_products": true,
+        "fused_swiglu": "lookup-scalar",
+        "segmented_adapter": false
+      },
+      "state": {
+        "loss": 1.8876867294311523,
+        "parameter_and_optimizer_sha256": "3e4fac1dfc13c82616dc7b10a198dc13095ebd443cb614625479c69da0bb2ee4",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "updates": [
+        {
+          "step": 1,
+          "seconds": 13.151720350999994,
+          "loss": 2.648512840270996
+        },
+        {
+          "step": 2,
+          "seconds": 6.680692425000018,
+          "loss": 2.5898265838623047
+        },
+        {
+          "step": 3,
+          "seconds": 8.924491973999977,
+          "loss": 2.3538661003112793
+        },
+        {
+          "step": 4,
+          "seconds": 6.612407270000006,
+          "loss": 2.3540775775909424
+        },
+        {
+          "step": 5,
+          "seconds": 6.541358108999987,
+          "loss": 2.3034071922302246
+        },
+        {
+          "step": 6,
+          "seconds": 6.596696865000013,
+          "loss": 2.535461664199829
+        },
+        {
+          "step": 7,
+          "seconds": 6.675263901999983,
+          "loss": 1.8345788717269897
+        },
+        {
+          "step": 8,
+          "seconds": 6.580059989000006,
+          "loss": 1.8917419910430908
+        },
+        {
+          "step": 9,
+          "seconds": 6.6422985309999945,
+          "loss": 2.1677727699279785
+        },
+        {
+          "step": 10,
+          "seconds": 6.633957475999978,
+          "loss": 2.0857338905334473
+        },
+        {
+          "step": 11,
+          "seconds": 6.580816301000027,
+          "loss": 2.40539813041687
+        },
+        {
+          "step": 12,
+          "seconds": 6.562114242000007,
+          "loss": 1.8992087841033936
+        },
+        {
+          "step": 13,
+          "seconds": 6.595116244999986,
+          "loss": 2.0766448974609375
+        },
+        {
+          "step": 14,
+          "seconds": 6.563772731999961,
+          "loss": 2.175051689147949
+        },
+        {
+          "step": 15,
+          "seconds": 6.542209091000018,
+          "loss": 2.139056444168091
+        },
+        {
+          "step": 16,
+          "seconds": 6.52854017300001,
+          "loss": 1.8876867294311523
+        }
+      ]
+    },
+    "repeat": {
+      "exact_vs_prior": true,
+      "warm_replay_tokens_s": 315.7950848664906,
+      "including_capture_tokens_s": 306.9623803774967,
+      "all_updates_tokens_s": 290.3465594649409,
+      "whole_invocation_seconds": 167.22313733399983,
+      "capture_seconds": 2.548589682000056,
+      "warm_seconds_range": [
+        6.440415096999914,
+        6.547881972000141
+      ],
+      "warm_median_seconds": 6.478948917000025,
+      "warm_replays": 13,
+      "peak_gib": 67.296865940094,
+      "setup": {
+        "stage": "load",
+        "fused_row_scale": true,
+        "load_s": 9.542201127999988,
+        "prefetch_next_shard": false,
+        "mmap_load": false,
+        "first_step": 0,
+        "cuda_budget_gib": 84.0,
+        "cuda_free_and_total_after_setup_bytes": [
+          95122567167,
+          118630346752
+        ],
+        "adapters": {
+          "rank": 16,
+          "alpha": 32,
+          "adapted_projection_modules": 192,
+          "adapted_physical_matrices": 6288,
+          "trainable_parameters": 406142976,
+          "adapter_bytes": 812285952
+        },
+        "base_path": "/root/inkling-runs/prepare-01/packed-initial",
+        "round": 1,
+        "seed": 20261128,
+        "lr": 0.0001,
+        "microbatch": 4,
+        "checkpointing": false,
+        "compute": "native",
+        "train_sha256": "43437efbf5cec749deb94c599e6638eca08be35bf4939e01f56668ff8442c902",
+        "round_steps": 16,
+        "merge_scales": "refit",
+        "fused_value_unpack": true,
+        "compact_expert_activation": true,
+        "router_gather": true,
+        "rank_tiles": true,
+        "route_order": true,
+        "norm_cast": true,
+        "head_cutlass": true,
+        "output_gate": true,
+        "join_expert_dx": true,
+        "skip_empty_fill": true,
+        "loss_chunk_rows": 256,
+        "cuda_graph": true,
+        "fused_head_clip": "native",
+        "head_loss": "compact",
+        "fast_relative_bias": "trim",
+        "fused_rms": "ordered-apply",
+        "message_mix": "gate-edges",
+        "joined_residual": "direct",
+        "fused_sink": "relative-kv",
+        "register_pack": true,
+        "native_transpose": true,
+        "short_conv_dx": true,
+        "short_conv": "layout-joined",
+        "tiled_adapter": "ordered-grad",
+        "grouped_kernel": "row-gain",
+        "gather_input": true,
+        "fused_combine": "ordered-dx",
+        "grouped_products": true,
+        "fused_swiglu": "lookup-scalar",
+        "segmented_adapter": false
+      },
+      "state": {
+        "loss": 1.8915138244628906,
+        "parameter_and_optimizer_sha256": "62d8322730f300da833527c9f6472ea9dc1bb3f32e661935742f8a06c06aab59",
+        "cuda_rng_sha256": "355953521a07ef9815830b0e2a79c6f9734e066d78f967889946625c22758bfd"
+      },
+      "updates": [
+        {
+          "step": 1,
+          "seconds": 12.822142063000001,
+          "loss": 2.648512840270996
+        },
+        {
+          "step": 2,
+          "seconds": 6.6305094320000535,
+          "loss": 2.5705318450927734
+        },
+        {
+          "step": 3,
+          "seconds": 9.097747390999984,
+          "loss": 2.3559651374816895
+        },
+        {
+          "step": 4,
+          "seconds": 6.5219167150000885,
+          "loss": 2.3590688705444336
+        },
+        {
+          "step": 5,
+          "seconds": 6.492363373999979,
+          "loss": 2.299084186553955
+        },
+        {
+          "step": 6,
+          "seconds": 6.547881972000141,
+          "loss": 2.5432939529418945
+        },
+        {
+          "step": 7,
+          "seconds": 6.511580595000169,
+          "loss": 1.835436463356018
+        },
+        {
+          "step": 8,
+          "seconds": 6.478417193000041,
+          "loss": 1.8886609077453613
+        },
+        {
+          "step": 9,
+          "seconds": 6.4587593159999415,
+          "loss": 2.1618449687957764
+        },
+        {
+          "step": 10,
+          "seconds": 6.489933854000128,
+          "loss": 2.084897756576538
+        },
+        {
+          "step": 11,
+          "seconds": 6.478948917000025,
+          "loss": 2.400839328765869
+        },
+        {
+          "step": 12,
+          "seconds": 6.494237128999885,
+          "loss": 1.9079105854034424
+        },
+        {
+          "step": 13,
+          "seconds": 6.472101737999992,
+          "loss": 2.081103563308716
+        },
+        {
+          "step": 14,
+          "seconds": 6.440415096999914,
+          "loss": 2.1715707778930664
+        },
+        {
+          "step": 15,
+          "seconds": 6.454744437000045,
+          "loss": 2.1377646923065186
+        },
+        {
+          "step": 16,
+          "seconds": 6.4665349520000746,
+          "loss": 1.8915138244628906
+        }
+      ]
+    }
+  }
+}

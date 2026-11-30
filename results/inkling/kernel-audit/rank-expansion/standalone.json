@@ -1,0 +1,12 @@
+{
+  "max_abs": 0.0,
+  "relative_l2": 0.0,
+  "all_top1_equal": true,
+  "identical_logits": true,
+  "positions_per_sequence": 9,
+  "logits_compared": 3601044,
+  "candidate_recipe": {
+    "fused_rms": "ordered-apply",
+    "dense_scales": "1"
+  }
+}

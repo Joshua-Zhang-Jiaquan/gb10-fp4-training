@@ -1,6 +1,8 @@
 # Kernel and infrastructure audit on RTX Spark N1X
 
-The [allocation-fill experiment](ALLOCATION-FILLS.md) reports the latest verified full-update throughput, launch counts and remaining costs.
+The [fivefold training audit](FIVEFOLD.md) compares the expert input gradient, attention gates, decoder casts, head dispatch and dense weight-scale caching. It includes independent full-update repeats, the remaining bottlenecks and same-checkpoint inference.
+
+The [allocation-fill experiment](ALLOCATION-FILLS.md) reports the preceding trainer’s full-update throughput, launch counts and remaining costs.
 
 The [four-tap convolution audit](SHORT-CONVOLUTION.md) includes the current 16-update trainer, a stride-only correctness experiment, CUDA Graph launch counts and the measured remaining bottlenecks.
 

@@ -57,7 +57,7 @@ def trace_launches(records=None):
         _trace.reset(token)
 
 
-def gemm(a, b):
+def gemm(a, b, *, prefer_cutlass=False, prepare_scales=None):
     """[E,M,K] @ [E,N,K].T over packed (bytes, scale bytes, global scales)."""
     aq, asc, ag = a
     bq, bsc, bg = b
@@ -98,10 +98,10 @@ def gemm(a, b):
             )
             start.record(stream)
         use_cutlass = _backend == "cutlass" or (
-            _backend == "hybrid" and (e > 1 or n >= 4096 or m >= 1024)
+            _backend == "hybrid" and (prefer_cutlass or e > 1 or n >= 4096 or m >= 1024)
         )
         if use_cutlass:
-            rc = launch_cutlass(a, b, out, stream)
+            rc = launch_cutlass(a, b, out, stream, prepare_scales)
         else:
             rc = _launch(
                 *(t.data_ptr() for t in (*tensors, out)), e, m, n, k, stream.cuda_stream

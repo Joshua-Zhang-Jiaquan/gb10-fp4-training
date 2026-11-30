@@ -8,20 +8,12 @@ from statistics import median
 
 import numpy as np
 import torch
-import triton
-import triton.language as tl
 
 from inkling_batched_pointer_probe import measure_methods
 from inkling_expert_graph import collect_routes
 from inkling_grouped import inverse_permutation
 from inkling_model import load_packed
-
-
-@triton.jit
-def _invert(order, out, rows: tl.constexpr, block: tl.constexpr):
-    i = tl.program_id(0) * block + tl.arange(0, block)
-    target = tl.load(order + i, i < rows, 0)
-    tl.store(out + target, i, i < rows)
+from inkling_route_order import direct_inverse
 
 
 def ordered(ids, experts, narrow, direct):
@@ -33,11 +25,7 @@ def ordered(ids, experts, narrow, direct):
         right=True,
         out_int32=True,
     )
-    if direct:
-        inverse = torch.empty_like(order)
-        _invert[(triton.cdiv(order.numel(), 256),)](order, inverse, order.numel(), 256)
-    else:
-        inverse = inverse_permutation(order)
+    inverse = direct_inverse(order) if direct else inverse_permutation(order)
     return order, ends, inverse
 
 

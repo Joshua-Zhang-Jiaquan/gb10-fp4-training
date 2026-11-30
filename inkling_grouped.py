@@ -339,7 +339,43 @@ def projection(
     layer, x, ends, segmented=False, layout=None, fp32_grad=False, packed=None
 ):
     x = x.bfloat16().contiguous()
-    y = GroupedBase.apply(x, ends, layer.master, packed)
+    joint_mode = os.getenv("INKLING_JOIN_EXPERT_DX")
+    join_dx = (
+        joint_mode in ("1", "stream", "both", "reuse")
+        and torch.is_grad_enabled()
+        and fp32_grad == "ordered-grad"
+        and layer.rank == 16
+        and layer.rows == layer.master.codes.size(1)
+        and layout is not None
+        and len(layout) == 6
+        and x.size(1) % 8 == 0
+        and layer.b.size(1) % 8 == 0
+        and all(t.data_ptr() % 16 == 0 for t in (x, layer.a, layer.b))
+        and x.is_contiguous()
+        and layer.a.is_contiguous()
+        and layer.b.is_contiguous()
+    )
+    if join_dx and joint_mode in ("both", "reuse"):
+        from inkling_tile_epilogue import TiledProjection, pending_product
+
+        @torch.no_grad()
+        def compute():
+            return product(x, ends, layer.master, False, packed)
+
+        with pending_product(compute, x, ends, joint_mode == "both") as base:
+            return TiledProjection.apply(
+                base,
+                x,
+                layer.a,
+                layer.b,
+                *layout[:4],
+                layer.factor,
+                fp32_grad,
+                *layout[4:],
+                layer.master,
+                joint_mode == "both",
+            )
+    y = GroupedBase.apply(x.detach() if join_dx else x, ends, layer.master, packed)
     if layer.rows != y.shape[1]:
         y = y[:, : layer.rows]
     if layer.rank:
@@ -353,6 +389,7 @@ def projection(
         if fp32_grad in TILE_EPILOGUES:
             from inkling_tile_epilogue import TiledProjection
 
+            gradient_args = (layer.master, joint_mode == "stream") if join_dx else ()
             return TiledProjection.apply(
                 y,
                 x,
@@ -362,6 +399,7 @@ def projection(
                 layer.factor,
                 fp32_grad,
                 *layout[4:],
+                *gradient_args,
             )
         if layout is not None:
             delta = tiled_adapter(layer, x, layout, fp32_grad)
@@ -449,7 +487,17 @@ def inverse_permutation(order):
 
 
 def routed(experts, x, indices, weights):
-    groups, order = indices.flatten().sort(stable=True)
+    compact_keys = (
+        torch.is_grad_enabled()
+        and os.getenv("INKLING_ROUTE_ORDER") == "1"
+        and experts.tiled_adapter == "ordered-grad"
+        and experts.gather_input
+        and indices.size(1) == 8
+        and 8 <= experts.count <= 255
+        and indices.is_cuda
+    )
+    keys = indices.flatten()
+    groups, order = (keys.to(torch.uint8) if compact_keys else keys).sort(stable=True)
     # searchsorted has fixed output size, so the host never reads an expert count.
     ids = torch.arange(experts.count, device=x.device, dtype=groups.dtype)
     ends = torch.searchsorted(groups, ids, right=True, out_int32=True)
@@ -461,8 +509,22 @@ def routed(experts, x, indices, weights):
     ):
         from inkling_combine import GatherInput
 
-        restore = inverse_permutation(order)
-        routed_x = GatherInput.apply(x, order, restore)
+        if compact_keys:
+            from inkling_route_order import direct_inverse
+
+            restore = direct_inverse(order)
+        else:
+            restore = inverse_permutation(order)
+        if (
+            os.getenv("INKLING_GATHER_PACK") == "1"
+            and torch.is_grad_enabled()
+            and x.size(1) % 16 == 0
+            and not experts.pack_routed_input
+        ):
+            routed_x, q, scales, gains = GatherInput.apply(x, order, restore, True)
+            packed = (q, scales, gains.new_ones(1)), gains
+        else:
+            routed_x = GatherInput.apply(x, order, restore)
     else:
         routed_x = x.index_select(0, order // indices.size(1))
     layout = None

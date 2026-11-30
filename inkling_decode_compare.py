@@ -15,6 +15,12 @@ from inkling_model import InklingExperts, load_packed
 
 
 def select(model, enabled, feature="indexed", recipe=None):
+    if feature == "rank-training":
+        from inkling_rms import set_fused_rms
+
+        set_fused_rms(model, recipe["fused_rms"] if enabled else "ordered-edges")
+        os.environ["INKLING_DENSE_SCALES"] = recipe["dense_scales"] if enabled else "0"
+        return
     if feature == "short-conv":
         from inkling_short_conv import set_short_conv
 
@@ -193,6 +199,11 @@ def compare(args):
         if args.feature == "residual-recipe"
         else None
     )
+    if args.feature == "rank-training":
+        recipe = {
+            "fused_rms": os.environ.get("INKLING_FUSED_RMS", "ordered-apply"),
+            "dense_scales": os.environ.get("INKLING_DENSE_SCALES", "0"),
+        }
     if args.feature == "short-conv":
         recipe = {"short_conv": os.getenv("INKLING_SHORT_CONV", "dx")}
     if args.feature == "grouped-row-gain":
@@ -281,6 +292,7 @@ def compare(args):
         "gate-projection",
         "grouped-row-gain",
         "short-conv",
+        "rank-training",
         "message-mix",
     )
     mismatch = (
@@ -360,6 +372,7 @@ if __name__ == "__main__":
             "gate-projection",
             "grouped-row-gain",
             "short-conv",
+            "rank-training",
             "message-mix",
             "routing",
             "routing-rms",

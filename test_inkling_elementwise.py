@@ -13,6 +13,93 @@ from inkling_weights import RowMaster
 
 
 class ElementwiseTests(unittest.TestCase):
+    def test_topk_weight_gather(self):
+        from inkling_router_gather import TopKWeightGather
+
+        for width in (8, 19, 128):
+            scores = torch.randn(21, width, device="cuda", requires_grad=True)
+            ids = scores.topk(8, sorted=False).indices
+            grad = torch.randn(8, 21, device="cuda").T
+            reference = scores.gather(1, ids)
+            actual = TopKWeightGather.apply(scores, ids)
+            torch.testing.assert_close(actual, reference, rtol=0, atol=0)
+            torch.testing.assert_close(
+                torch.autograd.grad(actual, scores, grad)[0],
+                torch.autograd.grad(reference, scores, grad)[0],
+                rtol=0,
+                atol=0,
+            )
+
+    def test_dynamic_taps(self):
+        from inkling_dynamic_conv import DynamicTaps
+        from inkling_dynamic_conv_probe import reference
+
+        torch.manual_seed(212)
+        for time, heads, width in ((1, 2, 6), (23, 3, 21), (512, 8, 1024)):
+            x = torch.randn(
+                2, time, width, device="cuda", dtype=torch.bfloat16
+            ).requires_grad_()
+            d = torch.randn(
+                2, time, heads, 4, device="cuda", dtype=torch.bfloat16
+            ).requires_grad_()
+            w = torch.randn(4, width, device="cuda", dtype=torch.bfloat16).float()
+            dy = torch.randn(2, width, time, device="cuda", dtype=x.dtype).transpose(
+                1, 2
+            )
+            ref = reference(x, w, d.float())
+            actual = DynamicTaps.apply(x, w, d.float())
+            torch.testing.assert_close(actual, ref, rtol=0, atol=0)
+            for one, other in zip(
+                torch.autograd.grad(actual, (x, d), dy),
+                torch.autograd.grad(ref, (x, d), dy),
+                strict=True,
+            ):
+                torch.testing.assert_close(one, other, rtol=0, atol=0)
+
+    def test_packed_gather(self):
+        from inkling_combine import GatherInput
+        from inkling_weights import token_operands
+
+        torch.manual_seed(1298)
+        order = torch.randperm(19 * 8, device="cuda")
+        restore = order.argsort()
+        for dtype in (torch.float32, torch.bfloat16):
+            x = torch.randn(19, 240, device="cuda", dtype=dtype)[
+                :, ::1
+            ].requires_grad_()
+            expected = GatherInput.apply(x, order, restore)
+            actual, q, s, g = GatherInput.apply(x, order, restore, True)
+            (rq, rs, _), rg = token_operands(expected.detach()[None])
+            for a, b in ((actual, expected), (q, rq), (s, rs), (g, rg)):
+                torch.testing.assert_close(a, b, atol=0, rtol=0)
+            dy = torch.randn_like(expected)
+            torch.testing.assert_close(
+                torch.autograd.grad(actual, x, dy)[0],
+                torch.autograd.grad(expected, x, dy)[0],
+                atol=0,
+                rtol=0,
+            )
+
+    def test_attention_output_gate(self):
+        from inkling_output_gate import AttentionOutputGate
+
+        torch.manual_seed(763)
+        for width in (7, 1152, 2304):
+            x, logits = [
+                torch.randn(
+                    (2, 19, width), device="cuda", dtype=torch.bfloat16
+                ).requires_grad_()
+                for _ in range(2)
+            ]
+            dy = torch.randn(2, width, 19, device="cuda", dtype=x.dtype).transpose(1, 2)
+            ref = (x.float() * logits.float().sigmoid()).to(x.dtype)
+            result = AttentionOutputGate.apply(x, logits)
+            torch.testing.assert_close(result, ref, rtol=0, atol=0)
+            expected = torch.autograd.grad(ref, (x, logits), dy)
+            actual = torch.autograd.grad(result, (x, logits), dy)
+            for one, other in zip(actual, expected, strict=True):
+                torch.testing.assert_close(one, other, rtol=0, atol=0)
+
     def test_cancelling_gate_gradient(self):
         x = torch.empty(64, 2304, device="cuda", dtype=torch.bfloat16)
         x[:, :1152].fill_(-1.21875)

@@ -1,0 +1,14 @@
+{
+  "cutlass_sm121a": {
+    "calls": 587,
+    "wrapper_ms": 174.0579845868051,
+    "submitted_flops": 14266002309120,
+    "submitted_tflops_per_second": 81.96120587622539
+  },
+  "grouped_cutlass_sm121a": {
+    "calls": 192,
+    "wrapper_ms": 685.1896288394928,
+    "submitted_flops": 25048249270272,
+    "submitted_tflops_per_second": 36.55666725822496
+  }
+}

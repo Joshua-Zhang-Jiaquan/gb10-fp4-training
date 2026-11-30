@@ -473,6 +473,24 @@ def capture_update(
         "fill_uninitialized_memory": torch.utils.deterministic.fill_uninitialized_memory,
         "short_conv_dx": short_conv_dx,
         "short_conv": os.getenv("INKLING_SHORT_CONV", "dx") if short_conv_dx else None,
+        "experimental_settings": {
+            key: os.environ[key]
+            for key in sorted(os.environ)
+            if key.startswith("INKLING_")
+            and key
+            in {
+                "INKLING_JOIN_EXPERT_DX",
+                "INKLING_OUTPUT_GATE",
+                "INKLING_ROUTER_GATHER",
+                "INKLING_RANK_TILES",
+                "INKLING_ROUTE_ORDER",
+                "INKLING_DYNAMIC_TAPS",
+                "INKLING_NORM_CAST",
+                "INKLING_GATHER_PACK",
+                "INKLING_HEAD_CUTLASS",
+                "INKLING_DENSE_SCALES",
+            }
+        },
         "native_transpose": USE_NATIVE_TRANSPOSE,
         "register_pack": USE_REGISTER_PACK,
         "fused_rms": getattr(net, "fused_rms", False),

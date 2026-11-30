@@ -283,6 +283,74 @@ class GroupedTest(unittest.TestCase):
                     )
                 )
 
+    def test_joint_input_gradient(self):
+        from inkling_pointer import pointer_layout
+
+        torch.manual_seed(181)
+        counts = [0, 7, 130, 0, 19]
+        ends = torch.tensor(counts, device="cuda").cumsum(0, dtype=torch.int32)
+        rows = sum(counts)
+        master = RowMaster.from_float(
+            torch.randn(len(counts), 256, 384, device="cuda") * 0.02
+        )
+        layer = InklingProjection(master, 256, rank=16)
+        with torch.no_grad():
+            layer.b.normal_(0, 0.003)
+        x = torch.randn(
+            rows, 384, device="cuda", dtype=torch.bfloat16, requires_grad=True
+        )
+        dy = torch.randn(rows, 256, device="cuda", dtype=torch.bfloat16)
+        layout = (*pointer_layout(ends, rows, fixed_capacity=True), ends)
+
+        def run(mode):
+            with (
+                patch.dict(os.environ, {"INKLING_JOIN_EXPERT_DX": mode}),
+                trace_launches() as trace,
+            ):
+                value = projection(
+                    layer, x, ends, layout=layout, fp32_grad="ordered-grad"
+                )
+                grads = torch.autograd.grad(value, (x, layer.a, layer.b), dy)
+            self.assertEqual(
+                [event["transpose"] for _, _, event in trace], [False, True]
+            )
+            self.assertTrue(all(torch.count_nonzero(g[[0, 3]]) == 0 for g in grads[1:]))
+            return value, *grads
+
+        baseline = run("0")
+        for mode in ("1", "stream", "both", "reuse"):
+            with self.subTest(mode=mode):
+                for actual, expected in zip(run(mode), baseline, strict=True):
+                    torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+
+    @unittest.skipUnless(
+        os.getenv("NVFP4_BACKEND") in ("hybrid", "cutlass"), "requires CUTLASS"
+    )
+    def test_prepared_dense_scales(self):
+        from cutlass_backend import _prepared
+        from inkling_weights import TokenProduct
+
+        if _prepared is None:
+            self.skipTest("optional prepared CUTLASS entry point unavailable")
+        torch.manual_seed(191)
+        master = RowMaster.from_float(torch.randn(1, 192, 256, device="cuda") * 0.02)
+        x = torch.randn(1, 1024, 256, device="cuda", dtype=torch.bfloat16)
+        side = torch.cuda.Stream()
+        parent = torch.cuda.current_stream()
+        for mutate in (False, True):
+            if mutate:
+                master.scales[:, :32].zero_()
+            with patch.dict(os.environ, {"INKLING_DENSE_SCALES": "0"}):
+                expected = TokenProduct.product(x, master, False)
+            with patch.dict(os.environ, {"INKLING_DENSE_SCALES": "1"}):
+                actual = TokenProduct.product(x, master, False)
+                side.wait_stream(parent)
+                with torch.cuda.stream(side):
+                    repeated = TokenProduct.product(x, master, False)
+                parent.wait_stream(side)
+            for item in (actual, repeated):
+                torch.testing.assert_close(item, expected, atol=0, rtol=0)
+
     def test_layout_invalidation(self):
         master = SimpleNamespace()
         stream = torch.cuda.current_stream()

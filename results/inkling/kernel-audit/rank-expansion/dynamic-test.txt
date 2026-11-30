@@ -1,0 +1,6 @@
+test_dynamic_taps (test_inkling_elementwise.ElementwiseTests.test_dynamic_taps) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.386s
+
+OK

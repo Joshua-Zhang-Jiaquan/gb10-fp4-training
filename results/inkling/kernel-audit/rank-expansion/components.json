@@ -1,0 +1,148 @@
+{
+  "checkpoint_every": 0,
+  "loss_chunk_rows": 256,
+  "checkpoint_regions": false,
+  "fast_relative_bias": "trim",
+  "fill_uninitialized_memory": false,
+  "short_conv_dx": true,
+  "short_conv": "layout-joined",
+  "experimental_settings": {
+    "INKLING_DENSE_ADD": "0",
+    "INKLING_DENSE_SCALES": "0",
+    "INKLING_DYNAMIC_TAPS": "0",
+    "INKLING_GATHER_PACK": "0",
+    "INKLING_HEAD_CUTLASS": "1",
+    "INKLING_HEAD_GROUP": "1",
+    "INKLING_JOIN_EXPERT_DX": "1",
+    "INKLING_NORM_CAST": "1",
+    "INKLING_OUTPUT_GATE": "1",
+    "INKLING_RANK_TILES": "1",
+    "INKLING_ROUTER_GATHER": "1",
+    "INKLING_ROUTE_ORDER": "1"
+  },
+  "native_transpose": true,
+  "register_pack": true,
+  "fused_rms": "ordered-apply",
+  "message_mix": "gate-edges",
+  "joined_residual": "direct",
+  "fused_sink": "relative-kv",
+  "predicted_positions": 2048,
+  "grouped_products": true,
+  "segmented_adapter": false,
+  "tiled_adapter": "ordered-grad",
+  "pack_routed_input": false,
+  "fixed_tiles": false,
+  "head_clip": "native",
+  "direct_scales": false,
+  "gather_input": true,
+  "head_loss": "compact",
+  "grouped_kernel": "row-gain",
+  "fused_swiglu": "lookup-scalar",
+  "fused_combine": "ordered-dx",
+  "forward_s": 7.67420703125,
+  "ce_s": 0.16689605712890626,
+  "backward_s": 3.7747314453125,
+  "opt_s": 0.04586511993408203,
+  "forward_modules_inclusive_s": {
+    "model": 7.6708984375,
+    "InklingExperts": 5.900747988700868,
+    "Inkling2LoopSlidingAttention": 0.5688115844726562,
+    "Inkling2LoopMessageGate": 0.38153395175933846,
+    "Inkling2LoopBlockAttentionResidual": 0.3407744960784912,
+    "Inkling2LoopFullAttention": 0.18957952308654788,
+    "Inkling2LoopMessageAttentionResidual": 0.08487644696235658,
+    "Inkling2LoopDynamicShortConvolution": 0.06207878375053406,
+    "lm_head": 0.05283766436576843,
+    "Inkling2LoopRMSNorm": 0.04147023990750311,
+    "Inkling2LoopTopKRouter": 0.038461120128631586,
+    "Inkling2LoopShortConvolution": 0.02288332803174854
+  },
+  "checkpoint_recomputation_modules_inclusive_s": {},
+  "loss": 2.5705318450927734,
+  "inclusive_projection_stream_intervals": {
+    "activation_pack": {
+      "calls": 779,
+      "seconds": 0.18005846443166956
+    },
+    "dense_pack": {
+      "calls": 587,
+      "seconds": 0.07157216038694605
+    },
+    "dense_base_product": {
+      "calls": 587,
+      "seconds": 0.19687196830660106
+    },
+    "row_scaling": {
+      "calls": 587,
+      "seconds": 0.05127440014155581
+    },
+    "dense_row_scaling": {
+      "calls": 587,
+      "seconds": 0.05127440014155581
+    },
+    "head_clip_forward_and_backward": {
+      "calls": 192,
+      "seconds": 0.028113248116336764
+    },
+    "relative_sink_forward": {
+      "calls": 48,
+      "seconds": 0.08968710386753083
+    },
+    "pointer_layout": {
+      "calls": 48,
+      "seconds": 0.042344223976135256
+    },
+    "grouped_pack": {
+      "calls": 192,
+      "seconds": 0.10848630404472351
+    },
+    "grouped_base_including_pack_and_scale": {
+      "calls": 192,
+      "seconds": 5.854078082084656
+    },
+    "grouped_forward": {
+      "calls": 96,
+      "seconds": 5.46667497932911
+    },
+    "make_pointers": {
+      "calls": 192,
+      "seconds": 0.00180230400711298
+    },
+    "contract_rows": {
+      "calls": 192,
+      "seconds": 0.2853837760686874
+    },
+    "tiled_projection_including_base_add": {
+      "calls": 96,
+      "seconds": 0.2561392010450363
+    },
+    "gate_inverse_forward": {
+      "calls": 192,
+      "seconds": 0.03757097623124719
+    },
+    "gate_mix_forward": {
+      "calls": 96,
+      "seconds": 0.07107328021526337
+    },
+    "ordered_gradient": {
+      "calls": 192,
+      "seconds": 0.16547395204007626
+    },
+    "grouped_input_gradient": {
+      "calls": 96,
+      "seconds": 0.38740310275554657
+    },
+    "relative_sink_backward": {
+      "calls": 48,
+      "seconds": 0.08999411225318908
+    },
+    "gate_mix_backward": {
+      "calls": 96,
+      "seconds": 0.1308094402551651
+    },
+    "message_gate_normalization_backward": {
+      "calls": 96,
+      "seconds": 0.08701475170254708
+    }
+  }
+}

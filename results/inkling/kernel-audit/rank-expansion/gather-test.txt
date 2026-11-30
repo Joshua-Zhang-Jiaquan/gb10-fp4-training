@@ -1,0 +1,6 @@
+test_packed_gather (test_inkling_elementwise.ElementwiseTests.test_packed_gather) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.364s
+
+OK

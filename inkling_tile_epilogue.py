@@ -1,5 +1,9 @@
 """Assemble active LoRA rows into cuBLAS tiles and combine rounded BF16 products."""
 
+import os
+from contextlib import contextmanager, nullcontext
+from functools import lru_cache
+
 import torch
 import triton
 import triton.language as tl
@@ -122,13 +126,25 @@ def expand_active(
     base=None,
     factor=1.0,
     *,
-    bm=32,
-    bn=128,
+    bm=None,
+    bn=None,
     transpose=False,
     serial=False,
+    reuse_base=False,
 ):
     # Weight is [expert, output, rank], including a transpose view for dx.
     width, rank = weight.shape[1:]
+    default_tile = bm is None and bn is None
+    bm = 32 if bm is None else bm
+    bn = 128 if bn is None else bn
+    if serial and default_tile and os.getenv("INKLING_RANK_TILES") == "1":
+        if weight.stride(2) == 1 and width == 2304:
+            bn = 256
+        elif weight.stride(1) == 1:
+            if width == 2304:
+                bn = 64
+            elif width == 1152:
+                bm = 16
     tile = source.numel() // owners.numel()
     if (
         rank != 16
@@ -139,7 +155,9 @@ def expand_active(
         raise ValueError(
             "expected a rank-16 projection with a whole number of row blocks per tile"
         )
-    out = middle.new_empty((rows, width))
+    if reuse_base and (base is None or not base.is_contiguous()):
+        raise ValueError("in-place expansion requires a contiguous base output")
+    out = base if reuse_base else middle.new_empty((rows, width))
     with torch.cuda.device(middle.device):
         _expand_rank16[(source.numel() // bm, triton.cdiv(width, bn))](
             middle,
@@ -189,6 +207,40 @@ def tile_gradient(partial, bounds):
     return grad
 
 
+@lru_cache(maxsize=8)
+def _projection_stream(device, parent):
+    return torch.cuda.Stream(device=device)
+
+
+@contextmanager
+def pending_product(compute, operand, ends, overlap):
+    """Return a callable that joins the optional side stream before use."""
+    if not overlap:
+        yield compute
+        return
+    parent = torch.cuda.current_stream(operand.device)
+    side = _projection_stream(operand.device, parent.cuda_stream)
+    side.wait_stream(parent)
+    joined = False
+    try:
+        with torch.cuda.stream(side):
+            operand.record_stream(side)
+            ends.record_stream(side)
+            result = compute()
+
+        def ready():
+            nonlocal joined
+            parent.wait_stream(side)
+            joined = True
+            result.record_stream(parent)
+            return result
+
+        yield ready
+    finally:
+        if not joined:
+            parent.wait_stream(side)
+
+
 class TiledProjection(torch.autograd.Function):
     @staticmethod
     def forward(
@@ -205,11 +257,17 @@ class TiledProjection(torch.autograd.Function):
         mode=None,
         bounds=None,
         ends=None,
+        dx_master=None,
+        fork_dx=False,
     ):
-        if (
-            base.dtype != torch.bfloat16
-            or x.dtype != torch.bfloat16
-            or base.stride(1) != 1
+        ctx.fork_dx = fork_dx
+        from native import current_trace
+
+        ctx.dx_master = dx_master
+        ctx.trace = current_trace() if dx_master is not None else None
+        pending_base = callable(base)
+        if x.dtype != torch.bfloat16 or (
+            not pending_base and (base.dtype != torch.bfloat16 or base.stride(1) != 1)
         ):
             raise ValueError(
                 "tiled projection requires BF16 input and a unit inner base stride"
@@ -290,9 +348,19 @@ class TiledProjection(torch.autograd.Function):
             "stream-grad",
             "ordered-grad",
         )
+        if pending_base:
+            base = base()
         if ctx.direct:
             out = expand_active(
-                middle, b, owners, source, x.size(0), base, factor, serial=ctx.serial
+                middle,
+                b,
+                owners,
+                source,
+                x.size(0),
+                base,
+                factor,
+                serial=ctx.serial,
+                reuse_base=pending_base,
             )
         else:
             delta = torch.bmm(middle, b.index_select(0, owners).transpose(1, 2))
@@ -315,9 +383,26 @@ class TiledProjection(torch.autograd.Function):
 
     @staticmethod
     def backward(ctx, dy):
+        saved = ctx.saved_tensors
+        if ctx.dx_master is None:
+            return TiledProjection._gradients(ctx, dy, None, saved)
+        from inkling_grouped import product
+        from native import trace_launches
+
+        ends = saved[-1]
+
+        def compute():
+            with trace_launches(ctx.trace) if ctx.trace is not None else nullcontext():
+                return product(dy.contiguous(), ends, ctx.dx_master, True)
+
+        with pending_product(compute, dy, ends, ctx.fork_dx) as base_dx:
+            return TiledProjection._gradients(ctx, dy, base_dx, saved)
+
+    @staticmethod
+    def _gradients(ctx, dy, base_dx, saved):
         from inkling_grouped import tiled_weight_grad
 
-        x, a, b, owners, slots, source, middle, bounds, ends = ctx.saved_tensors
+        x, a, b, owners, slots, source, middle, bounds, ends = saved
         tile = middle.size(1)
         if ctx.tile_sum and bounds is None:
             ids = torch.arange(b.size(0) + 1, device=owners.device, dtype=owners.dtype)
@@ -367,7 +452,18 @@ class TiledProjection(torch.autograd.Function):
             da = tiled_weight_grad(
                 d_mid, pad_active_rows(x, source, tile), owners, a.size(0), bounds
             )
-        if ctx.direct:
+        if base_dx is not None:
+            dx = expand_active(
+                d_mid,
+                a.mT,
+                owners,
+                source,
+                x.size(0),
+                base=base_dx(),
+                serial=ctx.serial,
+                reuse_base=True,
+            )
+        elif ctx.direct:
             dx = expand_active(
                 d_mid, a.mT, owners, source, x.size(0), serial=ctx.serial
             )
@@ -377,6 +473,19 @@ class TiledProjection(torch.autograd.Function):
                 .flatten(0, 1)
                 .index_select(0, slots)
             )
-        return (dy, dx, da, db, None, None, None, None, None, None, None, None)[
-            : len(ctx.needs_input_grad)
-        ]
+        return (
+            None if ctx.dx_master is not None else dy,
+            dx,
+            da,
+            db,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+        )[: len(ctx.needs_input_grad)]
