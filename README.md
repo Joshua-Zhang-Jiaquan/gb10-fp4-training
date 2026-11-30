@@ -6,6 +6,8 @@ Inkling's fixed three-pass text backbone stores all 26,070,385,152 learned value
 
 The fixed-three-pass Inkling trainer reached **315.36 and 315.80 predicted tokens/s** in two independent N1X runs, exceeding five times the original 63.03 native baseline. All 16 update losses and final training state matched the preceding trainer. [Fivefold benchmark, kernel audit and reproduction](results/inkling/FIVEFOLD.md)
 
+Inkling also supports training with packed NVFP4 LoRA A/B weights between optimizer steps. The frozen candidate reduced adapter storage by 71.9% and gained 2.1% and 0.95% in two matched warm-training blocks. Held-out loss increased with live adapters and after merge. BF16 adapters remain the default. [Packed adapter implementation, quality gates and reproduction](results/inkling/PACKED-ADAPTERS.md)
+
 The subsequent Inkling kernel audit measured **63.03 predicted tokens/s** in a five-update replay with compact expert activation and fused row scaling, with all replay losses and final training state matching the controls. [Kernel audit and related implementations](results/inkling/KERNEL-AUDIT.md)
 
 The optional SM121a grouped FP4 kernel raised a matched training replay from **66.70 to 80.57 predicted tokens/s** and reduced time to first token by **2.23–3.11×** on the standalone checkpoint. The audit includes full-update traces, fixed-weight parity, gradient comparisons and a second experiment batching the BF16 LoRA products. [Grouped kernel audit and reproduction](results/inkling/ACTIVE-ROWS.md)

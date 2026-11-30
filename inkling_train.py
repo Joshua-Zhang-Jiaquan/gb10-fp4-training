@@ -262,6 +262,12 @@ def chunked_head_loss(model, hidden, targets, chunk_rows):
 
 
 def one_update(model, optimizer, rows, first, microbatch, loss_chunk_rows=0):
+    packed = getattr(model, "_packed_adapters", None)
+    with packed.materialize(True) if packed is not None else nullcontext():
+        return _update(model, optimizer, rows, first, microbatch, loss_chunk_rows)
+
+
+def _update(model, optimizer, rows, first, microbatch, loss_chunk_rows):
     total = 2048 // (rows.shape[1] - 1)
     if total % microbatch or first + total > len(rows):
         raise ValueError("microbatch/data do not cover the requested update")
@@ -350,6 +356,12 @@ def snapshot(path, model, optimizer, step, identity):
     trainable = {
         n: p.detach().cpu() for n, p in model.named_parameters() if p.requires_grad
     }
+    packed = getattr(model, "_packed_adapters", None)
+    if packed is not None:
+        trainable = {
+            n: {k: v.cpu() for k, v in values.items()}
+            for n, values in packed.tensors().items()
+        }
     tmp = path.with_suffix(".tmp")
     torch.save(
         {
@@ -370,7 +382,10 @@ def restore(path, model, optimizer, identity):
     if identity != data["identity"]:
         raise ValueError("resume configuration or input hashes differ")
     trainable = {n: p for n, p in model.named_parameters() if p.requires_grad}
-    if trainable.keys() != data["adapters"].keys():
+    packed = getattr(model, "_packed_adapters", None)
+    if packed is not None:
+        packed.load(data["adapters"])
+    elif trainable.keys() != data["adapters"].keys():
         raise ValueError("adapter names changed")
     with torch.no_grad():
         for name, dest in trainable.items():
@@ -383,6 +398,20 @@ def restore(path, model, optimizer, identity):
 
 def update_signature(model, optimizer, loss):
     digest = hashlib.sha256()
+    packed = getattr(model, "_packed_adapters", None)
+    if packed is not None:
+        for name, entry in packed.tensors().items():
+            digest.update(name.encode())
+            for value in (*entry.values(), *optimizer.moments.get(name, {}).values()):
+                digest.update(
+                    value.detach()
+                    .reshape(-1)
+                    .view(torch.uint8)
+                    .cpu()
+                    .contiguous()
+                    .numpy()
+                )
+        digest.update(packed.iteration.cpu().numpy().tobytes())
     for name, param in model.named_parameters():
         if not param.requires_grad:
             continue
@@ -487,7 +516,23 @@ def _train(args, tokenizer, training_stream=None):
         "adapter_bytes": sum(p.numel() * p.element_size() for p in trainable),
     }
     use_graph = getattr(args, "cuda_graph", False)
-    opt = torch.optim.AdamW(trainable, lr=args.lr, fused=True, capturable=use_graph)
+    packed = None
+    if getattr(args, "adapter_storage", "bf16") == "nvfp4":
+        from inkling_packed_adapter import PackedAdamW, PackedAdapters
+
+        packed = PackedAdapters(
+            model, args.seed, args.round, args.adapter_scales, args.adapter_kernel
+        )
+        model._packed_adapters = packed
+        opt = PackedAdamW(packed, args.lr, use_graph)
+        adapter_inventory["adapter_bytes"] = sum(
+            v.numel() * v.element_size()
+            for entry in packed.tensors().values()
+            for v in entry.values()
+        )
+    else:
+        opt = torch.optim.AdamW(trainable, lr=args.lr, fused=True, capturable=use_graph)
+    del trainable
     if args.compute == "cached-bf16":
         for mod in model.modules():
             if isinstance(mod, InklingProjection):
@@ -520,6 +565,12 @@ def _train(args, tokenizer, training_stream=None):
         identity["dynamic_taps"] = True
     if os.getenv("INKLING_NORM_CAST") == "1":
         identity["norm_cast"] = True
+    if packed is not None:
+        identity.update(
+            adapter_storage="nvfp4",
+            adapter_scales=packed.policy,
+            adapter_kernel=args.adapter_kernel,
+        )
     if os.getenv("INKLING_DENSE_SCALES") == "1":
         identity["dense_scales"] = True
     if os.getenv("INKLING_HEAD_CUTLASS") == "1":
@@ -679,16 +730,51 @@ def _train(args, tokenizer, training_stream=None):
         t = clock()
         events = []
         captured = False
-        replayed = runner is not None and step >= start + 2
+        if packed is not None:
+            opt.profile_next = step == 1
+            opt.capture_diagnostic = (
+                args.action == "train" and args.round == 1 and step == 1
+            )
+        audit = getattr(args, "adapter_audit", False) and step + 1 in (1, 16, 64, 128)
+        if audit and runner is not None and runner.graph is not None:
+            # An eager backward needs its own workspace. Release the previous
+            # graph pool first and recapture when ordinary updates resume.
+            opt.zero_grad(set_to_none=True)
+            del loss
+            runner.loss = runner.values = None
+            runner.graph.reset()
+            runner.graph = None
+            torch.cuda.empty_cache()
+        replayed = runner is not None and step >= start + 2 and not audit
         if replayed:
             captured = runner.graph is None
             at = first + step * per_update
             with cached() if args.cache_controls else nullcontext():
                 loss = runner.run(rows[at : at + per_update])
         else:
-            with trace_launches(events) if step == 1 else nullcontext():
+            from inkling_adapter_audit import observe
+
+            with (
+                trace_launches(events) if step == 1 else nullcontext(),
+                observe(model, opt, step + 1, args.out / "adapter-audit")
+                if audit
+                else nullcontext(),
+            ):
                 loss = step_loss(step, opt)
         elapsed = clock() - t
+        if packed is not None and opt.phase_events is not None:
+            marks = opt.phase_events
+            save_json(
+                args.out / "adapter-optimizer-timing.json",
+                {
+                    "step": step + 1,
+                    "eager": True,
+                    "prepare_ms": marks[0].elapsed_time(marks[1]),
+                    "fused_adamw_ms": marks[1].elapsed_time(marks[2]),
+                    "nvfp4_repack_ms": marks[2].elapsed_time(marks[3]),
+                },
+            )
+            opt.phase_events = None
         if not torch.isfinite(loss):
             raise FloatingPointError(f"nonfinite training loss at update {step + 1}")
         log(
@@ -714,7 +800,7 @@ def _train(args, tokenizer, training_stream=None):
                 resource.RUSAGE_SELF
             ).ru_maxrss
             * 1024,
-            traced=bool(events),
+            traced=bool(events) or audit,
         )
         if events:
             records = [dict(**info, ms=a.elapsed_time(b)) for a, b, info in events]
@@ -728,13 +814,17 @@ def _train(args, tokenizer, training_stream=None):
             save_json(
                 args.out / "parity-step2.json", update_signature(model, opt, loss)
             )
-            grad = model.model.layers[6].mlp.experts.up.b.grad
+            grad = (
+                opt.expert_grad
+                if packed is not None
+                else model.model.layers[6].mlp.experts.up.b.grad.abs().amax((1, 2))
+            )
             save_json(
                 args.out / "loop-expert-gradients.json",
                 {
                     "physical_layer": 6,
                     "pass_count": 3,
-                    "expert_max_abs_grad": grad.abs().amax((1, 2)).tolist(),
+                    "expert_max_abs_grad": grad.tolist(),
                 },
             )
         if args.action == "train" and (
@@ -749,6 +839,10 @@ def _train(args, tokenizer, training_stream=None):
 
         save_json(args.out / "graph-inventory.json", inventory(runner.graph))
     del runner
+    if packed is not None:
+        save_json(
+            args.out / "adapter-persistence.json", packed.inventory_at_boundary(opt)
+        )
     if args.action == "bench" and args.verify_bench_state:
         save_json(args.out / "bench-state.json", update_signature(model, opt, loss))
     if args.action == "bench" and args.bench_dev:
@@ -784,7 +878,14 @@ def _train(args, tokenizer, training_stream=None):
                 mod.a, mod.b, mod.factor, generator, args.merge_scales
             )
             stats[name] = {"changed_codes": count.item(), "active_experts": active}
-            mod.reset()
+            if packed is None:
+                mod.reset()
+            else:
+                mod.rank = 0
+                del mod.packed_a, mod.packed_b
+    if packed is not None:
+        del model._packed_adapters
+        packed.entries.clear()
     log(timing, stage="merge", seconds=clock() - t)
     save_json(args.out / "merge.json", stats)
     merged = write_quality(model, tokenizer, args.data, "dev", args.out / "merged")
@@ -813,6 +914,20 @@ if __name__ == "__main__":
     )
     for key in ("model", "data", "out"):
         parser.add_argument("--" + key, type=Path, required=True)
+    parser.add_argument(
+        "--adapter-audit",
+        action="store_true",
+        help="sample actual rounding and layer outputs on updates 1, 16, 64 and 128",
+    )
+    parser.add_argument("--adapter-storage", choices=("bf16", "nvfp4"), default="bf16")
+    parser.add_argument(
+        "--adapter-scales", choices=("refit", "preserve"), default="refit"
+    )
+    parser.add_argument(
+        "--adapter-kernel",
+        choices=("decoded", "fused", "direct", "hybrid"),
+        default="decoded",
+    )
     parser.add_argument("--round", type=int, default=1)
     parser.add_argument("--steps", type=int, default=128)
     parser.add_argument("--stop-after", type=int)
@@ -903,6 +1018,14 @@ if __name__ == "__main__":
         help="hash final adapters, optimizer and RNG after timed benchmark updates",
     )
     args = parser.parse_args()
+    if args.adapter_storage == "bf16" and (
+        args.adapter_kernel != "decoded" or args.adapter_scales != "refit"
+    ):
+        parser.error("packed kernel and scale options require --adapter-storage nvfp4")
+    if args.adapter_audit and args.graph_inventory:
+        parser.error(
+            "collect the update diagnostics and graph inventory in separate runs"
+        )
     if args.skip_empty_fill:
         if args.action not in ("train", "bench", "verify", "remerge"):
             parser.error("--skip-empty-fill applies to training and replay")

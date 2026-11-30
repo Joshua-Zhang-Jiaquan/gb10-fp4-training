@@ -194,6 +194,16 @@ def load_live_adapters(model, base_path, snapshot_path):
     if Path(saved["identity"]["base_path"]).resolve() != base_path.resolve():
         raise ValueError("adapter state belongs to a different packed base")
     add_adapters(model)
+    if saved["identity"].get("adapter_storage") == "nvfp4":
+        from inkling_packed_adapter import PackedAdapters
+
+        ident = saved["identity"]
+        packed = PackedAdapters(
+            model, ident["seed"], ident["round"], ident["adapter_scales"]
+        )
+        packed.load(saved["adapters"])
+        model._packed_adapters = packed
+        return
     trainable = {n: p for n, p in model.named_parameters() if p.requires_grad}
     if trainable.keys() != saved["adapters"].keys():
         raise ValueError("incomplete adapter state")
@@ -204,7 +214,12 @@ def load_live_adapters(model, base_path, snapshot_path):
 
 def write_quality(model, tokenizer, data, split, out, **metadata):
     out.mkdir(parents=True, exist_ok=True)
-    result, sample = quality(model, tokenizer, data, split)
+    packed = getattr(model, "_packed_adapters", None)
+    if packed is None:
+        result, sample = quality(model, tokenizer, data, split)
+    else:
+        with packed.materialize(False):
+            result, sample = quality(model, tokenizer, data, split)
     result.update(metadata, split=split)
     np.save(out / f"{split}-logits.npy", sample.numpy())
     (out / f"{split}.json").write_text(json.dumps(result, indent=2) + "\n")
@@ -436,7 +451,9 @@ def main():
     parser.add_argument("--model", required=True, type=Path)
     parser.add_argument("--data", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
-    parser.add_argument("--split", choices=("dev", "test"), default="dev")
+    parser.add_argument(
+        "--split", choices=("dev", "test", "confirmation"), default="dev"
+    )
     parser.add_argument("--bench", action="store_true")
     parser.add_argument(
         "--reference-experts", choices=("eager", "grouped_mm"), default="eager"

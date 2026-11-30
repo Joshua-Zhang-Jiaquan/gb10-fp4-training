@@ -515,8 +515,33 @@ class InklingProjection(nn.Module):
             self.factor = alpha / rank
             self.reset()
 
+    def __getattr__(self, name):
+        if (
+            name in ("a", "b")
+            and (factor := self.__dict__.get("_modules", {}).get("packed_" + name))
+            is not None
+        ):
+            return factor.decode()
+        return super().__getattr__(name)
+
     @torch.no_grad()
     def reset(self):
+        if "packed_a" in self._modules:
+            # Reset authoritative factors, including the scales of all-zero B.
+            step = torch.zeros((), device=self.packed_a.codes.device, dtype=torch.int64)
+            for name in ("a", "b"):
+                factor = self._modules["packed_" + name]
+                e, m, k = factor.codes.shape
+                value = torch.empty(
+                    (e, m, 2 * k), device=factor.codes.device, dtype=torch.bfloat16
+                )
+                if name == "a":
+                    bound = value.size(-1) ** -0.5
+                    value.uniform_(-bound, bound)
+                else:
+                    value.zero_()
+                factor.encode(value, step, False)
+            return
         self.a.uniform_(-(self.a.size(-1) ** -0.5), self.a.size(-1) ** -0.5)
         self.b.zero_()
 

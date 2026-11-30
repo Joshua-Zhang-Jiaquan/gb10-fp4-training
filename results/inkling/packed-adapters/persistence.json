@@ -1,0 +1,14 @@
+{
+  "factors": 384,
+  "packed_adapter_bytes": 228505728,
+  "iteration": 128,
+  "optimizer_moment_entries": 384,
+  "standalone_tensors_scanned": 2578,
+  "standalone_manifest": {
+    "physical_masters": 693,
+    "represented_values": 26070385152,
+    "code_bytes": 13035192576,
+    "scale_bytes": 1629426228
+  },
+  "standalone_adapter_tensors": 0
+}

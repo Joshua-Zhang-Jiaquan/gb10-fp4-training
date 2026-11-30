@@ -8,6 +8,8 @@ import torch
 import triton
 import triton.language as tl
 
+from inkling_packed_adapter import unpack_element
+
 
 @triton.jit
 def _pad(X, Source, Y, H: tl.constexpr, Factor: tl.constexpr, B: tl.constexpr):
@@ -79,6 +81,9 @@ def _expand_rank16(
     Transpose: tl.constexpr,
     Serial: tl.constexpr,
     Compact: tl.constexpr,
+    Scales,
+    Gains,
+    Packed: tl.constexpr,
 ):
     first = tl.program_id(0) * BM
     if tl.load(Source + first) >= 0:
@@ -92,9 +97,13 @@ def _expand_rank16(
             product = tl.full((BM, BN), 0, tl.float32)
             for j in tl.static_range(16):
                 left = tl.load(Middle + middle_row * 16 + j).to(tl.float32)
-                right = tl.load(
-                    Weight + owner * Width * 16 + j * WK + cols * WN, cols < Width, 0
-                ).to(tl.float32)
+                idx = owner * Width * 16 + j * WK + cols * WN
+                if Packed:
+                    right = unpack_element(
+                        Weight, Scales, Gains, idx, owner, cols < Width
+                    ).to(tl.float32)
+                else:
+                    right = tl.load(Weight + idx, cols < Width, 0).to(tl.float32)
                 product = tl.fma(left[:, None], right[None, :], product)
         else:
             lhs = tl.load(Middle + middle_row[:, None] * 16 + rank[None, :])
@@ -131,16 +140,21 @@ def expand_active(
     transpose=False,
     serial=False,
     reuse_base=False,
+    packed=None,
+    packed_transposed=None,
 ):
     # Weight is [expert, output, rank], including a transpose view for dx.
     width, rank = weight.shape[1:]
+    wn, wk = weight.stride()[1:]
+    if packed_transposed is not None:
+        wn, wk = (1, width) if packed_transposed else (16, 1)
     default_tile = bm is None and bn is None
     bm = 32 if bm is None else bm
     bn = 128 if bn is None else bn
     if serial and default_tile and os.getenv("INKLING_RANK_TILES") == "1":
-        if weight.stride(2) == 1 and width == 2304:
+        if wk == 1 and width == 2304:
             bn = 256
-        elif weight.stride(1) == 1:
+        elif wn == 1:
             if width == 2304:
                 bn = 64
             elif width == 1152:
@@ -150,7 +164,7 @@ def expand_active(
         rank != 16
         or middle.size(-1) != 16
         or tile % bm
-        or weight.stride(0) != width * rank
+        or (packed_transposed is None and weight.stride(0) != width * rank)
     ):
         raise ValueError(
             "expected a rank-16 projection with a whole number of row blocks per tile"
@@ -161,15 +175,15 @@ def expand_active(
     with torch.cuda.device(middle.device):
         _expand_rank16[(source.numel() // bm, triton.cdiv(width, bn))](
             middle,
-            weight,
+            weight if packed is None else packed.codes,
             owners,
             source,
             base,
             out,
             width,
             tile,
-            weight.stride(1),
-            weight.stride(2),
+            wn,
+            wk,
             base.stride(0) if base is not None else 0,
             factor,
             base is not None,
@@ -178,6 +192,9 @@ def expand_active(
             transpose,
             serial,
             middle.ndim == 2,
+            None if packed is None else packed.scales,
+            None if packed is None else packed.gain,
+            packed is not None,
             enable_fp_fusion=False,
         )
     return out
@@ -260,6 +277,8 @@ class TiledProjection(torch.autograd.Function):
         dx_master=None,
         fork_dx=False,
     ):
+        ctx.packed_a = getattr(a, "_expansion_factor", None)
+        ctx.packed_b = getattr(b, "_expansion_factor", None)
         ctx.fork_dx = fork_dx
         from native import current_trace
 
@@ -361,6 +380,7 @@ class TiledProjection(torch.autograd.Function):
                 factor,
                 serial=ctx.serial,
                 reuse_base=pending_base,
+                packed=ctx.packed_b if ctx.serial else None,
             )
         else:
             delta = torch.bmm(middle, b.index_select(0, owners).transpose(1, 2))
@@ -462,10 +482,17 @@ class TiledProjection(torch.autograd.Function):
                 base=base_dx(),
                 serial=ctx.serial,
                 reuse_base=True,
+                packed=ctx.packed_a if ctx.serial else None,
             )
         elif ctx.direct:
             dx = expand_active(
-                d_mid, a.mT, owners, source, x.size(0), serial=ctx.serial
+                d_mid,
+                a.mT,
+                owners,
+                source,
+                x.size(0),
+                serial=ctx.serial,
+                packed=ctx.packed_a if ctx.serial else None,
             )
         else:
             dx = (

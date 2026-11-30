@@ -1,0 +1,9 @@
+test_graph_reads_current_packed_bytes_and_rng_step (test_inkling_packed_adapter.PackedFactorTests.test_graph_reads_current_packed_bytes_and_rng_step) ... ok
+test_missing_and_zero_gradient (test_inkling_packed_adapter.PackedFactorTests.test_missing_and_zero_gradient) ... ok
+test_rounding_and_replay (test_inkling_packed_adapter.PackedFactorTests.test_rounding_and_replay) ... ok
+test_routed_gradients_with_shared_packed_factors (test_inkling_packed_adapter.PackedFactorTests.test_routed_gradients_with_shared_packed_factors) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 7.737s
+
+OK

@@ -24,7 +24,14 @@ from inkling_train import checkpoint_training_regions, one_update, restore, snap
 from test_inkling import reduced_model
 
 
-def worker(path, resumed, regions=False, checkpoint_every=0, loss_chunk_rows=0):
+def worker(
+    path,
+    resumed,
+    regions=False,
+    checkpoint_every=0,
+    loss_chunk_rows=0,
+    adapter_storage="bf16",
+):
     torch.use_deterministic_algorithms(True)
     net, _ = load_packed(path / "packed")
     torch.manual_seed(128)
@@ -45,6 +52,12 @@ def worker(path, resumed, regions=False, checkpoint_every=0, loss_chunk_rows=0):
     opt = torch.optim.AdamW(
         [p for p in net.parameters() if p.requires_grad], lr=1e-4, fused=True
     )
+    if adapter_storage == "nvfp4":
+        from inkling_packed_adapter import PackedAdamW, PackedAdapters
+
+        del opt
+        net._packed_adapters = PackedAdapters(net, 128, 1, kernel="fused")
+        opt = PackedAdamW(net._packed_adapters, 1e-4, False)
     data = np.load(path / "tokens.npy")
     identity = {"fixture": "reduced Inkling", "seed": 128}
     if resumed:
@@ -72,7 +85,14 @@ def compare(a, b):
         assert a == b
 
 
-def main(model_dir, out, regions=False, checkpoint_every=0, loss_chunk_rows=0):
+def main(
+    model_dir,
+    out,
+    regions=False,
+    checkpoint_every=0,
+    loss_chunk_rows=0,
+    adapter_storage="bf16",
+):
     with TemporaryDirectory() as folder:
         root = Path(folder)
         net = reduced_model(model_dir)
@@ -90,6 +110,7 @@ def main(model_dir, out, regions=False, checkpoint_every=0, loss_chunk_rows=0):
         torch.cuda.empty_cache()
         for mode in ("first", "resume"):
             command = [sys.executable, __file__, "--worker", mode, "--dir", str(root)]
+            command.extend(("--adapter-storage", adapter_storage))
             if not torch.utils.deterministic.fill_uninitialized_memory:
                 command.append("--skip-empty-fill")
             if regions:
@@ -160,6 +181,7 @@ def main(model_dir, out, regions=False, checkpoint_every=0, loss_chunk_rows=0):
             "fill_uninitialized_memory": torch.utils.deterministic.fill_uninitialized_memory,
             "update_positions": 2048,
             "optimizer_step": a["step"],
+            "adapter_storage": adapter_storage,
             "exact_adapter_tensors": len(a["adapters"]),
             "optimizer_and_rng_bitwise_equal": True,
         }
@@ -191,6 +213,7 @@ if __name__ == "__main__":
     p.add_argument("--checkpoint-every", type=int, default=0)
     p.add_argument("--loss-chunk-rows", type=int, default=0)
     p.add_argument("--dir", type=Path)
+    p.add_argument("--adapter-storage", choices=("bf16", "nvfp4"), default="bf16")
     args = p.parse_args()
     if args.skip_empty_fill:
         torch.utils.deterministic.fill_uninitialized_memory = False
@@ -201,6 +224,7 @@ if __name__ == "__main__":
             args.checkpoint_regions,
             args.checkpoint_every,
             args.loss_chunk_rows,
+            args.adapter_storage,
         )
     else:
         main(
@@ -209,4 +233,5 @@ if __name__ == "__main__":
             args.checkpoint_regions,
             args.checkpoint_every,
             args.loss_chunk_rows,
+            args.adapter_storage,
         )

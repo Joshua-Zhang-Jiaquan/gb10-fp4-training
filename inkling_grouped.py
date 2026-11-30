@@ -339,6 +339,15 @@ def projection(
     layer, x, ends, segmented=False, layout=None, fp32_grad=False, packed=None
 ):
     x = x.bfloat16().contiguous()
+    if layer.rank and (
+        getattr(layer.a, "_packed_route", False)
+        or getattr(layer.a, "_packed_proxy", False)
+    ):
+        from inkling_packed_projection import PackedProjection
+
+        if fp32_grad != "ordered-grad" or layout is None or len(layout) != 6:
+            raise ValueError("packed proxy requires the ordered expert layout")
+        return PackedProjection.apply(x, layer.a, layer.b, layer, layout, packed)
     joint_mode = os.getenv("INKLING_JOIN_EXPERT_DX")
     join_dx = (
         joint_mode in ("1", "stream", "both", "reuse")
