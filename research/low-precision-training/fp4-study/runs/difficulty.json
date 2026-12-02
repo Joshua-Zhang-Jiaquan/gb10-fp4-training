@@ -1,0 +1,62 @@
+[
+  {
+    "seed": 11,
+    "arm": "matched_random",
+    "contexts": 512,
+    "eligible": 6144,
+    "selected": 615,
+    "updates": 192,
+    "initial_kl": 0.011247119838656458,
+    "final_kl": 0.004699190200848138
+  },
+  {
+    "seed": 11,
+    "arm": "matched_precision",
+    "contexts": 512,
+    "eligible": 6144,
+    "selected": 615,
+    "updates": 192,
+    "initial_kl": 0.011247119838656458,
+    "final_kl": 0.00594690628511655
+  },
+  {
+    "seed": 23,
+    "arm": "matched_random",
+    "contexts": 512,
+    "eligible": 6144,
+    "selected": 615,
+    "updates": 192,
+    "initial_kl": 0.013712324533583136,
+    "final_kl": 0.005314409442975781
+  },
+  {
+    "seed": 23,
+    "arm": "matched_precision",
+    "contexts": 512,
+    "eligible": 6144,
+    "selected": 615,
+    "updates": 192,
+    "initial_kl": 0.013712324533583136,
+    "final_kl": 0.005641305479772214
+  },
+  {
+    "seed": 37,
+    "arm": "matched_random",
+    "contexts": 512,
+    "eligible": 6144,
+    "selected": 615,
+    "updates": 192,
+    "initial_kl": 0.012651220117125416,
+    "final_kl": 0.005759991150330257
+  },
+  {
+    "seed": 37,
+    "arm": "matched_precision",
+    "contexts": 512,
+    "eligible": 6144,
+    "selected": 615,
+    "updates": 192,
+    "initial_kl": 0.012651220117125416,
+    "final_kl": 0.00631720035885805
+  }
+]

@@ -1,0 +1,91 @@
+\documentclass{article}
+\usepackage{icml2027}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\icmltitlerunning{Token Selection for Low-Precision Adaptation}
+\makeatletter\let\tableinput\@@input\makeatother
+\begin{document}
+\twocolumn[
+\icmltitle{Which Tokens Help a Low-Precision Model Recover?\\ Reference Experiments on Synthetic and Pretrained Models}
+\begin{icmlauthorlist}
+\icmlauthor{Anonymous}{anon}
+\end{icmlauthorlist}
+\icmlaffiliation{anon}{Anonymous institution}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+\begin{abstract}
+Quantization changes some next-token distributions more than others. Can those changes identify where a small adapter should train? We test whether this signal predicts transferable recovery in a controlled low-rank adaptation problem. On three seeded synthetic conditional distributions, training on the ten percent of positions with the largest precision-induced change yielded higher held-out divergence than training on the same number of uniformly sampled positions. The ordering reverses when both selectors cover distinct contexts. On three additional synthetic worlds, high divergence yields better recovery on unseen states under this coverage constraint. In an exploratory Qwen2.5-0.5B experiment with emulated weight rounding, dense supervision yielded the lowest held-out divergence in all three seeds. On 32 document-disjoint WikiText articles, diverse high-divergence selection differed from hard-token selection by $-0.00038$ nats per position (paired 95\% interval $[-0.00370, +0.00261]$). This falls short of our predeclared 0.005-nat advantage. Native FP4 throughput and continual learning on a pretrained model remain unmeasured.
+\end{abstract}
+\section{Questions and prior work}
+An example may be sensitive to quantization and still supply a redundant update. We ask how context coverage changes recovery on fresh rollouts and on strictly unseen states, and, separately, whether selecting positions disturbed by later updates reduces forgetting after removing the source model.
+Native NVFP4 LoRA on consumer hardware is already explored by PACT [1]. Right On Q [2] distills along student trajectories, and ReQAT [3] applies selective supervision to reasoning. SelecTKD [4] uses teacher verification to allocate token losses. Maximally Interfered Retrieval [5] and Dark Experience Replay [6] respectively motivate prioritizing disturbed samples and retaining earlier predictions. Our experiment addresses the ranking signal and its cost, with these approaches as comparator families.
+\section{Provisioning protocol}
+For prefix $h$ at conversion, let $s(h)=D_{\rm KL}(p_{\rm hi}(\cdot|h)\Vert p_q(\cdot|h))$. The rank-$8$ update is $AB$ and the base matrix is frozen. Training uses mean forward KL to the source on the selected positions. The native experiment uses all-target, random, highest observed-token loss, and precision-sensitive selectors. Source access is limited to provisioning. Exposure, directly supervised tokens and end-to-end time are distinct budgets.
+\section{Reference experiment}
+We generate 512 distinct initial token pairs and twelve completion positions per pair from a 48-symbol conditional model. A fixed embedding transforms each preceding pair to a 32-dimensional feature vector. The teacher uses an unquantized matrix; the student uses weights rounded to E2M1 levels in blocks of sixteen with real-valued scales. Only weights are rounded. Computation and adapter storage in this experiment use FP64. We sample independent evaluation continuations from the teacher on 256 other initial pairs. Later prefixes can recur. All arms share candidate sequences, initialization and batch order within a seed. Each arm trains for six passes (192 updates); ranking is fixed at initialization. We evaluate the expectation of forward KL to the teacher on evaluation prefixes.
+\begin{table}[h]
+\centering\caption{Held-out teacher-to-student KL, nats per position. Three seeds. Selected counts are unique candidate positions per seed.}\begin{tabular}{lrr}\toprule Selector & Selected & Final KL \\\midrule
+\tableinput recovery.tex 
+\bottomrule\end{tabular}\end{table}
+Selecting the largest shifts loses to target loss in each seed. The experiment establishes a counterexample to a universal ranking rule over pooled positions sampled on fresh trajectories. It leaves open whether another density, selector or model reverses the ordering. No equal-device-time comparison has been made.
+\paragraph{Conditioning on difficulty.} As an exploratory follow-up, we divide candidate positions into ten equal-frequency target-loss strata. Each arm receives the same integer quota within each stratum and 615 total positions. \input{difficulty.tex} The disadvantage persisted in all three seeds. This does not identify the cause.
+\paragraph{Coverage changes the ordering.} Since a pair completely determines the model's prediction, we can identify exact repeated states. Between 89.4 and 90.5 percent of evaluated positions share a pair with the candidate training pool. Across seeds, 615 high-divergence selections cover 110--156 distinct pairs. Random selection covers 386--402. Restricting the original evaluation to unseen states, high divergence beats random twice. We therefore repeat selection after retaining only the first training occurrence per pair, giving all three sparse arms 615 distinct supervised states.
+\begin{table}[h]
+\centering\caption{Mean KL on seen and unseen pair states in the development worlds. Unique is the mean number of distinct selected states.}\begin{tabular}{lrrr}\toprule Rule & Unique & Seen & Unseen \\\midrule
+\tableinput coverage.tex
+\bottomrule\end{tabular}\end{table}
+\paragraph{Fresh-world confirmation.} Before generating three new synthetic worlds, we fixed their seeds and the unseen-state comparison. With first-occurrence deduplication, high divergence beats uniform sampling in each new world. These synthetic worlds share a generator, architecture, and density. This is evidence about that controlled setting.
+\begin{table}[h]
+\centering\caption{KL on unseen pair states in fresh worlds. Both selectors supervise 615 distinct states.}\begin{tabular}{rrrr}\toprule Seed & Positions & Random & High KL \\\midrule
+\tableinput confirm.tex
+\bottomrule\end{tabular}\end{table}
+\paragraph{Approximate coverage.} In each target-loss decile we compare dropping the top one percent of divergence outliers with choosing diverse features from the remaining high-scoring pool. Using four times the quota as the candidate pool, we greedily maximize minimum cosine distance to selected features. Trimming alone never beats matched random in these development seeds. Adding diversity beats it in every seed. Representative-subset optimization has a long history in CRAIG [9] and Grad-Match [10]. Cosine distance is only a proxy for distinct update directions.
+\begin{table}[h]
+\centering\caption{Mean evaluation-position KL by development seed. All selectors have the same loss-decile quotas.}\begin{tabular}{lrrr}\toprule Rule & 11 & 23 & 37 \\\midrule
+\tableinput diversity.tex
+\bottomrule\end{tabular}\end{table}
+\section{Pretrained-model development test}
+We convert 168 attention and MLP projections of Qwen2.5-0.5B using per-row blocks of 16 E2M1 weights and real-valued scales. Products run on CPU with decoded BF16 weights. Eight author-written training prefixes and eight separate evaluation prefixes each receive ten sampled student tokens. Each sparse arm selects one position per training sequence. We apply two full-batch AdamW updates to rank-8 adapters, using identical initialization across arms. Evaluations compare source and adapted predictions on the same 80 held-out student-prefix positions. The three seeds vary rollouts and initialization while reusing the same prompts.
+\begin{table}[h]
+\centering\caption{Qwen held-out KL by seed, in nats per position. Lower is better.}\begin{tabular}{lrrr}\toprule Selector & 11 & 23 & 37 \\\midrule
+\tableinput qwen.tex
+\bottomrule\end{tabular}\end{table}
+All-target supervision gave the lowest divergence in each seed. Among sparse arms, precision sensitivity beat ordinary target loss twice, and beat random twice. Eight fixed evaluation prompts and two updates give little information about task-level generalization or convergence. We present this as a check on transferring the synthetic result to a language model.
+\section{Document-disjoint transfer test}
+We split WikiText-103 [11] validation articles by title hash into 16 training and 32 evaluation documents. The criterion, split, selectors, and seeds were fixed before these runs. The rounded student samples ten positions after each 16-token training prefix. The primary endpoint is forward KL to the source on the next ten naturally occurring tokens in each separate evaluation article. The three seeds share evaluation documents. A paired bootstrap resamples documents after averaging each document's paired differences across seeds. This quantifies document sampling uncertainty conditional on these seeds and prompts.
+\begin{table}[h]
+\centering\caption{Qwen on 32 independent evaluation articles. Steps give the range over seeds. NLL uses the actual next words' token IDs.}\begin{tabular}{lrrr}\toprule Selector & Steps & KL & NLL \\\midrule
+\tableinput documents.tex
+\bottomrule\end{tabular}\end{table}
+Each sparse rule selects 16 of 160 positions globally. We use two minibatch passes, student entropy, and diversity within the top 64 conversion-KL candidates; a diversity-only baseline uses 64 randomized candidates. We fixed the primary comparison as diverse high KL minus hard-token selection. \input{contrast.tex} The interval includes zero and its lower limit is above the predeclared $-0.005$ margin. Thus the development-scale test supplies no reason to scale this selector on its own. The per-document losses and selected positions are released. The study covers short prefixes, a single density and a small adaptation set.
+\section{A controlled continual stream}
+In a separate keyed synthetic problem, each of five episodes adds six records. Later episodes each revise one preceding record. Six perturbed views of each key supply training examples and four independent views supply evaluation. This tests generalization to feature noise rather than new language. One retained exemplar per replayed key supplies old logit distributions. We purge superseded keys, fit new labels and optionally distill old predictions. We compare uniform masks, high-loss acquisition with uniform or drift-based retention, and an all-position reference. All methods use a fixed 40 updates per episode. The all-position and sparse arms use different direct supervision counts. Assessments of the precision selector and continual replay use separate models; coupling them in a pretrained LM is a pending experiment.
+\begin{table}[h]
+\centering\caption{Fifth episode, average accuracy in percent. Scores are descriptive control results on synthetic records.}\begin{tabular}{lrrr}\toprule Policy & New & Revised & Retained \\\midrule
+\tableinput stream.tex 
+\bottomrule\end{tabular}\end{table}
+\section{Native experiment and limitations}
+The implementation targets a pinned SM121 frozen-projection product for seven attention/MLP projections per Qwen block, retaining the attention core and adapter products at higher precision. The frozen base has no weight gradient. Before a hardware claim we must verify forward and input-gradient execution per representative shape, count all persistent FP32 buffers including block-scaling metadata, and measure total device and host memory. Qwen's source is treated as its released checkpoint dtype. Any stronger FP32-origin claim requires genuine master weights. Local episodes include new, superseded and unchanged facts. A fresh-process reload and timed all-token baseline are essential before making an on-device claim. The baseline reference study above does not test real language acquisition or provide an ICML-ready empirical main result.
+\section*{Impact statement}
+Local training can keep adaptation data on-device. A model or replay buffer can still retain obsolete or sensitive information. Our controlled updates use fictional records. Replacing stale targets, measuring unrelated forgetting, and accounting for replay storage are part of the protocol.
+\section*{References}
+\small
+[1] Gao et al. PACT: NVFP4 Data-Flow LoRA Fine-Tuning on Consumer GPUs. arXiv:2610.25048.\par
+[2] Zheng et al. Right On Q: Recovering Reasoning under Quantization via Self-Generated Trajectories. arXiv:2610.29378.\par
+[3] Lee et al. ReQAT. ICML 2026.\par
+[4] Huang et al. SelecTKD: Selective Token-Weighted Knowledge Distillation for LLMs. arXiv:2510.24021.\par
+[5] Aljundi et al. Online Continual Learning with Maximally Interfered Retrieval. NeurIPS 2019.\par
+[6] Buzzega et al. Dark Experience for General Continual Learning. NeurIPS 2020.
+[7] Rethinking Selective Knowledge Distillation. arXiv:2602.01395.\par
+[8] Qwen Team. Qwen2.5-0.5B, Hugging Face checkpoint.\par
+[9] Mirzasoleiman et al. Coresets for Data-efficient Training of Machine Learning Models. ICML 2020.\par
+[10] Killamsetty et al. GRAD-MATCH: Gradient Matching Based Data Subset Selection for Efficient Deep Model Training. ICML 2021.\par
+[11] Merity et al. Pointer Sentinel Mixture Models. ICLR 2017. WikiText-103.\par
+\clearpage
+\appendix
+\section{Reproducibility and scope}
+The artifact contains the exact prompt strings, generated token IDs, selected indices, per-prompt divergences, seeds and table-generation code. The NumPy mechanism study uses fixed end-to-end random seeds. The CPU Qwen adapter uses FP32 parameters and AdamW moments with learning rate $10^{-4}$, zero weight decay, and unit adapter scaling. The released BF16 base and embedding head are frozen. Generation uses temperature 0.8 and nucleus probability 0.95. Per-prompt evaluation conditions on initial student trajectories for all methods. All CPU runs are development experiments. Their numeric targets, contexts and scale representation differ from the native protocol.
+\section{Prospective evaluation}
+For a future locked test, separate documents and prompt families across splits, predeclare a minimum effect size and compute cap using independent pilot timings, and freeze hashes before evaluating. Run equal-token and equal-total-time comparisons. Use a fresh process for each deployed artifact. A dense forward pass still computes hidden states at ignored positions. Cross-entropy masks and KL masks must be applied separately. Distinguish retrospective cached-target divergence from the prospective interference caused by a proposed update. Include student entropy [7] and a genuinely prospective replay baseline. Profile each native kernel, record fallbacks, and account for persistent scales, adapter masters, optimizer buffers and cache storage.
+\end{document}

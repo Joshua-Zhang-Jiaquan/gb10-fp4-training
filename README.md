@@ -2,6 +2,10 @@
 
 This repository implements an NVFP4 matrix product and a reproducible iterative LoRA experiment for IBM Granite 3.1 3B-A800M Base. Hardware validation targets the 6,144-core RTX Spark N1X under ARM64 WSL2. DGX Spark GB10 is a compatibility target.
 
+## Token-selective low-precision training study
+
+The [research package](research/low-precision-training/README.md) contains the Qwen training implementation, frozen experimental results, manuscript, and reproduction instructions. The Qwen measurements use CPU weight-rounding emulation. The native SM121 Granite measurements follow below.
+
 ## Results on RTX Spark N1X
 
 Both runs used Granite 3.1 3B-A800M Base, 786,432 WikiText-103 training targets and 4,096 fixed held-out targets. Native NVFP4 reached **1.65× the steady-state training throughput** of the matched BF16 control. BF16 finished with lower held-out loss by **0.2404 nats/token**.
